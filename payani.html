@@ -536,10 +536,12 @@
       return getJson(NOMINATIM_URL + '?' + params.toString());
     }).then(function (list) {
       var hit = (list || []).filter(inTrincomalee)[0];
-      var result = hit ? {
-        lat: parseFloat(hit.lat), lon: parseFloat(hit.lon),
-        label: hit.display_name.split(',').slice(0, 3).join(',').trim()
-      } : null;
+      var result = null;
+      if (hit) {
+        var lat = parseFloat(hit.lat), lon = parseFloat(hit.lon);
+        // இருப்பிடத் தேடலில் உள்ள அதே தனியுரிமை வடிகட்டி (கீழே safeName)
+        result = { lat: lat, lon: lon, label: safeName(hit, lat, lon).label };
+      }
       geocodeCache[key] = result;
       return result;
     });
@@ -629,14 +631,44 @@
   function inBox(lat, lon) { return lat >= SOUTH && lat <= NORTH && lon >= WEST && lon <= EAST; }
   function coordText(lat, lon) { return lat.toFixed(5) + ', ' + lon.toFixed(5); }
 
-  function placeName(r) {
+  // தனியுரிமை: இடப் பெயர் காட்டும்போது (தட்டச்சுத் தேடலும் இருப்பிடமும்) தனிநபர் பெயர்கள், வீட்டு இலக்கங்கள்,
+  // வீடு/கட்டடப் பெயர்கள் காட்டப்படாது. display_name பயன்படுத்தப்படுவதில்லை (அதில் அவை இருக்கலாம்).
+  // அனுமதிக்கப்பட்டவை: தெரு, பகுதி, ஊர், மாவட்டம், கீழே உள்ள பொது இடங்களின் பெயர்கள் மட்டும்.
+  var PUBLIC_PLACES = {
+    amenity: ['place_of_worship', 'school', 'college', 'university', 'kindergarten', 'hospital', 'clinic',
+              'pharmacy', 'bank', 'police', 'post_office', 'bus_station', 'fuel', 'marketplace', 'restaurant',
+              'cafe', 'fast_food', 'library', 'townhall', 'courthouse', 'community_centre', 'cinema',
+              'ferry_terminal', 'taxi', 'fire_station'],
+    shop: '*',
+    tourism: ['attraction', 'museum', 'viewpoint', 'hotel', 'information'],
+    historic: '*',
+    leisure: ['park', 'stadium', 'sports_centre', 'playground'],
+    natural: ['beach', 'bay'],
+    railway: ['station', 'halt'],
+    highway: '*',            // வீதிகள், பேருந்து நிறுத்தங்கள்
+    place: ['city', 'town', 'village', 'hamlet', 'suburb', 'neighbourhood', 'quarter', 'locality']   // place=house அல்ல
+  };
+  function isPublicPlace(r) {
+    var allowed = PUBLIC_PLACES[r.category];
+    return !!allowed && (allowed === '*' || allowed.indexOf(r.type) >= 0);
+  }
+
+  function safeParts(r) {
     var a = r.address || {}, parts = [];
     function add(v) { if (v && parts.indexOf(v) < 0) parts.push(v); }
-    add(r.name);
+    if (isPublicPlace(r)) add(r.name);
     add(a.road);
     add(a.neighbourhood || a.suburb || a.quarter || a.hamlet);
     add(a.village || a.town || a.city);
-    return parts.slice(0, 3).join(', ') || r.display_name.split(',').slice(0, 2).join(',').trim();
+    return { parts: parts.slice(0, 3), district: a.state_district || a.county || '' };
+  }
+
+  // name: பெட்டியில் நிரப்புவதற்கு; label: ✓ செய்திக்கும் வரைபடக் குறிப்புக்கும் (மாவட்டத்துடன்)
+  function safeName(r, lat, lon) {
+    var s = safeParts(r);
+    var name = s.parts.join(', ') || s.district || coordText(lat, lon);
+    var label = s.parts.length && s.district && s.parts.indexOf(s.district) < 0 ? name + ', ' + s.district : name;
+    return { name: name, label: label };
   }
 
   // wanted(): கோரிக்கை அனுப்பும் நேரத்தில் இன்னும் தேவையா என்று பார்க்கும்
@@ -655,7 +687,7 @@
       var res;
       if (!r || r.error) res = { name: coordText(lat, lon), label: coordText(lat, lon) };
       else if (!inTrincomalee({ lat: lat, lon: lon, address: r.address })) res = { outside: true };
-      else res = { name: placeName(r), label: r.display_name.split(',').slice(0, 3).join(',').trim() };
+      else res = safeName(r, lat, lon);
       reverseCache[key] = res;
       return res;
     });
