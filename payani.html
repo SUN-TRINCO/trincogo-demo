@@ -558,12 +558,13 @@
     statusBox.className = booking ? 'status show' : 'status';
     fareMore.hidden = !!booking;                        // பதிவின்போது கட்டண விவரம் மறையும் (இடம் சேமிக்க)
     statusBox.textContent = '';
-    if (!booking) return;
+    if (!booking) { scheduleLayout(); return; }
     if (booking.phase === 'search') {
       var box = document.createElement('div'); box.className = 'searching';
       var sp = document.createElement('div'); sp.className = 'spinner';
       var p = document.createElement('p'); p.textContent = t('findingDriver');
       box.appendChild(sp); box.appendChild(p); statusBox.appendChild(box);
+      scheduleLayout();
       return;
     }
     var d = DRIVERS[booking.driver];
@@ -580,6 +581,7 @@
     sum.textContent = booking.from + ' → ' + booking.to + ' · ' +
       t('tripKm', { km: booking.km.toFixed(1) }) + ' · ' + money(calcFare(booking.km));
     statusBox.appendChild(row); statusBox.appendChild(sum);
+    scheduleLayout();
   }
 
   function applyLanguage() {
@@ -967,6 +969,8 @@
     if (which === 'pickup') cancelLocate();
     tokens[which]++;                                    // பழைய தேடல் முடிவுகளைப் புறக்கணி
     inputs[which].value = name;
+    // கைபேசியில் தெரிவு செய்ததும் விசைப்பலகையை மூடு: வரைபடத்துக்கு முழு இடம் கிடைக்கும்
+    if (window.matchMedia && matchMedia('(pointer: coarse)').matches) inputs[which].blur();
     places[which] = { query: name, lat: lat, lon: lon, label: label };
     setPlaceMsg(which, M([], 'ok', null, label));
     clearRoute();
@@ -1178,24 +1182,72 @@
     appEl.style.setProperty('--top-h', tp + 'px');
     appEl.style.setProperty('--sheet-h', sh + 'px');
   }
+  // வரைபடத்தைப் பொருத்தும்போது: மேல் பெட்டிகளுக்கும் கீழ் அட்டைக்கும் இடையே தெரியும் பகுதிக்குள்.
+  // தெரியும் பகுதி மிகச் சிறிதாக இருந்தால் (எ.கா. விசைப்பலகை திறந்திருக்கும்போது) padding விகிதப்படி குறைக்கப்படும்.
+  // (முன்பு padding வரைபட உயரத்தைவிட அதிகமானபோது Leaflet அதிகபட்ச zoom-க்குப் போய் வரைபடம் வெறுமையானது.)
+  var MIN_VISIBLE = 120;
   function fitOptions(pad, maxZoom) {
     measureOverlays();
-    var o = { paddingTopLeft: [16 + pad, overlay.top + 44 + pad], paddingBottomRight: [16 + pad, overlay.sheet + 12 + pad] };
-    if (maxZoom) o.maxZoom = maxZoom;
-    return o;
+    var size = map.getSize();
+    var t = overlay.top + 44 + pad, b = overlay.sheet + 12 + pad, side = 16 + pad;
+    var minH = Math.min(MIN_VISIBLE, size.y / 2);
+    if (size.y - t - b < minH) { var k = Math.max(0, size.y - minH) / (t + b); t = Math.floor(t * k); b = Math.floor(b * k); }
+    var minW = Math.min(MIN_VISIBLE, size.x / 2);
+    if (size.x - 2 * side < minW) side = Math.max(0, Math.floor((size.x - minW) / 2));
+    // animate: false: zoom அசைவூட்டம் நடக்கும்போது Leaflet புதிய பொருத்தத்தைப் புறக்கணிக்கும், அதனால் அசைவூட்டம் இல்லை
+    return { paddingTopLeft: [side, t], paddingBottomRight: [side, b], maxZoom: maxZoom || 17, animate: false };
+  }
+
+  // தானியங்கிப் பொருத்தம்: வழி கிடைத்ததும், ஓட்டுநர் அட்டை / கட்டண விவரம் / விசைப்பலகை காரணமாக
+  // தெரியும் பகுதி மாறும்போதும் மீண்டும் பொருத்தப்படும். பயணி தானே வரைபடத்தை நகர்த்தினால் அல்லது
+  // zoom செய்தால் அடுத்த புதிய இடம் / வழி வரும் வரை நிறுத்தப்படும்.
+  var autoFit = false;
+  function fitView() {
+    if (!map) return;
+    var size = map.getSize();
+    if (!size.x || !size.y) return;
+    var pts = [];
+    if (places.drop) pts.push([places.drop.lat, places.drop.lon]);
+    if (places.pickup) pts.push([places.pickup.lat, places.pickup.lon]);
+    var bounds = null, opts;
+    if (route) { bounds = L.latLngBounds(route.coords); pts.forEach(function (p) { bounds.extend(p); }); opts = fitOptions(24); }
+    else if (pts.length === 2) { bounds = L.latLngBounds(pts); opts = fitOptions(32); }
+    else if (pts.length === 1) { bounds = L.latLngBounds([pts[0], pts[0]]); opts = fitOptions(0, 15); }
+    if (!bounds) return;
+    map.fitBounds(bounds, opts);
+  }
+  // அமைப்பு மாறியபின் ஒருமுறை (அடுத்த சுற்றில்): ResizeObserver-உம், தெரிந்த மாற்றங்களும் (ஓட்டுநர் அட்டை,
+  // கட்டண விவரம், விசைப்பலகை) இதை அழைக்கின்றன. ResizeObserver தவறினாலும் பொருத்தம் நடக்கும்.
+  var layoutPending = false;
+  function scheduleLayout() {
+    if (layoutPending) return;
+    layoutPending = true;
+    setTimeout(function () { layoutPending = false; onLayoutChange(); }, 0);
+  }
+  function onLayoutChange() {
+    measureOverlays();
+    refitOpenSuggest();
+    if (!map) return;
+    map.invalidateSize({ pan: false });
+    if (autoFit && !appEl.classList.contains('typing')) fitView();
   }
   if (window.ResizeObserver) {
-    // அடுத்த frame-ல் அமைத்தல்: அளவு மாற்றம் அதே frame-ல் மீண்டும் தூண்டாமல் இருக்க
-    // appEl: விசைப்பலகை திறக்கும்போது பக்க உயரம் மாறும், அப்போது பரிந்துரைப் பட்டியலையும் பொருத்த
-    var roPending = false;
-    var ro = new ResizeObserver(function () {
-      if (roPending) return;
-      roPending = true;
-      setTimeout(function () { roPending = false; measureOverlays(); refitOpenSuggest(); }, 0);
-    });
+    // அடுத்த சுற்றில் அமைத்தல்: அளவு மாற்றம் அதே frame-ல் மீண்டும் தூண்டாமல் இருக்க
+    // appEl: விசைப்பலகை திறக்கும்போது பக்க உயரம் மாறும்
+    var ro = new ResizeObserver(scheduleLayout);
     ro.observe(topEl); ro.observe(sheetEl); ro.observe(appEl);
   }
-  window.addEventListener('resize', measureOverlays);
+  window.addEventListener('resize', scheduleLayout);
+  fareMore.addEventListener('toggle', scheduleLayout);
+  if (map) {
+    // பயணியின் செயல்கள் மட்டும் (Leaflet-இன் zoomstart நிரல் பொருத்தத்தின்போதும் வருவதால் அது பயன்படுத்தப்படவில்லை)
+    var stopAuto = function () { autoFit = false; };
+    map.on('dragstart', stopAuto);
+    mapEl.addEventListener('wheel', stopAuto, { passive: true });
+    mapEl.addEventListener('dblclick', stopAuto);
+    mapEl.addEventListener('touchstart', function (e) { if (e.touches.length > 1) stopAuto(); }, { passive: true });
+    mapEl.addEventListener('click', function (e) { if (e.target.closest && e.target.closest('.leaflet-control-zoom')) stopAuto(); });
+  }
   measureOverlays();
 
   function pinIcon(cls, size) {
@@ -1229,10 +1281,8 @@
     }
 
     if (noFit) return;
-    // மேல் பெட்டிகளுக்கும் கீழ் அட்டைக்கும் இடையே தெரியும் பகுதிக்குள் பொருத்த
-    if (route) map.fitBounds(L.latLngBounds(route.coords), fitOptions(24));
-    else if (pts.length === 2) map.fitBounds(pts, fitOptions(32));
-    else if (pts.length === 1) map.fitBounds([pts[0], pts[0]], fitOptions(0, 15));
+    autoFit = pts.length > 0;
+    fitView();
   }
 
   // ---------- நிகழ்வுகள் ----------
@@ -1272,7 +1322,7 @@
     el.addEventListener('blur', function () {
       setTimeout(function () {
         closeSuggest(which);
-        if (document.activeElement !== inputs.pickup && document.activeElement !== inputs.drop) appEl.classList.remove('typing');
+        if (document.activeElement !== inputs.pickup && document.activeElement !== inputs.drop) { appEl.classList.remove('typing'); scheduleLayout(); }
       }, 200);
     });
     // பட்டியலைத் தொடும்போது பெட்டியின் focus போகாமல் (இல்லையெனில் தேவையற்ற தேடல் நடக்கும்)
