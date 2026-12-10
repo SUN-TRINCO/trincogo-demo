@@ -461,7 +461,12 @@
     { ta: 'சம்பூர்', si: 'සම්පූර්', en: 'Sampur', lat: 8.48463, lon: 81.29194,
       aliases: [] },
     { ta: 'புல்மோட்டை', si: 'පුල්මුඩේ', en: 'Pulmoddai', lat: 8.93821, lon: 80.98923,
-      aliases: ['Pulmudai'] }
+      aliases: ['Pulmudai'] },
+    // Sun Cable Systems கிளைகள் (இருப்பிடங்கள் உரிமையாளர் தந்தவை)
+    { ta: 'சன் கேபிள் சிஸ்டம்ஸ் – திருகோணமலை', si: 'සන් කේබල් සිස්ටම්ස් – ත්‍රිකුණාමලය', en: 'Sun Cable Systems – Trincomalee', lat: 8.57112, lon: 81.23512,
+      aliases: ['Sun Cable', 'Sun', 'சன் கேபிள்', 'சன்', 'සන් කේබල්'] },
+    { ta: 'சன் கேபிள் சிஸ்டம்ஸ் – தம்பலகாமம்', si: 'සන් කේබල් සිස්ටම්ස් – තඹලගමුව', en: 'Sun Cable Systems – Thampalakamam', lat: 8.49914, lon: 81.10247,
+      aliases: ['Sun Cable', 'Sun', 'சன் கேபிள்', 'சன்', 'සන් කේබල්'] }
   ];
 
   // ---------- மொழி ----------
@@ -721,7 +726,7 @@
 
   function norm(s) {
     return String(s).toLowerCase().normalize('NFKD').replace(/[̀-ͯ]/g, '')
-      .replace(/[.,'’"()\/-]/g, ' ').replace(/\s+/g, ' ').trim();
+      .replace(/[.,'’"()\/\-–—]/g, ' ').replace(/\s+/g, ' ').trim();
   }
   // ஆங்கில எழுத்துக்கூட்டல் வேறுபாடுகளைச் சமப்படுத்தும் (c/k, w/v, th/t, ee/i, இரட்டை எழுத்துகள்...)
   function skeleton(s) {
@@ -751,6 +756,9 @@
     if (pos === 0) return 0;
     var words = term.split(' '), k;
     for (k = 1; k < words.length; k++) if (words[k].indexOf(q) === 0) return 1;
+    // பல சொற்கள்: ஒவ்வொரு தேடல் சொல்லும் ஏதாவது ஒரு சொல்லின் தொடக்கமாக இருந்தால் (எ.கா. "sun cable thamp")
+    var qw = q.split(' ');
+    if (qw.length > 1 && qw.every(function (w) { return words.some(function (x) { return x.indexOf(w) === 0; }); })) return 1;
     if (pos > 0) return 2;
     // தட்டச்சுப் பிழை: குறைந்தது 5 எழுத்துகள், முதல் எழுத்து சரியாக இருக்க வேண்டும்
     if (q.length < 5) return Infinity;
