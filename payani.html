@@ -8,9 +8,23 @@
 <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css"
       integrity="sha256-p4NxAoJBhIIN+hmNHrzRCf9tD/miZyoHS5obTRR9BMY=" crossorigin="">
 <style>
+  /* எழுத்துருக்கள்:
+     - ஆங்கில எழுத்துகளும் இடைவெளிகளும் Segoe UI / Roboto-வில் வரும் (தமிழ் எழுத்துருக்களின் அகலமான இடைவெளி வராது).
+     - தமிழ், சிங்களம் இரண்டும் Windows-ல் Nirmala UI-ல் வரும்; கைபேசியில் Noto எழுத்துருக்களில்.
+     - Nirmala UI-ல் சிங்களம் தமிழைவிடப் பெரிது (சாதாரணம் ~10%, தடித்தது ~19%), Iskoola Pota-வில் ~10% சிறிது; கீழே உள்ள
+       size-adjust அதைச் சமப்படுத்துகிறது. unicode-range காரணமாக இது சிங்கள எழுத்துகளை மட்டும் பாதிக்கும். */
+  @font-face { font-family: "TG Sinhala"; font-weight: 400; size-adjust: 91%;
+    src: local("Nirmala UI"), local("NirmalaUI"); unicode-range: U+0D80-0DFF; }
+  @font-face { font-family: "TG Sinhala"; font-weight: 700; size-adjust: 84%;
+    src: local("Nirmala UI Bold"), local("NirmalaUI-Bold"); unicode-range: U+0D80-0DFF; }
+  @font-face { font-family: "TG Sinhala Old"; font-weight: 400; size-adjust: 110%;
+    src: local("Iskoola Pota"), local("IskoolaPota"); unicode-range: U+0D80-0DFF; }
+  @font-face { font-family: "TG Sinhala Old"; font-weight: 700; size-adjust: 110%;
+    src: local("Iskoola Pota Bold"), local("IskoolaPota-Bold"); unicode-range: U+0D80-0DFF; }
   * { box-sizing: border-box; margin: 0; padding: 0; }
   body {
-    font-family: "Noto Sans Tamil", "Latha", "Nirmala UI", system-ui, sans-serif;
+    font-family: "Segoe UI", Roboto, "TG Sinhala", "Nirmala UI", "Noto Sans Tamil", "Noto Sans Sinhala",
+                 Latha, "TG Sinhala Old", system-ui, sans-serif;
     background: #eef7f1;
     color: #1f2d24;
     min-height: 100vh;
@@ -20,11 +34,20 @@
   .app { width: 100%; max-width: 480px; min-height: 100vh; background: #fff; display: flex; flex-direction: column; }
   header {
     background: #00a651; color: #fff;
-    padding: 22px 20px 26px;
+    padding: 18px 20px 26px;
     border-radius: 0 0 22px 22px;
   }
+  .header-top { display: flex; justify-content: space-between; align-items: center; gap: 12px; }
   header h1 { font-size: 1.8rem; letter-spacing: .5px; }
   header p { font-size: .95rem; opacity: .9; margin-top: 4px; }
+  .lang { display: flex; background: rgba(255,255,255,.18); border-radius: 999px; padding: 3px; }
+  .lang button {
+    font: inherit; font-size: .9rem; font-weight: 700; color: #fff;
+    background: transparent; border: none; border-radius: 999px;
+    min-width: 40px; padding: 6px 10px; cursor: pointer;
+  }
+  .lang button + button { margin-left: 2px; }
+  .lang button[aria-pressed="true"] { background: #fff; color: #00843f; }
   main { padding: 20px; flex: 1; display: flex; flex-direction: column; gap: 16px; }
   .card { background: #fff; border: 1px solid #d7eadf; border-radius: 16px; padding: 16px; box-shadow: 0 2px 8px rgba(0,80,40,.06); }
   label { display: block; font-size: .9rem; font-weight: 600; margin-bottom: 6px; color: #2f4a3a; }
@@ -60,7 +83,7 @@
     background: #e6f6ec; border-radius: 16px; padding: 16px 18px;
   }
   .fare span { font-size: .95rem; color: #2f4a3a; }
-  .fare strong { font-size: 1.6rem; color: #00843f; }
+  .fare strong { font-size: 1.6rem; color: #00843f; white-space: nowrap; }
   .note { font-size: .8rem; color: #5d7466; margin-top: -8px; padding: 0 4px; }
   button#call {
     width: 100%; font: inherit; font-size: 1.25rem; font-weight: 700;
@@ -95,94 +118,318 @@
 <body>
 <div class="app">
   <header>
-    <h1>TrincoGo</h1>
-    <p>முச்சக்கர வண்டிச் சேவை · திருகோணமலை மாவட்டம்</p>
+    <div class="header-top">
+      <h1>TrincoGo</h1>
+      <div class="lang" role="group" aria-label="Language">
+        <button type="button" data-lang="ta" aria-label="தமிழ்" aria-pressed="true">த</button>
+        <button type="button" data-lang="si" aria-label="සිංහල" aria-pressed="false">සි</button>
+        <button type="button" data-lang="en" aria-label="English" aria-pressed="false">EN</button>
+      </div>
+    </div>
+    <p data-i18n="subtitle"></p>
   </header>
 
   <main>
     <section class="card">
       <div class="field">
-        <label for="pickup">ஏறும் இடம்</label>
+        <label for="pickup" data-i18n="pickupLabel"></label>
         <div class="input-wrap">
           <span class="dot start"></span>
-          <input id="pickup" type="text" placeholder="எங்கிருந்து?" autocomplete="off" enterkeyhint="search">
+          <input id="pickup" type="text" data-i18n-ph="pickupPlaceholder" autocomplete="off" enterkeyhint="search">
         </div>
         <p class="place-msg" id="pickup-msg"></p>
       </div>
       <div class="field">
-        <label for="drop">இறங்கும் இடம்</label>
+        <label for="drop" data-i18n="dropLabel"></label>
         <div class="input-wrap">
           <span class="dot end"></span>
-          <input id="drop" type="text" placeholder="எங்கே செல்ல வேண்டும்?" autocomplete="off" enterkeyhint="search">
+          <input id="drop" type="text" data-i18n-ph="dropPlaceholder" autocomplete="off" enterkeyhint="search">
         </div>
         <p class="place-msg" id="drop-msg"></p>
       </div>
-      <p class="hint">இடத்தின் பெயரை உள்ளிட்டு Enter அழுத்தவும் அல்லது அடுத்த பெட்டிக்குச் செல்லவும்.</p>
+      <p class="hint" data-i18n="hint"></p>
       <div class="field">
-        <label for="distance">தூரம் (கி.மீ)</label>
-        <input id="distance" type="text" readonly tabindex="-1" placeholder="தானாகக் கணக்கிடப்படும்" aria-readonly="true">
+        <label for="distance" data-i18n="distanceLabel"></label>
+        <input id="distance" type="text" readonly tabindex="-1" data-i18n-ph="distancePlaceholder" aria-readonly="true">
       </div>
     </section>
 
-    <div id="map" role="img" aria-label="வழி வரைபடம்"></div>
+    <div id="map" role="img" data-i18n-aria="mapLabel"></div>
     <p class="route-msg" id="route-msg" aria-live="polite"></p>
 
     <div class="fare">
-      <span>மதிப்பிடப்பட்ட கட்டணம்</span>
-      <strong id="fare">ரூ. 120</strong>
+      <span data-i18n="fareLabel"></span>
+      <strong id="fare"></strong>
     </div>
-    <p class="note">முதல் கி.மீ ரூ. 120, அதன் பிறகு ஒவ்வொரு கி.மீக்கும் ரூ. 80</p>
+    <p class="note" data-i18n="fareNote"></p>
 
-    <button id="call">முச்சக்கர வண்டி அழை</button>
+    <button id="call" data-i18n="callButton"></button>
     <p class="msg" id="msg"></p>
 
     <section class="card" id="status" aria-live="polite"></section>
   </main>
 
   <footer>
-    மாதிரிப் பக்கம் மட்டும் — உண்மையான முன்பதிவு அல்ல<br>
-    வரைபடத் தரவு © OpenStreetMap contributors · இடத் தேடல்: Nominatim · வழி: OSRM
+    <span data-i18n="demoNotice"></span><br>
+    <span data-i18n="credits"></span>
   </footer>
 </div>
 
 <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"
         integrity="sha256-20nQCchB9co0qIjJZRGuk2/Z9VM+kNiyxNV1lvTlZBo=" crossorigin=""></script>
 <script>
+  // =====================================================================
+  //  மொழிபெயர்ப்புகள் — எல்லாச் சொற்களும் இங்கே மட்டும்.
+  //  {q}, {km}, {n} போன்றவை இயங்கும்போது நிரப்பப்படும் இடங்கள்.
+  // =====================================================================
+  var STRINGS = {
+    ta: {
+      acceptLanguage: 'ta,en',
+      subtitle: 'முச்சக்கர வண்டிச் சேவை · திருகோணமலை மாவட்டம்',
+      pickupLabel: 'ஏறும் இடம்',
+      pickupPlaceholder: 'எங்கிருந்து?',
+      dropLabel: 'இறங்கும் இடம்',
+      dropPlaceholder: 'எங்கே செல்ல வேண்டும்?',
+      hint: 'இடத்தின் பெயரை உள்ளிட்டு Enter அழுத்தவும் அல்லது அடுத்த பெட்டிக்குச் செல்லவும்.',
+      distanceLabel: 'தூரம் (கி.மீ)',
+      distancePlaceholder: 'தானாகக் கணக்கிடப்படும்',
+      mapLabel: 'வழி வரைபடம்',
+      fareLabel: 'மதிப்பிடப்பட்ட கட்டணம்',
+      money: 'ரூ. {n}',
+      fareNote: 'முதல் கி.மீ ரூ. 120, அதன் பிறகு ஒவ்வொரு கி.மீக்கும் ரூ. 80',
+      callButton: 'முச்சக்கர வண்டி அழை',
+      demoNotice: 'மாதிரிப் பக்கம் மட்டும் — உண்மையான முன்பதிவு அல்ல',
+      credits: 'வரைபடத் தரவு © OpenStreetMap contributors · இடத் தேடல்: Nominatim · வழி: OSRM',
+      searchingPlace: 'இடத்தைத் தேடுகிறோம்...',
+      minChars: 'குறைந்தது 3 எழுத்துகள் உள்ளிடவும்.',
+      notFound: '"{q}" திருகோணமலை மாவட்டத்தில் கிடைக்கவில்லை. வேறு பெயரில் அல்லது ஆங்கிலத்தில் முயற்சிக்கவும்.',
+      changed: 'மாற்றப்பட்டது: Enter அழுத்தி மீண்டும் தேடவும்.',
+      offline: 'இணைய இணைப்பு இல்லை. இணைப்பைச் சரிபார்த்து மீண்டும் முயற்சிக்கவும்.',
+      tooMany: 'அதிகமான கோரிக்கைகள் அனுப்பப்பட்டுள்ளன. சிறிது நேரம் கழித்து முயற்சிக்கவும்.',
+      serverDown: 'சேவை தற்போது பதிலளிக்கவில்லை. சிறிது நேரம் கழித்து முயற்சிக்கவும்.',
+      cantConnect: 'சேவையுடன் இணைய முடியவில்லை. இணைய இணைப்பைச் சரிபார்க்கவும்.',
+      routing: 'வீதி வழித் தூரத்தைக் கணக்கிடுகிறோம்...',
+      routeKm: 'வீதி வழியாக {km} கி.மீ',
+      noRoute: 'இந்த இரண்டு இடங்களுக்கும் இடையே வீதி வழி கிடைக்கவில்லை.',
+      routeFailed: 'தூரத்தைக் கணக்கிட முடியவில்லை.',
+      wentOffline: 'இணைய இணைப்பு துண்டிக்கப்பட்டது.',
+      backOnline: 'இணைய இணைப்பு மீண்டும் கிடைத்தது.',
+      mapFailed: 'வரைபடத்தை ஏற்ற முடியவில்லை. இணைய இணைப்பைச் சரிபார்த்துப் பக்கத்தை மீண்டும் திறக்கவும்.',
+      needPlaces: 'ஏறும் இடத்தையும் இறங்கும் இடத்தையும் உள்ளிட்டுத் தேடவும்.',
+      needRoute: 'தூரம் இன்னும் கணக்கிடப்படவில்லை.',
+      findingDriver: 'ஓட்டுநரைத் தேடுகிறோம்...',
+      eta: '5 நிமிடத்தில் வருவார்',
+      tripKm: '{km} கி.மீ'
+    },
+    si: {
+      acceptLanguage: 'si,en',
+      subtitle: 'ත්‍රීවීලර් සේවාව · ත්‍රිකුණාමලය දිස්ත්‍රික්කය',
+      pickupLabel: 'නගින ස්ථානය',
+      pickupPlaceholder: 'කොහේ සිටද?',
+      dropLabel: 'බසින ස්ථානය',
+      dropPlaceholder: 'කොහෙටද යන්න ඕනේ?',
+      hint: 'ස්ථානයේ නම ඇතුළත් කර Enter ඔබන්න, නැතහොත් ඊළඟ කොටුවට යන්න.',
+      distanceLabel: 'දුර (කි.මී.)',
+      distancePlaceholder: 'ස්වයංක්‍රීයව ගණනය වේ',
+      mapLabel: 'මාර්ග සිතියම',
+      fareLabel: 'ඇස්තමේන්තුගත ගාස්තුව',
+      money: 'රු. {n}',
+      fareNote: 'පළමු කි.මී. එකට රු. 120, ඉන්පසු සෑම කි.මී. එකකටම රු. 80',
+      callButton: 'ත්‍රීවීලර් එකක් ගන්න',
+      demoNotice: 'ආදර්ශ පිටුවක් පමණි — සැබෑ වෙන්කිරීමක් නොවේ',
+      credits: 'සිතියම් දත්ත © OpenStreetMap contributors · ස්ථාන සෙවීම: Nominatim · මාර්ගය: OSRM',
+      searchingPlace: 'ස්ථානය සොයමින්...',
+      minChars: 'අවම වශයෙන් අකුරු 3ක් ඇතුළත් කරන්න.',
+      notFound: '"{q}" ත්‍රිකුණාමලය දිස්ත්‍රික්කයේ හමු නොවීය. වෙනත් නමකින් හෝ ඉංග්‍රීසියෙන් උත්සාහ කරන්න.',
+      changed: 'වෙනස් විය: නැවත සෙවීමට Enter ඔබන්න.',
+      offline: 'අන්තර්ජාල සම්බන්ධතාවයක් නැත. සම්බන්ධතාව පරීක්ෂා කර නැවත උත්සාහ කරන්න.',
+      tooMany: 'ඉල්ලීම් වැඩිය. මඳ වේලාවකට පසු නැවත උත්සාහ කරන්න.',
+      serverDown: 'සේවාව මේ මොහොතේ ප්‍රතිචාර නොදක්වයි. මඳ වේලාවකට පසු උත්සාහ කරන්න.',
+      cantConnect: 'සේවාවට සම්බන්ධ විය නොහැක. අන්තර්ජාල සම්බන්ධතාව පරීක්ෂා කරන්න.',
+      routing: 'මාර්ග දුර ගණනය කරමින්...',
+      routeKm: 'මාර්ගය දිගේ කි.මී. {km}',
+      noRoute: 'මෙම ස්ථාන දෙක අතර මාර්ගයක් හමු නොවීය.',
+      routeFailed: 'දුර ගණනය කළ නොහැකි විය.',
+      wentOffline: 'අන්තර්ජාල සම්බන්ධතාව බිඳී ගියේය.',
+      backOnline: 'අන්තර්ජාල සම්බන්ධතාව නැවත ලැබුණි.',
+      mapFailed: 'සිතියම පූරණය කළ නොහැකි විය. අන්තර්ජාල සම්බන්ධතාව පරීක්ෂා කර පිටුව නැවත විවෘත කරන්න.',
+      needPlaces: 'නගින සහ බසින ස්ථාන දෙකම ඇතුළත් කර සොයන්න.',
+      needRoute: 'දුර තවම ගණනය කර නැත.',
+      findingDriver: 'රියදුරෙකු සොයමින්...',
+      eta: 'මිනිත්තු 5කින් පැමිණේ',
+      tripKm: 'කි.මී. {km}'
+    },
+    en: {
+      acceptLanguage: 'en',
+      subtitle: 'Three-wheeler service · Trincomalee District',
+      pickupLabel: 'Pickup location',
+      pickupPlaceholder: 'Where from?',
+      dropLabel: 'Drop-off location',
+      dropPlaceholder: 'Where to?',
+      hint: 'Type a place name, then press Enter or move to the next box.',
+      distanceLabel: 'Distance (km)',
+      distancePlaceholder: 'Calculated automatically',
+      mapLabel: 'Route map',
+      fareLabel: 'Estimated fare',
+      money: 'Rs. {n}',
+      fareNote: 'Rs. 120 for the first km, then Rs. 80 for each km after that',
+      callButton: 'Call a three-wheeler',
+      demoNotice: 'Demo page only — not a real booking',
+      credits: 'Map data © OpenStreetMap contributors · Search: Nominatim · Routing: OSRM',
+      searchingPlace: 'Searching for the place...',
+      minChars: 'Enter at least 3 characters.',
+      notFound: '"{q}" was not found in Trincomalee District. Try another name or spelling.',
+      changed: 'Changed: press Enter to search again.',
+      offline: 'No internet connection. Check your connection and try again.',
+      tooMany: 'Too many requests. Please try again in a little while.',
+      serverDown: 'The service is not responding right now. Please try again later.',
+      cantConnect: 'Could not reach the service. Check your internet connection.',
+      routing: 'Calculating the road distance...',
+      routeKm: '{km} km by road',
+      noRoute: 'No road route was found between these two places.',
+      routeFailed: 'Could not calculate the distance.',
+      wentOffline: 'Internet connection lost.',
+      backOnline: 'Back online.',
+      mapFailed: 'Could not load the map. Check your internet connection and reopen the page.',
+      needPlaces: 'Enter and search for both the pickup and drop-off locations.',
+      needRoute: 'The distance has not been calculated yet.',
+      findingDriver: 'Finding a driver...',
+      eta: 'Arriving in 5 minutes',
+      tripKm: '{km} km'
+    }
+  };
+
+  // போலி ஓட்டுநர்கள் — பெயர் ஒவ்வொரு மொழியிலும்
+  var DRIVERS = [
+    { plate: 'EP ABC-4521', name: { ta: 'முருகன் செல்வராஜா',   si: 'මුරුගන් සෙල්වරාජා',     en: 'Murugan Selvarajah' } },
+    { plate: 'EP AAK-7832', name: { ta: 'சிவகுமார் நடராஜா',    si: 'සිවකුමාර් නඩරාජා',      en: 'Sivakumar Nadarajah' } },
+    { plate: 'EP QA-2196',  name: { ta: 'ரமேஷ் கணேசன்',        si: 'රමේෂ් ගනේෂන්',          en: 'Ramesh Ganesan' } },
+    { plate: 'EP ABJ-6043', name: { ta: 'பிரகாஷ் தர்மலிங்கம்', si: 'ප්‍රකාෂ් තර්මලිංගම්',     en: 'Prakash Tharmalingam' } },
+    { plate: 'EP AAX-3367', name: { ta: 'அருண் யோகநாதன்',      si: 'අරුන් යෝගනාදන්',        en: 'Arun Yoganathan' } }
+  ];
+
+  // ---------- மொழி ----------
+  var LANG_KEY = 'trincogo.lang';
+  var lang = 'ta';
+  try { var saved = localStorage.getItem(LANG_KEY); if (STRINGS[saved]) lang = saved; } catch (e) {}
+
+  function t(key, vars) {
+    var s = STRINGS[lang][key];
+    if (s == null) s = STRINGS.ta[key];
+    if (s == null) s = key;
+    return s.replace(/\{(\w+)\}/g, function (m, k) { return vars && vars[k] != null ? vars[k] : m; });
+  }
+
   // ---------- அமைப்புகள் ----------
   var NOMINATIM_URL = 'https://nominatim.openstreetmap.org/search';
   var OSRM_URL = 'https://router.project-osrm.org/route/v1/driving/';
-  // திருகோணமலை மாவட்டத்தைச் சுற்றிய பெட்டி (மேற்கு, வடக்கு, கிழக்கு, தெற்கு)
-  var WEST = 80.70, NORTH = 9.10, EAST = 81.45, SOUTH = 7.95;
-  var TOWN = [8.5874, 81.2152];          // திருகோணமலை நகரம்
-  var MIN_GAP_MS = 1100;                  // பொது வழங்கிகளுக்கு: வினாடிக்கு ஒரு கோரிக்கைக்கும் குறைவு
+  var WEST = 80.70, NORTH = 9.10, EAST = 81.45, SOUTH = 7.95;   // திருகோணமலை மாவட்டப் பெட்டி
+  var TOWN = [8.5874, 81.2152];
+  var MIN_GAP_MS = 1100;                                          // வினாடிக்கு ஒரு கோரிக்கைக்கும் குறைவு
 
   // ---------- உறுப்புகள் ----------
   var inputs = { pickup: document.getElementById('pickup'), drop: document.getElementById('drop') };
-  var placeMsgs = { pickup: document.getElementById('pickup-msg'), drop: document.getElementById('drop-msg') };
+  var placeEls = { pickup: document.getElementById('pickup-msg'), drop: document.getElementById('drop-msg') };
   var distance = document.getElementById('distance');
   var fareEl = document.getElementById('fare');
-  var routeMsg = document.getElementById('route-msg');
+  var routeEl = document.getElementById('route-msg');
   var callBtn = document.getElementById('call');
-  var msg = document.getElementById('msg');
+  var msgEl = document.getElementById('msg');
   var statusBox = document.getElementById('status');
   var mapEl = document.getElementById('map');
 
   // ---------- நிலை ----------
-  var places = { pickup: null, drop: null };      // { query, lat, lon, label }
+  // காட்டப்படும் செய்திகள் சொல்லாக அல்ல, மொழிபெயர்ப்புச் சாவியாகச் சேமிக்கப்படும்,
+  // அதனால் மொழி மாறும்போது மீண்டும் வரையலாம்.
+  var places = { pickup: null, drop: null };          // { query, lat, lon, label }
   var tokens = { pickup: 0, drop: 0 };
-  var route = null;                                // { key, km, coords }
+  var route = null;                                    // { key, km, coords }
   var routeToken = 0;
-  var geocodeCache = {};                           // தேடல் → முடிவு (கிடைக்காதவையும் சேமிக்கப்படும்)
+  var geocodeCache = {};
   var routeCache = {};
+  var placeMsg = { pickup: null, drop: null };         // { keys: [...], vars, cls, raw }
+  var routeMsg = null;
+  var callMsg = null;
+  var booking = null;                                  // { phase: 'search' | 'found', driver, from, to, km }
 
-  // ---------- கட்டணம் ----------
+  // ---------- செய்திகளை வரைதல் ----------
+  function msgText(m) {
+    if (!m) return '';
+    var text = m.keys.map(function (k) { return t(k, m.vars); }).join(' ');
+    return m.raw ? m.raw + text : text;
+  }
+  function M(keys, cls, vars, raw) { return { keys: [].concat(keys), cls: cls || '', vars: vars, raw: raw }; }
+
+  function renderPlaceMsg(which) {
+    var m = placeMsg[which];
+    placeEls[which].textContent = msgText(m);
+    placeEls[which].className = 'place-msg' + (m && m.cls ? ' ' + m.cls : '');
+  }
+  function renderRouteMsg() {
+    routeEl.textContent = msgText(routeMsg);
+    routeEl.className = 'route-msg' + (routeMsg && routeMsg.cls ? ' ' + routeMsg.cls : '');
+  }
+  function renderCallMsg() { msgEl.textContent = msgText(callMsg); }
+
   function calcFare(km) {
     if (!(km >= 1)) return 120;
     return Math.round(120 + (km - 1) * 80);
   }
-  function updateFare() {
-    var km = route ? route.km : 0;
-    fareEl.textContent = 'ரூ. ' + calcFare(km).toLocaleString('en-LK');
+  function money(n) { return t('money', { n: n.toLocaleString('en-LK') }); }
+  function renderFare() { fareEl.textContent = money(calcFare(route ? route.km : 0)); }
+
+  function firstLetter(s) {
+    if (window.Intl && Intl.Segmenter) {
+      var it = new Intl.Segmenter(undefined, { granularity: 'grapheme' }).segment(s)[Symbol.iterator]().next();
+      if (!it.done) return it.value.segment;
+    }
+    return s.charAt(0);
+  }
+
+  function renderBooking() {
+    statusBox.className = booking ? 'card show' : 'card';
+    statusBox.textContent = '';
+    if (!booking) return;
+    if (booking.phase === 'search') {
+      var sp = document.createElement('div'); sp.className = 'spinner';
+      var p = document.createElement('p'); p.textContent = t('findingDriver');
+      statusBox.appendChild(sp); statusBox.appendChild(p);
+      return;
+    }
+    var d = DRIVERS[booking.driver];
+    var name = d.name[lang] || d.name.ta;
+    var row = document.createElement('div'); row.className = 'driver';
+    var av = document.createElement('div'); av.className = 'avatar'; av.textContent = firstLetter(name);
+    var info = document.createElement('div');
+    var h = document.createElement('h3'); h.textContent = name;
+    var plate = document.createElement('span'); plate.className = 'plate'; plate.textContent = d.plate;
+    info.appendChild(h); info.appendChild(plate);
+    row.appendChild(av); row.appendChild(info);
+    var eta = document.createElement('div'); eta.className = 'eta'; eta.textContent = t('eta');
+    var sum = document.createElement('p'); sum.className = 'route';
+    sum.textContent = booking.from + ' → ' + booking.to + ' · ' +
+      t('tripKm', { km: booking.km.toFixed(1) }) + ' · ' + money(calcFare(booking.km));
+    statusBox.appendChild(row); statusBox.appendChild(eta); statusBox.appendChild(sum);
+  }
+
+  function applyLanguage() {
+    document.documentElement.lang = lang;
+    document.querySelectorAll('[data-i18n]').forEach(function (el) { el.textContent = t(el.getAttribute('data-i18n')); });
+    document.querySelectorAll('[data-i18n-ph]').forEach(function (el) { el.placeholder = t(el.getAttribute('data-i18n-ph')); });
+    document.querySelectorAll('[data-i18n-aria]').forEach(function (el) { el.setAttribute('aria-label', t(el.getAttribute('data-i18n-aria'))); });
+    document.querySelectorAll('.lang button').forEach(function (b) {
+      b.setAttribute('aria-pressed', String(b.getAttribute('data-lang') === lang));
+    });
+    if (!map) mapEl.textContent = t('mapFailed');
+    renderPlaceMsg('pickup'); renderPlaceMsg('drop');
+    renderRouteMsg(); renderFare(); renderCallMsg(); renderBooking();
+  }
+
+  function setLanguage(l) {
+    if (!STRINGS[l]) return;
+    lang = l;
+    try { localStorage.setItem(LANG_KEY, l); } catch (e) {}
+    applyLanguage();
   }
 
   // ---------- கோரிக்கை வேகக் கட்டுப்பாடு ----------
@@ -198,11 +445,11 @@
   var nominatimSlot = makeThrottle(MIN_GAP_MS);
   var osrmSlot = makeThrottle(MIN_GAP_MS);
 
-  function errorText(err) {
-    if (!navigator.onLine) return 'இணைய இணைப்பு இல்லை. இணைப்பைச் சரிபார்த்து மீண்டும் முயற்சிக்கவும்.';
-    if (err && err.status === 429) return 'அதிகமான கோரிக்கைகள் அனுப்பப்பட்டுள்ளன. சிறிது நேரம் கழித்து முயற்சிக்கவும்.';
-    if (err && err.status) return 'சேவை தற்போது பதிலளிக்கவில்லை. சிறிது நேரம் கழித்து முயற்சிக்கவும்.';
-    return 'சேவையுடன் இணைய முடியவில்லை. இணைய இணைப்பைச் சரிபார்க்கவும்.';
+  function errorKey(err) {
+    if (!navigator.onLine) return 'offline';
+    if (err && err.status === 429) return 'tooMany';
+    if (err && err.status) return 'serverDown';
+    return 'cantConnect';
   }
 
   function getJson(url) {
@@ -223,6 +470,7 @@
   }
 
   function geocode(query) {
+    // ஒரே தேடலுக்கு மொழி மாறினாலும் மீண்டும் கோரிக்கை அனுப்புவதில்லை
     var key = query.toLowerCase().replace(/\s+/g, ' ');
     if (Object.prototype.hasOwnProperty.call(geocodeCache, key)) return Promise.resolve(geocodeCache[key]);
     return nominatimSlot().then(function () {
@@ -230,7 +478,7 @@
         q: query, format: 'jsonv2', limit: '5', addressdetails: '1',
         countrycodes: 'lk', bounded: '1',
         viewbox: [WEST, NORTH, EAST, SOUTH].join(','),
-        'accept-language': 'ta,en'
+        'accept-language': t('acceptLanguage')
       });
       return getJson(NOMINATIM_URL + '?' + params.toString());
     }).then(function (list) {
@@ -244,48 +492,45 @@
     });
   }
 
-  function setPlaceMsg(which, text, cls) {
-    placeMsgs[which].textContent = text;
-    placeMsgs[which].className = 'place-msg' + (cls ? ' ' + cls : '');
-  }
+  function setPlaceMsg(which, m) { placeMsg[which] = m; renderPlaceMsg(which); }
+  function setRouteMsg(m) { routeMsg = m; renderRouteMsg(); }
 
   function clearRoute() {
     routeToken++;
     route = null;
     distance.value = '';
-    routeMsg.textContent = '';
-    routeMsg.className = 'route-msg';
-    updateFare();
+    setRouteMsg(null);
+    renderFare();
   }
 
   function resolvePlace(which) {
     var query = inputs[which].value.trim();
     var current = places[which];
-    if (current && current.query === query) return;    // மாற்றமில்லை: மீண்டும் தேட வேண்டாம்
+    if (current && current.query === query) {
+      setPlaceMsg(which, M([], 'ok', null, '✓ ' + current.label));
+      return;
+    }
 
     var token = ++tokens[which];
     places[which] = null;
     clearRoute();
     drawMap();
 
-    if (!query) { setPlaceMsg(which, ''); return; }
-    if (query.length < 3) { setPlaceMsg(which, 'குறைந்தது 3 எழுத்துகள் உள்ளிடவும்.', 'err'); return; }
-    if (!navigator.onLine) { setPlaceMsg(which, errorText(), 'err'); return; }
+    if (!query) { setPlaceMsg(which, null); return; }
+    if (query.length < 3) { setPlaceMsg(which, M('minChars', 'err')); return; }
+    if (!navigator.onLine) { setPlaceMsg(which, M('offline', 'err')); return; }
 
-    setPlaceMsg(which, 'இடத்தைத் தேடுகிறோம்...');
+    setPlaceMsg(which, M('searchingPlace'));
     geocode(query).then(function (p) {
       if (token !== tokens[which]) return;
-      if (!p) {
-        setPlaceMsg(which, '"' + query + '" திருகோணமலை மாவட்டத்தில் கிடைக்கவில்லை. வேறு பெயரில் அல்லது ஆங்கிலத்தில் முயற்சிக்கவும்.', 'err');
-        return;
-      }
+      if (!p) { setPlaceMsg(which, M('notFound', 'err', { q: query })); return; }
       places[which] = { query: query, lat: p.lat, lon: p.lon, label: p.label };
-      setPlaceMsg(which, '✓ ' + p.label, 'ok');
+      setPlaceMsg(which, M([], 'ok', null, '✓ ' + p.label));
       drawMap();
       computeRoute();
     }).catch(function (err) {
       if (token !== tokens[which]) return;
-      setPlaceMsg(which, errorText(err), 'err');
+      setPlaceMsg(which, M(errorKey(err), 'err'));
     });
   }
 
@@ -297,12 +542,10 @@
     if (route && route.key === key) return;
 
     var token = ++routeToken;
-    routeMsg.className = 'route-msg';
-    routeMsg.textContent = 'வீதி வழித் தூரத்தைக் கணக்கிடுகிறோம்...';
+    setRouteMsg(M('routing'));
 
     var job = routeCache[key] ? Promise.resolve(routeCache[key]) : osrmSlot().then(function () {
-      var url = OSRM_URL + a.lon + ',' + a.lat + ';' + b.lon + ',' + b.lat + '?overview=full&geometries=geojson';
-      return getJson(url);
+      return getJson(OSRM_URL + a.lon + ',' + a.lat + ';' + b.lon + ',' + b.lat + '?overview=full&geometries=geojson');
     }).then(function (data) {
       var r = null;
       if (data && data.code === 'Ok' && data.routes && data.routes[0]) {
@@ -317,20 +560,15 @@
 
     job.then(function (r) {
       if (token !== routeToken) return;
-      if (!r) {
-        routeMsg.className = 'route-msg err';
-        routeMsg.textContent = 'இந்த இரண்டு இடங்களுக்கும் இடையே வீதி வழி கிடைக்கவில்லை.';
-        return;
-      }
+      if (!r) { setRouteMsg(M('noRoute', 'err')); return; }
       route = { key: key, km: r.km, coords: r.coords };
       distance.value = r.km.toFixed(1);
-      routeMsg.textContent = 'வீதி வழியாக ' + r.km.toFixed(1) + ' கி.மீ';
-      updateFare();
+      setRouteMsg(M('routeKm', '', { km: r.km.toFixed(1) }));
+      renderFare();
       drawMap();
     }).catch(function (err) {
       if (token !== routeToken) return;
-      routeMsg.className = 'route-msg err';
-      routeMsg.textContent = 'தூரத்தைக் கணக்கிட முடியவில்லை. ' + errorText(err);
+      setRouteMsg(M(['routeFailed', errorKey(err)], 'err'));
     });
   }
 
@@ -346,16 +584,13 @@
     layer = L.layerGroup().addTo(map);
   } else {
     mapEl.className = 'failed';
-    mapEl.textContent = 'வரைபடத்தை ஏற்ற முடியவில்லை. இணைய இணைப்பைச் சரிபார்த்துப் பக்கத்தை மீண்டும் திறக்கவும்.';
   }
 
   function drawMap() {
     if (!map) return;
     layer.clearLayers();
     var pts = [];
-    if (route) {
-      L.polyline(route.coords, { color: '#00a651', weight: 5, opacity: .85 }).addTo(layer);
-    }
+    if (route) L.polyline(route.coords, { color: '#00a651', weight: 5, opacity: .85 }).addTo(layer);
     [['pickup', '#00a651'], ['drop', '#e04b3a']].forEach(function (p) {
       var pl = places[p[0]];
       if (!pl) return;
@@ -369,6 +604,10 @@
   }
 
   // ---------- நிகழ்வுகள் ----------
+  document.querySelectorAll('.lang button').forEach(function (b) {
+    b.addEventListener('click', function () { setLanguage(b.getAttribute('data-lang')); });
+  });
+
   ['pickup', 'drop'].forEach(function (which) {
     var el = inputs[which];
     // எழுத்துக்கு எழுத்து தேடுவதில்லை: பெட்டியை விட்டு வெளியேறும்போது அல்லது Enter அழுத்தும்போது மட்டும்
@@ -377,68 +616,37 @@
       if (e.key === 'Enter') { e.preventDefault(); resolvePlace(which); }
     });
     el.addEventListener('input', function () {
-      if (places[which] && places[which].query !== el.value.trim()) {
-        setPlaceMsg(which, 'மாற்றப்பட்டது: Enter அழுத்தி மீண்டும் தேடவும்.');
-      }
+      if (places[which] && places[which].query !== el.value.trim()) setPlaceMsg(which, M('changed'));
     });
   });
 
-  window.addEventListener('offline', function () {
-    routeMsg.className = 'route-msg err';
-    routeMsg.textContent = 'இணைய இணைப்பு துண்டிக்கப்பட்டது.';
-  });
+  window.addEventListener('offline', function () { setRouteMsg(M('wentOffline', 'err')); });
   window.addEventListener('online', function () {
-    if (routeMsg.textContent === 'இணைய இணைப்பு துண்டிக்கப்பட்டது.') {
-      routeMsg.className = 'route-msg';
-      routeMsg.textContent = 'இணைய இணைப்பு மீண்டும் கிடைத்தது.';
-    }
+    if (routeMsg && routeMsg.keys[0] === 'wentOffline') setRouteMsg(M('backOnline'));
   });
-
-  // ---------- போலி ஓட்டுநர் ----------
-  var drivers = [
-    { name: 'முருகன் செல்வராஜா', plate: 'EP ABC-4521' },
-    { name: 'சிவகுமார் நடராஜா', plate: 'EP AAK-7832' },
-    { name: 'ரமேஷ் கணேசன்', plate: 'EP QA-2196' },
-    { name: 'பிரகாஷ் தர்மலிங்கம்', plate: 'EP ABJ-6043' },
-    { name: 'அருண் யோகநாதன்', plate: 'EP AAX-3367' }
-  ];
-
-  function escapeHtml(s) {
-    return String(s).replace(/[&<>"']/g, function (c) {
-      return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c];
-    });
-  }
 
   callBtn.addEventListener('click', function () {
-    msg.textContent = '';
+    callMsg = null; renderCallMsg();
     var a = places.pickup, b = places.drop;
     if (!a || !b || a.query !== inputs.pickup.value.trim() || b.query !== inputs.drop.value.trim()) {
-      msg.textContent = 'ஏறும் இடத்தையும் இறங்கும் இடத்தையும் உள்ளிட்டுத் தேடவும்.';
-      return;
+      callMsg = M('needPlaces'); renderCallMsg(); return;
     }
-    if (!route) { msg.textContent = 'தூரம் இன்னும் கணக்கிடப்படவில்லை.'; return; }
+    if (!route) { callMsg = M('needRoute'); renderCallMsg(); return; }
 
     callBtn.disabled = true;
-    statusBox.className = 'card show';
-    statusBox.innerHTML = '<div class="spinner"></div><p>ஓட்டுநரைத் தேடுகிறோம்...</p>';
-
-    var summary = escapeHtml(a.query) + ' → ' + escapeHtml(b.query) +
-      ' · ' + route.km.toFixed(1) + ' கி.மீ · ' + fareEl.textContent;
+    var trip = { from: a.query, to: b.query, km: route.km };
+    booking = { phase: 'search' };
+    renderBooking();
 
     setTimeout(function () {
-      var d = drivers[Math.floor(Math.random() * drivers.length)];
-      statusBox.innerHTML =
-        '<div class="driver">' +
-          '<div class="avatar">' + d.name.charAt(0) + '</div>' +
-          '<div><h3>' + d.name + '</h3><span class="plate">' + d.plate + '</span></div>' +
-        '</div>' +
-        '<div class="eta">5 நிமிடத்தில் வருவார்</div>' +
-        '<p class="route">' + summary + '</p>';
+      booking = { phase: 'found', driver: Math.floor(Math.random() * DRIVERS.length),
+                  from: trip.from, to: trip.to, km: trip.km };
+      renderBooking();
       callBtn.disabled = false;
     }, 3000);
   });
 
-  updateFare();
+  applyLanguage();
 </script>
 </body>
 </html>
