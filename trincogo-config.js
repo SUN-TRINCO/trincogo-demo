@@ -1,6 +1,6 @@
 // =====================================================================
 //  TrincoGo பொது அமைப்பு — payani.html (பயணி), ottunar.html (ஓட்டுநர்) இரண்டும் இதையே பயன்படுத்துகின்றன.
-//  விலையையோ தரகையோ மாற்ற இங்கே மட்டும் மாற்றினால் போதும்; இரண்டு பக்கங்களிலும் தானாக மாறும்.
+//  விலை, தரகு, பிரபல இடங்கள் எதை மாற்றினாலும் இங்கே மட்டும் மாற்றினால் போதும்; இரண்டு பக்கங்களிலும் தானாக மாறும்.
 // =====================================================================
 
 // ---------- கட்டண விலைகள் (ரூபாய்) ----------
@@ -40,3 +40,85 @@ function splitFare(fare) {
   var cut = Math.round(fare * COMMISSION / 100);
   return { fare: fare, cut: cut, driver: fare - cut };
 }
+
+// =====================================================================
+//  திருகோணமலையின் பிரபலமான இடங்கள் — payani.html-இன் பரிந்துரைகளும் ottunar.html-இன் போலி அழைப்புகளும் இங்கிருந்தே.
+//  பரிந்துரைகள் இவற்றிலிருந்து உடனே வரும் (இணையம் தேவையில்லை).
+//  ta / si / en : மூன்று மொழிப் பெயர்கள் (பட்டியலில் காட்டப்படுவது)
+//  lat / lon    : இருப்பிடம். OpenStreetMap-ல் சரிபார்க்கப்பட்டது; "osm: false" என்றது மட்டும் மதிப்பீடு.
+//  aliases      : வேறு எழுத்துக்கூட்டல்கள், பழைய / பேச்சு வழக்குப் பெயர்கள் (தேடலுக்கு மட்டும், காட்டப்படாது)
+//  வரிசை முக்கியம்: சம அளவில் பொருந்தும்போது மேலே உள்ளவை முதலில் வரும்.
+// =====================================================================
+var POPULAR_PLACES = [
+  { ta: 'திருகோணமலை நகரம்', si: 'ත්‍රිකුණාමලය නගරය', en: 'Trincomalee Town', lat: 8.57643, lon: 81.23450,
+    aliases: ['Trinco', 'Trincomalee', 'Tirukonamalai', 'திருகோணமலை', 'திருமலை', 'ත්‍රිකුණාමලය'] },
+  { ta: 'திருகோணமலை பேருந்து நிலையம்', si: 'ත්‍රිකුණාමලය බස් නැවතුම්පොළ', en: 'Trincomalee Bus Station', lat: 8.57661, lon: 81.23518,
+    aliases: ['Bus Stand', 'CTB', 'பஸ் நிலையம்', 'பஸ் ஸ்டாண்ட்', 'බස් නැවතුම'] },
+  { ta: 'திருகோணமலை புகையிரத நிலையம்', si: 'ත්‍රිකුණාමලය දුම්රිය ස්ථානය', en: 'Trincomalee Railway Station', lat: 8.58441, lon: 81.22620,
+    aliases: ['Train Station', 'ரயில் நிலையம்', 'දුම්රිය ස්ථානය'] },
+  { ta: 'திருகோணமலை பொது வைத்தியசாலை', si: 'ත්‍රිකුණාමලය මහ රෝහල', en: 'Trincomalee General Hospital', lat: 8.56418, lon: 81.23981,
+    aliases: ['Base Hospital', 'Base General Hospital', 'மருத்துவமனை', 'ஆஸ்பத்திரி', 'රෝහල'] },
+  { ta: 'திருகோணமலை மத்திய சந்தை', si: 'ත්‍රිකුණාමලය වෙළඳපොළ', en: 'Trinco Market', lat: 8.57704, lon: 81.23426,
+    aliases: ['Central Market', 'Trincomalee Market', 'சந்தை', 'මාකට් එක'] },
+  { ta: 'மணிக்கூட்டுக் கோபுரம்', si: 'ඔරලෝසු කණුව', en: 'Clock Tower', lat: 8.57749, lon: 81.23474,
+    aliases: ['மணிக்கூண்டு'] },
+  { ta: 'திருக்கோணேஸ்வரம் கோயில்', si: 'කෝනේශ්වරම් කෝවිල', en: 'Koneswaram Temple', lat: 8.5825, lon: 81.2455, osm: false,
+    aliases: ['Thirukoneswaram', 'Konesar', 'Swami Rock', 'கோணேசர் கோயில்', 'திருக்கோணேச்சரம்'] },
+  { ta: 'பத்திரகாளி அம்மன் கோயில்', si: 'පත්තිරකාලි අම්මන් කෝවිල', en: 'Pathirakali Amman Kovil', lat: 8.57479, lon: 81.23459,
+    aliases: ['Kali Kovil', 'காளி கோவில்', 'Bhadrakali'] },
+  { ta: 'பிரெட்ரிக் கோட்டை', si: 'ෆ්‍රෙඩ්රික් බලකොටුව', en: 'Fort Frederick', lat: 8.57896, lon: 81.24376,
+    aliases: ['Fort', 'திருகோணமலை கோட்டை', 'ත්‍රිකුණාමලය බලකොටුව'] },
+  { ta: 'கோகண்ண ரஜமகா விகாரை', si: 'ගෝකණ්ණ රජමහා විහාරය', en: 'Gokanna Raja Maha Viharaya', lat: 8.57671, lon: 81.24113,
+    aliases: ['Gokanna Temple'] },
+  { ta: 'டச்சுக் குடா கடற்கரை', si: 'ලන්දේසි බොක්ක වෙරළ', en: 'Dutch Bay Beach', lat: 8.57005, lon: 81.23869,
+    aliases: ['Dutch Bay'] },
+  { ta: 'மார்பிள் கடற்கரை', si: 'මාබල් වෙරළ', en: 'Marble Beach', lat: 8.51230, lon: 81.21047,
+    aliases: [] },
+  { ta: 'உப்புவெளி', si: 'උප්පුවේලි', en: 'Uppuveli', lat: 8.60133, lon: 81.21782,
+    aliases: ['Uppuveli Beach', 'Alles Garden'] },
+  { ta: 'நிலாவெளி', si: 'නිලාවේලි', en: 'Nilaveli', lat: 8.68154, lon: 81.19161,
+    aliases: ['Nilaveli Beach', 'Nilaweli'] },
+  { ta: 'கன்னியா வெந்நீரூற்று', si: 'කන්නියා උණු දිය ළිං', en: 'Kanniya Hot Wells', lat: 8.60449, lon: 81.17131,
+    aliases: ['Kanniya', 'Hot Springs', 'Hot Water Wells', 'வெந்நீர் கிணறு'] },
+  { ta: 'திருகோணமலை போர்க் கல்லறை', si: 'ත්‍රිකුණාමලය යුද සුසාන භූමිය', en: 'Trincomalee War Cemetery', lat: 8.61573, lon: 81.21232,
+    aliases: ['Commonwealth War Cemetery'] },
+  { ta: 'சீனன்குடா விமான நிலையம்', si: 'චීන වරාය ගුවන් තොටුපළ', en: 'China Bay Airport', lat: 8.53982, lon: 81.18371,
+    aliases: ['China Bay', 'Airport', 'சீனன்குடா'] },
+  { ta: 'கிண்ணியா', si: 'කින්නියා', en: 'Kinniya', lat: 8.50165, lon: 81.19122,
+    aliases: [] },
+  { ta: 'கிண்ணியாப் பாலம்', si: 'කින්නියා පාලම', en: 'Kinniya Bridge', lat: 8.50695, lon: 81.19127,
+    aliases: [] },
+  { ta: 'மூதூர்', si: 'මුතූර්', en: 'Mutur', lat: 8.45797, lon: 81.26670,
+    aliases: ['Muttur', 'Moothur'] },
+  { ta: 'கந்தளாய்', si: 'කන්තලේ', en: 'Kantale', lat: 8.36700, lon: 81.00284,
+    aliases: ['Kantalai', 'Kanthalai', 'Kanthale'] },
+  { ta: 'கந்தளாய்க் குளம்', si: 'කන්තලේ වැව', en: 'Kantale Tank', lat: 8.36301, lon: 80.97906,
+    aliases: ['Kantale Wewa', 'Kantalai Tank'] },
+  { ta: 'குச்சவெளி', si: 'කුච්චවේලි', en: 'Kuchchaveli', lat: 8.81826, lon: 81.09962,
+    aliases: ['Kuchaveli'] },
+  { ta: 'தம்பலகாமம்', si: 'තඹලගමුව', en: 'Thampalakamam', lat: 8.49834, lon: 81.09535,
+    aliases: ['Tambalagamuwa', 'Thambalagamuwa'] },
+  { ta: 'சேருவில', si: 'සේරුවිල', en: 'Seruwila', lat: 8.37118, lon: 81.31647,
+    aliases: ['Seruwila Mangala Raja Maha Viharaya', 'Seruwawila'] },
+  { ta: 'வெல்கம் விகாரை', si: 'වෙල්ගම් වෙහෙර', en: 'Velgam Vehera', lat: 8.64578, lon: 81.17086,
+    aliases: ['Velgam Viharaya'] },
+  { ta: 'சல்லி முத்துமாரியம்மன் கோயில்', si: 'සල්ලි මුත්තුමාරියම්මන් කෝවිල', en: 'Salli Muthumariamman Kovil', lat: 8.62245, lon: 81.22046,
+    aliases: ['Salli', 'Salli Amman'] },
+  { ta: 'ஸ்ரீ கோணேஸ்வர இந்துக் கல்லூரி', si: 'ශ්‍රී කෝණේශ්වර හින්දු විද්‍යාලය', en: 'Sri Koneswara Hindu College', lat: 8.57417, lon: 81.23468,
+    aliases: ['Hindu College', 'இந்துக் கல்லூரி'] },
+  { ta: 'புனித சூசையப்பர் கல்லூரி', si: 'ශාන්ත ජෝසප් විද්‍යාලය', en: "St. Joseph's College", lat: 8.57318, lon: 81.22918,
+    aliases: ['St Josephs', 'சென் ஜோசப்'] },
+  { ta: 'கிழக்குப் பல்கலைக்கழக திருகோணமலை வளாகம்', si: 'නැගෙනහිර විශ්වවිද්‍යාලයේ ත්‍රිකුණාමලය මණ්ඩපය', en: 'Eastern University Trincomalee Campus', lat: 8.65325, lon: 81.21155,
+    aliases: ['Trinco Campus', 'Konesapuri', 'EUSL'] },
+  { ta: 'லிங்கநகர்', si: 'ලිංගනගර්', en: 'Linganagar', lat: 8.58327, lon: 81.21588,
+    aliases: [] },
+  { ta: 'சம்பூர்', si: 'සම්පූර්', en: 'Sampur', lat: 8.48463, lon: 81.29194,
+    aliases: [] },
+  { ta: 'புல்மோட்டை', si: 'පුල්මුඩේ', en: 'Pulmoddai', lat: 8.93821, lon: 80.98923,
+    aliases: ['Pulmudai'] },
+  // Sun Cable Systems கிளைகள் (இருப்பிடங்கள் உரிமையாளர் தந்தவை)
+  { ta: 'சன் கேபிள் சிஸ்டம்ஸ் – திருகோணமலை', si: 'සන් කේබල් සිස්ටම්ස් – ත්‍රිකුණාමලය', en: 'Sun Cable Systems – Trincomalee', lat: 8.57112, lon: 81.23512,
+    aliases: ['Sun Cable', 'Sun', 'சன் கேபிள்', 'சன்', 'සන් කේබල්'] },
+  { ta: 'சன் கேபிள் சிஸ்டம்ஸ் – தம்பலகாமம்', si: 'සන් කේබල් සිස්ටම්ස් – තඹලගමුව', en: 'Sun Cable Systems – Thampalakamam', lat: 8.49914, lon: 81.10247,
+    aliases: ['Sun Cable', 'Sun', 'சன் கேபிள்', 'சன்', 'සන් කේබල්'] }
+];
