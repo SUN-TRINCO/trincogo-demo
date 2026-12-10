@@ -410,6 +410,8 @@
       aliases: ['மணிக்கூண்டு'] },
     { ta: 'திருக்கோணேஸ்வரம் கோயில்', si: 'කෝනේශ්වරම් කෝවිල', en: 'Koneswaram Temple', lat: 8.5825, lon: 81.2455, osm: false,
       aliases: ['Thirukoneswaram', 'Konesar', 'Swami Rock', 'கோணேசர் கோயில்', 'திருக்கோணேச்சரம்'] },
+    { ta: 'பத்திரகாளி அம்மன் கோயில்', si: 'පත්තිරකාලි අම්මන් කෝවිල', en: 'Pathirakali Amman Kovil', lat: 8.57479, lon: 81.23459,
+      aliases: ['Kali Kovil', 'காளி கோவில்', 'Bhadrakali'] },
     { ta: 'பிரெட்ரிக் கோட்டை', si: 'ෆ්‍රෙඩ්රික් බලකොටුව', en: 'Fort Frederick', lat: 8.57896, lon: 81.24376,
       aliases: ['Fort', 'திருகோணமலை கோட்டை', 'ත්‍රිකුණාමලය බලකොටුව'] },
     { ta: 'கோகண்ண ரஜமகா விகாரை', si: 'ගෝකණ්ණ රජමහා විහාරය', en: 'Gokanna Raja Maha Viharaya', lat: 8.57671, lon: 81.24113,
@@ -767,19 +769,35 @@
     p._terms = names.map(norm);
     p._skel = p._terms.map(skeleton);
   });
+  // பொருத்தப் படிகள் (tier). ஒரு படியில் முடிவு இருந்தால் கீழ்ப் படிகள் காட்டப்படாது:
+  //   0 = முதன்மைப் பெயரின் (ta/si/en) தொடக்கம் அல்லது ஒரு சொல்லின் தொடக்கம்
+  //   1 = aliases-இன் தொடக்கம் அல்லது ஒரு சொல்லின் தொடக்கம்
+  //   2 = பெயரின் / alias-இன் நடுவில்
+  //   3 = தட்டச்சுப் பிழை சகிப்பு (மேலே எதுவும் இல்லாதபோது மட்டும்)
   function placeScore(qn, qs, p) {
-    var best = Infinity;
+    var nameBest = Infinity, aliasBest = Infinity;
     for (var i = 0; i < p._terms.length; i++) {
-      best = Math.min(best, termScore(qn, p._terms[i]), termScore(qs, p._skel[i]));
+      var sc = Math.min(termScore(qn, p._terms[i]), termScore(qs, p._skel[i]));
+      if (i < 3) nameBest = Math.min(nameBest, sc); else aliasBest = Math.min(aliasBest, sc);
     }
-    return best;
+    if (nameBest <= 1) return { tier: 0, s: nameBest };
+    if (aliasBest <= 1) return { tier: 1, s: aliasBest };
+    var best = Math.min(nameBest, aliasBest);
+    if (best === 2) return { tier: 2, s: 2 };
+    if (best < Infinity) return { tier: 3, s: best };
+    return null;
   }
   function localSuggest(q) {
-    var qn = norm(q), qs = skeleton(qn);
-    return POPULAR_PLACES.map(function (p, i) { return { p: p, s: placeScore(qn, qs, p), i: i }; })
-      .filter(function (x) { return x.s < Infinity; })
+    var qn = norm(q), qs = skeleton(qn), hits = [];
+    POPULAR_PLACES.forEach(function (p, i) {
+      var m = placeScore(qn, qs, p);
+      if (m) hits.push({ p: p, tier: m.tier, s: m.s, i: i });
+    });
+    if (!hits.length) return [];
+    var top = Math.min.apply(null, hits.map(function (h) { return h.tier; }));
+    return hits.filter(function (h) { return h.tier === top; })
       .sort(function (a, b) { return a.s - b.s || a.i - b.i; })
-      .slice(0, MAX_LOCAL).map(function (x) { return x.p; });
+      .slice(0, MAX_LOCAL).map(function (h) { return h.p; });
   }
   function exactPopular(q) {
     var qn = norm(q);
