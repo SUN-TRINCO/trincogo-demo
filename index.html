@@ -1,70 +1,154 @@
 <!DOCTYPE html>
-<html>
+<html lang="ta">
 <head>
-  <meta charset="UTF-8">
-  <title>TrincoGo</title>
-  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#00a651">
+<title>TrincoGo</title>
 <style>
+  /* எழுத்துருக்கள்: payani.html, ottunar.html போலவே (சிங்கள எழுத்தளவு தமிழுக்குச் சமமாக) */
+  @font-face { font-family: "TG Sinhala"; font-weight: 400; size-adjust: 91%;
+    src: local("Nirmala UI"), local("NirmalaUI"); unicode-range: U+0D80-0DFF; }
+  @font-face { font-family: "TG Sinhala"; font-weight: 700; size-adjust: 84%;
+    src: local("Nirmala UI Bold"), local("NirmalaUI-Bold"); unicode-range: U+0D80-0DFF; }
+  @font-face { font-family: "TG Sinhala Old"; font-weight: 400; size-adjust: 110%;
+    src: local("Iskoola Pota"), local("IskoolaPota"); unicode-range: U+0D80-0DFF; }
+  @font-face { font-family: "TG Sinhala Old"; font-weight: 700; size-adjust: 110%;
+    src: local("Iskoola Pota Bold"), local("IskoolaPota-Bold"); unicode-range: U+0D80-0DFF; }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  html { font-size: 18px; }
   body {
-    font-family: Arial, sans-serif;
-    background-color: #f2f2f2;
-    margin: 0;
-    padding: 20px;
+    font-family: "Segoe UI", Roboto, "TG Sinhala", "Nirmala UI", "Noto Sans Tamil", "Noto Sans Sinhala",
+                 Latha, "TG Sinhala Old", system-ui, sans-serif;
+    background: #eef7f1; color: #111a15; min-height: 100vh;
+    display: flex; justify-content: center;
   }
-  h1 {
-    background-color: #00a651;
-    color: white;
-    padding: 15px;
-    border-radius: 10px;
-    text-align: center;
-    font-size: 22px;
+  button { font: inherit; cursor: pointer; border: none; touch-action: manipulation; }
+  .app { width: 100%; max-width: 480px; min-height: 100vh; background: #fff; display: flex; flex-direction: column; }
+  header { background: #00a651; color: #fff; padding: 14px 16px 16px; }
+  .header-top { display: flex; justify-content: space-between; align-items: center; gap: 12px; }
+  header h1 { font-size: 1.6rem; letter-spacing: .5px; }
+  header p { font-size: .85rem; font-weight: 600; margin-top: 2px; }
+  .lang { display: flex; background: rgba(0,0,0,.18); border-radius: 999px; padding: 3px; }
+  .lang button {
+    font-size: .95rem; font-weight: 700; color: #fff; background: transparent;
+    border-radius: 999px; min-width: 46px; min-height: 40px; padding: 4px 10px;
   }
-  input {
-    width: 100%;
-    padding: 12px;
-    font-size: 18px;
-    border: 2px solid #00a651;
-    border-radius: 8px;
-    box-sizing: border-box;
+  .lang button + button { margin-left: 2px; }
+  .lang button[aria-pressed="true"] { background: #fff; color: #00703a; }
+
+  main { padding: 20px 16px; flex: 1; display: flex; flex-direction: column; gap: 16px; }
+  .welcome { font-size: 1.15rem; font-weight: 700; text-align: center; color: #3d4742; margin: 4px 0 6px; line-height: 1.4; }
+
+  /* இரண்டு பெரிய பொத்தான்கள் (இணைப்புகள்) */
+  .big {
+    display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 4px;
+    min-height: 120px; border-radius: 20px; padding: 14px 16px; text-align: center;
+    text-decoration: none; color: #fff; background: #00a651;
   }
-  button {
-    width: 100%;
-    margin-top: 10px;
-    padding: 15px;
-    font-size: 20px;
-    background-color: #00a651;
-    color: white;
-    border: none;
-    border-radius: 8px;
-  }
-  #vidai {
-    font-size: 26px;
-    font-weight: bold;
-    text-align: center;
-    color: #00a651;
-  }
+  .big.driver { background: #00703a; }
+  .big:active { filter: brightness(.92); }
+  .big:focus-visible { outline: 4px solid #ffb400; outline-offset: 3px; }
+  .big .main { font-size: 2rem; font-weight: 800; line-height: 1.2; }
+  .big .sub { font-size: .9rem; font-weight: 600; opacity: .95; line-height: 1.35; }
+
+  footer { text-align: center; font-size: .75rem; color: #5d7466; padding: 16px; line-height: 1.5; }
+  footer strong { display: block; font-size: .9rem; color: #8a5a00; margin-bottom: 2px; }
 </style>
 </head>
 <body>
-  <h1>TrincoGo</h1>
+<div class="app">
+  <header>
+    <div class="header-top">
+      <h1>TrincoGo</h1>
+      <div class="lang" role="group" aria-label="Language">
+        <button type="button" data-lang="ta" aria-label="தமிழ்" aria-pressed="true">த</button>
+        <button type="button" data-lang="si" aria-label="සිංහල" aria-pressed="false">සි</button>
+        <button type="button" data-lang="en" aria-label="English" aria-pressed="false">EN</button>
+      </div>
+    </div>
+    <p data-i18n="subtitle"></p>
+  </header>
 
-  <p>தூரம் (கிலோமீட்டர்):</p>
-  <input type="number" id="thooram">
-  <button onclick="kanakku()">கணக்கிடு</button>
+  <main>
+    <p class="welcome" data-i18n="welcome"></p>
+    <a class="big" href="payani.html">
+      <span class="main" data-i18n="passenger"></span>
+      <span class="sub" data-i18n="passengerSub"></span>
+    </a>
+    <a class="big driver" href="ottunar.html">
+      <span class="main" data-i18n="driver"></span>
+      <span class="sub" data-i18n="driverSub"></span>
+    </a>
+  </main>
 
-  <p id="vidai"></p>
+  <footer>
+    <strong data-i18n="demoNotice"></strong>
+    <span data-i18n="demoSub"></span>
+  </footer>
+</div>
 
-  <script>
-    function kanakku() {
-      let thooram = document.getElementById("thooram").value;
-      let mudhalKattanam = 120;
-      let kmVilai = 80;
-      let mothham = mudhalKattanam + ((thooram - 1) * kmVilai);
-      if (thooram < 1) {
-        mothham = mudhalKattanam;
-      }
-      document.getElementById("vidai").innerText = "கட்டணம்: ரூ. " + mothham;
+<script>
+(function () {
+  'use strict';
+
+  /* ===== மொழிபெயர்ப்புகள் (எல்லாம் இங்கே ஒரே இடத்தில்) ===== */
+  var STRINGS = {
+    ta: {
+      subtitle: 'முச்சக்கர வண்டிச் சேவை · திருகோணமலை மாவட்டம்',
+      welcome: 'நீங்கள் யார்?',
+      passenger: 'பயணி',
+      passengerSub: 'முச்சக்கர வண்டி அழைக்க',
+      driver: 'ஓட்டுநர்',
+      driverSub: 'பயண அழைப்புகளை ஏற்க',
+      demoNotice: 'மாதிரிப் பக்கம் மட்டும்',
+      demoSub: 'இது சோதனைக்கானது. உண்மையான பயணங்களோ பணப் பரிமாற்றங்களோ இல்லை.'
+    },
+    si: {
+      subtitle: 'ත්‍රීවීලර් සේවාව · ත්‍රිකුණාමලය දිස්ත්‍රික්කය',
+      welcome: 'ඔබ කවුද?',
+      passenger: 'මගියා',
+      passengerSub: 'ත්‍රීවීලර් එකක් ගන්න',
+      driver: 'රියදුරු',
+      driverSub: 'ගමන් ඉල්ලීම් භාර ගන්න',
+      demoNotice: 'ආදර්ශ පිටුවක් පමණි',
+      demoSub: 'මෙය පරීක්ෂණය සඳහා පමණි. සැබෑ ගමන් හෝ ගෙවීම් නොමැත.'
+    },
+    en: {
+      subtitle: 'Three-wheeler service · Trincomalee District',
+      welcome: 'Who are you?',
+      passenger: 'Passenger',
+      passengerSub: 'Book a three-wheeler',
+      driver: 'Driver',
+      driverSub: 'Accept ride requests',
+      demoNotice: 'Demo page only',
+      demoSub: 'This is for testing. There are no real rides or payments.'
     }
-  </script>
+  };
+
+  var LANG_KEY = 'trincogo.lang';   // payani.html, ottunar.html-உடன் அதே மொழித் தேர்வு
+  var lang = 'ta';
+  try { var saved = localStorage.getItem(LANG_KEY); if (STRINGS[saved]) lang = saved; } catch (e) {}
+
+  function apply() {
+    var s = STRINGS[lang];
+    document.documentElement.lang = lang;
+    var els = document.querySelectorAll('[data-i18n]');
+    for (var i = 0; i < els.length; i++) els[i].textContent = s[els[i].getAttribute('data-i18n')];
+    var bs = document.querySelectorAll('.lang button');
+    for (var j = 0; j < bs.length; j++) bs[j].setAttribute('aria-pressed', String(bs[j].getAttribute('data-lang') === lang));
+  }
+
+  var btns = document.querySelectorAll('.lang button');
+  for (var k = 0; k < btns.length; k++) {
+    btns[k].addEventListener('click', function () {
+      lang = this.getAttribute('data-lang');
+      try { localStorage.setItem(LANG_KEY, lang); } catch (e) {}
+      apply();
+    });
+  }
+  apply();
+})();
+</script>
 </body>
 </html>
