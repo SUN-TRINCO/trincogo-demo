@@ -98,6 +98,23 @@
   .suggest .s-sub { font-size: .8rem; color: #5d7466; margin-top: 2px; }
   .suggest li.s-note { min-height: 0; padding: 10px 14px; font-size: .82rem; color: #5d7466; cursor: default; }
   .place-msg.ok { color: #00843f; }
+
+  /* சின்னங்கள்: emoji-க்குப் பதில் CSS மூலம் வரைந்தவை (Windows 10, பழைய Android கைபேசிகளிலும் தெரிய).
+     அளவு em-இல், எனவே அருகிலுள்ள எழுத்தளவுக்கு ஏற்ப மாறும்; நிறம் currentColor. */
+  .ico { display: inline-block; position: relative; flex-shrink: 0; vertical-align: -.08em; }
+  .loc-btn { display: inline-flex; align-items: center; gap: .4em; }
+  /* இருப்பிடக் குறி (📍-க்குப் பதில்): சாய்த்த துளி வடிவம், நடுவில் வெள்ளைப் புள்ளி */
+  .ico-pin { width: .72em; height: .72em; margin: 0 .08em .14em; border-radius: 50% 50% 50% 0;
+             background: currentColor; transform: rotate(-45deg); }
+  .ico-pin::after { content: ""; position: absolute; left: .22em; top: .22em; width: .28em; height: .28em;
+                    border-radius: 50%; background: #fff; }
+  /* நட்சத்திரம் (★-க்குப் பதில்): பிரபல இடங்களின் பரிந்துரைகள் */
+  .ico-star { width: 1em; height: 1em; background: currentColor;
+    -webkit-clip-path: polygon(50% 0, 61% 35%, 98% 35%, 68% 57%, 79% 91%, 50% 70%, 21% 91%, 32% 57%, 2% 35%, 39% 35%);
+            clip-path: polygon(50% 0, 61% 35%, 98% 35%, 68% 57%, 79% 91%, 50% 70%, 21% 91%, 32% 57%, 2% 35%, 39% 35%); }
+  /* சரிக்குறி (✓-க்குப் பதில்): இடம் கிடைத்த செய்தியின் முன் */
+  .place-msg.ok::before { content: ""; display: inline-block; width: .32em; height: .66em; margin: 0 .5em 0 .2em;
+    border: solid currentColor; border-width: 0 .16em .16em 0; transform: rotate(45deg); vertical-align: .02em; }
   .place-msg.err { color: #c0392b; }
   #map {
     isolation: isolate;      /* வரைபட அடுக்குகள் பரிந்துரைப் பட்டியலுக்கு மேலே வராமல் */
@@ -165,7 +182,7 @@
       <div class="field">
         <div class="label-row">
           <label for="pickup" data-i18n="pickupLabel"></label>
-          <button type="button" class="loc-btn" id="locate" data-i18n="myLocation"></button>
+          <button type="button" class="loc-btn" id="locate"><span class="ico ico-pin" aria-hidden="true"></span><span data-i18n="myLocation"></span></button>
         </div>
         <div class="input-wrap">
           <span class="dot start"></span>
@@ -266,7 +283,7 @@
       findingDriver: 'ஓட்டுநரைத் தேடுகிறோம்...',
       eta: '5 நிமிடத்தில் வருவார்',
       tripKm: '{km} கி.மீ',
-      myLocation: '📍 என் இருப்பிடம்',
+      myLocation: 'என் இருப்பிடம்',
       locating: 'உங்கள் இருப்பிடத்தைக் கண்டுபிடிக்கிறோம்...',
       gettingAddress: 'இடத்தின் பெயரைப் பெறுகிறோம்...',
       locDenied: 'இருப்பிட அனுமதி மறுக்கப்பட்டது. ஏறும் இடத்தைக் கையால் தட்டச்சு செய்யவும்.',
@@ -320,7 +337,7 @@
       findingDriver: 'රියදුරෙකු සොයමින්...',
       eta: 'මිනිත්තු 5කින් පැමිණේ',
       tripKm: 'කි.මී. {km}',
-      myLocation: '📍 මගේ ස්ථානය',
+      myLocation: 'මගේ ස්ථානය',
       locating: 'ඔබගේ ස්ථානය සොයමින්...',
       gettingAddress: 'ස්ථානයේ නම ලබා ගනිමින්...',
       locDenied: 'ස්ථාන අවසරය ප්‍රතික්ෂේප විය. නගින ස්ථානය අතින් ටයිප් කරන්න.',
@@ -374,7 +391,7 @@
       findingDriver: 'Finding a driver...',
       eta: 'Arriving in 5 minutes',
       tripKm: '{km} km',
-      myLocation: '📍 My location',
+      myLocation: 'My location',
       locating: 'Finding your location...',
       gettingAddress: 'Getting the place name...',
       locDenied: 'Location permission was denied. Please type your pickup location.',
@@ -622,7 +639,7 @@
     var query = inputs[which].value.trim();
     var current = places[which];
     if (current && current.query === query) {
-      setPlaceMsg(which, M([], 'ok', null, '✓ ' + current.label));
+      setPlaceMsg(which, M([], 'ok', null, current.label));
       return;
     }
 
@@ -635,7 +652,7 @@
     var known = exactPopular(query);                    // பிரபலமான இடத்தின் முழுப் பெயர்: இணையம் தேவையில்லை
     if (known) {
       places[which] = { query: query, lat: known.lat, lon: known.lon, label: known[lang] };
-      setPlaceMsg(which, M([], 'ok', null, '✓ ' + known[lang]));
+      setPlaceMsg(which, M([], 'ok', null, known[lang]));
       drawMap();
       computeRoute();
       return;
@@ -648,7 +665,7 @@
       if (token !== tokens[which]) return;
       if (!p) { setPlaceMsg(which, M('notFound', 'err', { q: query })); return; }
       places[which] = { query: query, lat: p.lat, lon: p.lon, label: p.label };
-      setPlaceMsg(which, M([], 'ok', null, '✓ ' + p.label));
+      setPlaceMsg(which, M([], 'ok', null, p.label));
       drawMap();
       computeRoute();
     }).catch(function (err) {
@@ -811,7 +828,8 @@
       li.id = which + '-opt-' + i;
       li.setAttribute('role', 'option');
       li.setAttribute('aria-selected', String(i === s.active));
-      var icon = document.createElement('span'); icon.className = 's-icon'; icon.textContent = it.popular ? '★' : '📍';
+      var icon = document.createElement('span'); icon.className = 's-icon';
+      var mark = document.createElement('span'); mark.className = 'ico ' + (it.popular ? 'ico-star' : 'ico-pin'); icon.appendChild(mark);
       var txt = document.createElement('span'); txt.className = 's-text';
       var main = document.createElement('span'); main.className = 's-main'; main.textContent = itemTitle(it);
       txt.appendChild(main);
@@ -894,7 +912,7 @@
     tokens[which]++;                                    // பழைய தேடல் முடிவுகளைப் புறக்கணி
     inputs[which].value = name;
     places[which] = { query: name, lat: lat, lon: lon, label: label };
-    setPlaceMsg(which, M([], 'ok', null, '✓ ' + label));
+    setPlaceMsg(which, M([], 'ok', null, label));
     clearRoute();
     drawMap();
     computeRoute();
@@ -1037,8 +1055,8 @@
     reverseGeocode(lat, lon, function () { return token === tokens.pickup; }).then(function (r) {
       if (token !== tokens.pickup) return;
       if (r.outside) { revert(outsideKey); return; }
-      fill(r.name, r.label, lowAccuracy ? M('lowAccuracy', 'ok', null, '✓ ' + r.label + '. ')
-                                        : M([], 'ok', null, '✓ ' + r.label));
+      fill(r.name, r.label, lowAccuracy ? M('lowAccuracy', 'ok', null, r.label + '. ')
+                                        : M([], 'ok', null, r.label));
     }).catch(function (err) {
       if (token !== tokens.pickup || (err && err.stale)) return;
       var c = coordText(lat, lon);

@@ -126,11 +126,32 @@
   /* ஓட்டுநர் குறி: அடர் பச்சை வளையத்துக்குள் வெள்ளைப் புள்ளி (emoji பழைய கைபேசிகளில் தெரியாமல் போகலாம்) */
   .tg-car { width: 100%; height: 100%; border-radius: 50%; background: #00703a; border: 4px solid #fff;
             box-shadow: 0 0 0 3px #00703a, 0 1px 5px rgba(0,0,0,.5); }
-  /* 🟢 குறி: emoji அல்ல, CSS வட்டம் — எல்லாக் கைபேசிகளிலும் ஒரே மாதிரித் தெரிய */
+  /* பச்சை வட்டக் குறி: emoji அல்ல, CSS வட்டம் — எல்லாக் கைபேசிகளிலும் ஒரே மாதிரித் தெரிய */
   .go-dot { display: inline-block; width: .8em; height: .8em; border-radius: 50%; background: #00c060;
             border: 2px solid #00703a; vertical-align: .02em; }
   .row .v { overflow-wrap: break-word; min-width: 0; }
   .app { min-width: 0; }
+
+  /* சின்னங்கள்: emoji-க்குப் பதில் CSS மூலம் வரைந்தவை (Windows 10, பழைய Android கைபேசிகளிலும் தெரிய).
+     அளவு em-இல், எனவே அருகிலுள்ள எழுத்தளவுக்கு ஏற்ப மாறும்; நிறம் currentColor. */
+  .ico { display: inline-block; position: relative; flex-shrink: 0; vertical-align: -.08em; }
+  #duty .duty-main { display: inline-flex; align-items: center; gap: .35em; }
+  .ico-on { width: .55em; height: .55em; border-radius: 50%; background: currentColor;
+            box-shadow: 0 0 0 .1em rgba(255,255,255,.45); }                 /* பணியில்: நிரம்பிய வட்டம் */
+  .ico-pause { width: .5em; height: .62em; border-left: .17em solid currentColor;
+               border-right: .17em solid currentColor; }                   /* ஓய்வில்: இடைநிறுத்தக் குறி */
+  /* தொலைபேசிக் கைப்பிடி: கால்வட்ட வளைவு (::before) + இரு முனைகள் (::after, இரண்டாவது box-shadow) */
+  .ico-phone { width: 1em; height: 1em; margin-right: .45em; transform: rotate(-8deg); }
+  .ico-phone::before { content: ""; position: absolute; left: 0; top: 0; width: 1em; height: 1em;
+    box-sizing: border-box; border-radius: 50%; border: .2em solid transparent;
+    border-left-color: currentColor; border-bottom-color: currentColor; }
+  .ico-phone::after { content: ""; position: absolute; left: .02em; top: .08em; width: .36em; height: .24em;
+    border-radius: .07em; background: currentColor; transform: rotate(-45deg);
+    box-shadow: 0 .82em 0 currentColor; }   /* சுழற்சிக்குப் பின் இது கீழ்-வலது முனைக்குப் போகும் */
+  .ico-check { width: 1em; height: 1em; border-radius: 50%; background: #00a651; vertical-align: -.12em; }
+  .ico-check::after { content: ""; position: absolute; left: .34em; top: .16em; width: .26em; height: .5em;
+    border: solid #fff; border-width: 0 .13em .13em 0; transform: rotate(45deg); }   /* சரிக் குறி */
+  #call-pax { display: flex; align-items: center; justify-content: center; }
 
   /* பயணம் முடிந்ததும் */
   .done-earn { text-align: center; }
@@ -176,7 +197,7 @@
 
   <main>
     <button type="button" id="duty" aria-pressed="false">
-      <span class="duty-main" id="duty-main"></span>
+      <span class="duty-main"><span class="ico" id="duty-ico" aria-hidden="true"></span><span id="duty-main"></span></span>
       <span class="duty-sub" id="duty-sub"></span>
     </button>
 
@@ -199,14 +220,14 @@
             <div class="name" id="pax-name"></div>
           </div>
         </div>
-        <button type="button" id="call-pax" data-i18n="callPassenger"></button>
+        <button type="button" id="call-pax"><span class="ico ico-phone" aria-hidden="true"></span><span data-i18n="callPassenger"></span></button>
         <p class="demo-msg" id="call-msg" aria-live="polite"></p>
         <div id="map" role="img" data-i18n-aria="mapLabel"></div>
         <p class="map-msg" id="map-msg"></p>
         <button type="button" class="step" id="step"></button>
       </div>
       <div id="trip-done" class="done-earn">
-        <p class="get"><span data-i18n="earned"></span><br><span class="amt" id="done-get"></span></p>
+        <p class="get"><span class="ico ico-check" aria-hidden="true"></span> <span data-i18n="earned"></span><br><span class="amt" id="done-get"></span></p>
         <div class="cash">
           <div class="k" data-i18n="collectCash"></div>
           <div class="v" id="done-cash"></div>
@@ -271,8 +292,8 @@
     ta: {
       subtitle: 'ஓட்டுநர் · திருகோணமலை மாவட்டம்',
       money: 'ரூ. {n}',
-      dutyOn: '● பணியில்',
-      dutyOff: '⏸ ஓய்வில்',
+      dutyOn: 'பணியில்',
+      dutyOff: 'ஓய்வில்',
       tapToGoOff: 'ஓய்வுக்குச் செல்ல அழுத்தவும்',
       tapToGoOn: 'பணியைத் தொடங்க அழுத்தவும்',
       waiting: 'புதிய பயணங்களுக்காகக் காத்திருக்கிறோம்…',
@@ -298,12 +319,12 @@
       btnStart: 'பயணம் தொடங்கு',
       btnFinish: 'பயணம் முடி',
       passenger: 'பயணி',
-      callPassenger: '📞 பயணியை அழை',
+      callPassenger: 'பயணியை அழை',
       callDemo: 'மாதிரிப் பக்கம்: உண்மையான அழைப்பு இன்னும் இணைக்கப்படவில்லை.',
       mapLabel: 'வழி வரைபடம்',
       mapFailed: 'வரைபடத்தை ஏற்ற முடியவில்லை (இணைய இணைப்பு இல்லாமல் இருக்கலாம்). பயணம் தொடர்ந்து வேலை செய்யும்.',
       routeApprox: 'வீதி வழி கிடைக்கவில்லை — நேர்கோடு மட்டும் காட்டப்படுகிறது.',
-      earned: '✅ நீங்கள் சம்பாதித்தது:',
+      earned: 'நீங்கள் சம்பாதித்தது:',
       collectCash: 'பயணியிடம் பணமாக வசூலிக்கவும்',
       doneOk: 'சரி',
       todayEarn: 'இன்று உங்கள் வருமானம்:',
@@ -320,8 +341,8 @@
     si: {
       subtitle: 'රියදුරු · ත්‍රිකුණාමලය දිස්ත්‍රික්කය',
       money: 'රු. {n}',
-      dutyOn: '● සේවයේ',
-      dutyOff: '⏸ විවේකයේ',
+      dutyOn: 'සේවයේ',
+      dutyOff: 'විවේකයේ',
       tapToGoOff: 'විවේකයට යාමට ඔබන්න',
       tapToGoOn: 'සේවය ඇරඹීමට ඔබන්න',
       waiting: 'නව ගමන් සඳහා රැඳී සිටිමු…',
@@ -347,12 +368,12 @@
       btnStart: 'ගමන අරඹන්න',
       btnFinish: 'ගමන අවසන් කරන්න',
       passenger: 'මගියා',
-      callPassenger: '📞 මගියාට කතා කරන්න',
+      callPassenger: 'මගියාට කතා කරන්න',
       callDemo: 'ආදර්ශ පිටුව: සැබෑ ඇමතුම් තවම සම්බන්ධ කර නැත.',
       mapLabel: 'මාර්ග සිතියම',
       mapFailed: 'සිතියම පූරණය කළ නොහැකි විය (අන්තර්ජාලය නොමැති විය හැක). ගමන දිගටම ක්‍රියා කරයි.',
       routeApprox: 'මාර්ගය ලබාගත නොහැක — සරල රේඛාවක් පමණක් පෙන්වයි.',
-      earned: '✅ ඔබ උපයාගත්තේ:',
+      earned: 'ඔබ උපයාගත්තේ:',
       collectCash: 'මගියාගෙන් මුදලින් ලබාගන්න',
       doneOk: 'හරි',
       todayEarn: 'අද ඔබේ ආදායම:',
@@ -369,8 +390,8 @@
     en: {
       subtitle: 'Driver · Trincomalee District',
       money: 'Rs. {n}',
-      dutyOn: '● On duty',
-      dutyOff: '⏸ Off duty',
+      dutyOn: 'On duty',
+      dutyOff: 'Off duty',
       tapToGoOff: 'Tap to go off duty',
       tapToGoOn: 'Tap to go on duty',
       waiting: 'Waiting for new rides…',
@@ -396,12 +417,12 @@
       btnStart: 'Start trip',
       btnFinish: 'End trip',
       passenger: 'Passenger',
-      callPassenger: '📞 Call passenger',
+      callPassenger: 'Call passenger',
       callDemo: 'Demo page: real calls are not connected yet.',
       mapLabel: 'Route map',
       mapFailed: "Couldn't load the map (you may be offline). The trip still works.",
       routeApprox: 'Road route unavailable — showing a straight line.',
-      earned: '✅ You earned:',
+      earned: 'You earned:',
       collectCash: 'Collect in cash from the passenger',
       doneOk: 'OK',
       todayEarn: 'Your earnings today:',
@@ -493,6 +514,7 @@
     b.className = duty ? 'on' : '';
     b.setAttribute('aria-pressed', String(duty));
     $('duty-main').textContent = t(duty ? 'dutyOn' : 'dutyOff');
+    $('duty-ico').className = 'ico ' + (duty ? 'ico-on' : 'ico-pause');
     $('duty-sub').textContent = t(duty ? 'tapToGoOff' : 'tapToGoOn');
   }
 
