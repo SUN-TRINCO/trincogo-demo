@@ -1,0 +1,70 @@
+<!DOCTYPE html>
+<html>
+<head>
+  <meta charset="UTF-8">
+  <title>TrincoGo</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+<style>
+  body {
+    font-family: Arial, sans-serif;
+    background-color: #f2f2f2;
+    margin: 0;
+    padding: 20px;
+  }
+  h1 {
+    background-color: #00a651;
+    color: white;
+    padding: 15px;
+    border-radius: 10px;
+    text-align: center;
+    font-size: 22px;
+  }
+  input {
+    width: 100%;
+    padding: 12px;
+    font-size: 18px;
+    border: 2px solid #00a651;
+    border-radius: 8px;
+    box-sizing: border-box;
+  }
+  button {
+    width: 100%;
+    margin-top: 10px;
+    padding: 15px;
+    font-size: 20px;
+    background-color: #00a651;
+    color: white;
+    border: none;
+    border-radius: 8px;
+  }
+  #vidai {
+    font-size: 26px;
+    font-weight: bold;
+    text-align: center;
+    color: #00a651;
+  }
+</style>
+</head>
+<body>
+  <h1>TrincoGo</h1>
+
+  <p>தூரம் (கிலோமீட்டர்):</p>
+  <input type="number" id="thooram">
+  <button onclick="kanakku()">கணக்கிடு</button>
+
+  <p id="vidai"></p>
+
+  <script>
+    function kanakku() {
+      let thooram = document.getElementById("thooram").value;
+      let mudhalKattanam = 120;
+      let kmVilai = 80;
+      let mothham = mudhalKattanam + ((thooram - 1) * kmVilai);
+      if (thooram < 1) {
+        mothham = mudhalKattanam;
+      }
+      document.getElementById("vidai").innerText = "கட்டணம்: ரூ. " + mothham;
+    }
+  </script>
+</body>
+</html>
