@@ -199,7 +199,7 @@
       <span data-i18n="fareLabel"></span>
       <strong id="fare"></strong>
     </div>
-    <p class="note" data-i18n="fareNote"></p>
+    <p class="note" id="fare-note"></p>
 
     <button id="call" data-i18n="callButton"></button>
     <p class="msg" id="msg"></p>
@@ -216,6 +216,15 @@
 <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"
         integrity="sha256-20nQCchB9co0qIjJZRGuk2/Z9VM+kNiyxNV1lvTlZBo=" crossorigin=""></script>
 <script>
+  // =====================================================================
+  //  கட்டண விலைகள் (ரூபாய்) — விலையை மாற்ற இங்கே மட்டும் மாற்றினால் போதும்.
+  //  பக்கத்தில் உள்ள கட்டண விளக்க வரியும் (மூன்று மொழிகளிலும்) தானாக மாறும்.
+  // =====================================================================
+  var FARE = {
+    firstKm: 260,   // முதல் கி.மீ = குறைந்தபட்சக் கட்டணம் (1 கி.மீக்குக் குறைவானாலும் இதுவே)
+    perKm: 70       // அதன் பிறகு ஒவ்வொரு கி.மீக்கும்
+  };
+
   // =====================================================================
   //  மொழிபெயர்ப்புகள் — எல்லாச் சொற்களும் இங்கே மட்டும்.
   //  {q}, {km}, {n} போன்றவை இயங்கும்போது நிரப்பப்படும் இடங்கள்.
@@ -234,7 +243,7 @@
       mapLabel: 'வழி வரைபடம்',
       fareLabel: 'மதிப்பிடப்பட்ட கட்டணம்',
       money: 'ரூ. {n}',
-      fareNote: 'முதல் கி.மீ ரூ. 120, அதன் பிறகு ஒவ்வொரு கி.மீக்கும் ரூ. 80',
+      fareNote: 'முதல் கி.மீ {first}, அதன் பிறகு ஒவ்வொரு கி.மீக்கும் {perKm}',
       callButton: 'முச்சக்கர வண்டி அழை',
       demoNotice: 'மாதிரிப் பக்கம் மட்டும் — உண்மையான முன்பதிவு அல்ல',
       credits: 'வரைபடத் தரவு © OpenStreetMap contributors · இடத் தேடல்: Nominatim · வழி: OSRM',
@@ -286,7 +295,7 @@
       mapLabel: 'මාර්ග සිතියම',
       fareLabel: 'ඇස්තමේන්තුගත ගාස්තුව',
       money: 'රු. {n}',
-      fareNote: 'පළමු කි.මී. එකට රු. 120, ඉන්පසු සෑම කි.මී. එකකටම රු. 80',
+      fareNote: 'පළමු කි.මී. එකට {first}, ඉන්පසු සෑම කි.මී. එකකටම {perKm}',
       callButton: 'ත්‍රීවීලර් එකක් ගන්න',
       demoNotice: 'ආදර්ශ පිටුවක් පමණි — සැබෑ වෙන්කිරීමක් නොවේ',
       credits: 'සිතියම් දත්ත © OpenStreetMap contributors · ස්ථාන සෙවීම: Nominatim · මාර්ගය: OSRM',
@@ -338,7 +347,7 @@
       mapLabel: 'Route map',
       fareLabel: 'Estimated fare',
       money: 'Rs. {n}',
-      fareNote: 'Rs. 120 for the first km, then Rs. 80 for each km after that',
+      fareNote: '{first} for the first km, then {perKm} for each km after that',
       callButton: 'Call a three-wheeler',
       demoNotice: 'Demo page only — not a real booking',
       credits: 'Map data © OpenStreetMap contributors · Search: Nominatim · Routing: OSRM',
@@ -495,6 +504,7 @@
   var placeEls = { pickup: document.getElementById('pickup-msg'), drop: document.getElementById('drop-msg') };
   var distance = document.getElementById('distance');
   var fareEl = document.getElementById('fare');
+  var fareNoteEl = document.getElementById('fare-note');
   var routeEl = document.getElementById('route-msg');
   var callBtn = document.getElementById('call');
   var msgEl = document.getElementById('msg');
@@ -538,12 +548,16 @@
   }
   function renderCallMsg() { msgEl.textContent = msgText(callMsg); }
 
+  // விலைகள் மேலே உள்ள FARE-இலிருந்து மட்டும்
   function calcFare(km) {
-    if (!(km >= 1)) return 120;
-    return Math.round(120 + (km - 1) * 80);
+    if (!(km >= 1)) return FARE.firstKm;
+    return Math.round(FARE.firstKm + (km - 1) * FARE.perKm);
   }
   function money(n) { return t('money', { n: n.toLocaleString('en-LK') }); }
-  function renderFare() { fareEl.textContent = money(calcFare(route ? route.km : 0)); }
+  function renderFare() {
+    fareEl.textContent = money(calcFare(route ? route.km : 0));
+    fareNoteEl.textContent = t('fareNote', { first: money(FARE.firstKm), perKm: money(FARE.perKm) });
+  }
 
   function firstLetter(s) {
     if (window.Intl && Intl.Segmenter) {
