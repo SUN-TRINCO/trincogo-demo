@@ -150,5 +150,27 @@
   apply();
 })();
 </script>
+<!-- GoatCounter பார்வையாளர் கணக்கீடு: பக்கம் திறக்கப்பட்டது என்ற எண்ணிக்கை மட்டும்.
+     localhost / கோப்பாகத் திறக்கும்போது ஏற்றப்படாது. ஏற்றப்படாவிட்டாலும் செயலி பாதிக்கப்படாது.
+     பக்கப் பாதையும் தலைப்பும் நிலையானவை; இடங்கள், இருப்பிடம், கட்டணம் எதுவும் அனுப்பப்படாது. -->
+<script>
+(function () {
+  try {
+    var h = location.hostname;
+    if (location.protocol === 'file:' || !h || h === 'localhost' || h === '[::1]' ||
+        /^(127\.|10\.|192\.168\.|172\.(1[6-9]|2\d|3[01])\.|0\.0\.0\.0$)/.test(h)) return;
+    window.goatcounter = {
+      no_events: true,                                   // சொடுக்குகள் கணக்கிடப்படாது
+      path: function () { return location.pathname; },   // பாதை மட்டும்
+      title: function () { return 'TrincoGo'; }          // நிலையான தலைப்பு
+    };
+    var s = document.createElement('script');
+    s.async = true;
+    s.src = 'https://gc.zgo.at/count.js';
+    s.setAttribute('data-goatcounter', 'https://trincogo.goatcounter.com/count');
+    document.body.appendChild(s);
+  } catch (e) { /* கணக்கீடு தோல்வியடைந்தாலும் செயலி தொடரும் */ }
+})();
+</script>
 </body>
 </html>
