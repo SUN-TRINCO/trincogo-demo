@@ -215,25 +215,12 @@
 
 <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"
         integrity="sha256-20nQCchB9co0qIjJZRGuk2/Z9VM+kNiyxNV1lvTlZBo=" crossorigin=""></script>
+<!-- கட்டண விலைகள் (FARE), தரகு (COMMISSION), calcFare: ottunar.html-உடன் பகிரப்படும் கோப்பு -->
+<script src="trincogo-config.js"></script>
 <script>
   // =====================================================================
-  //  கட்டண விலைகள் (ரூபாய்) — விலையை மாற்ற இங்கே மட்டும் மாற்றினால் போதும்.
-  //  பக்கத்தில் உள்ள கட்டண விளக்க வரியும் (மூன்று மொழிகளிலும்) தானாக மாறும்.
-  //
-  //  படிநிலை: base = முதல் baseKm கி.மீக்கான குறைந்தபட்சக் கட்டணம்.
-  //  அதன் பிறகு ஒவ்வொரு படியும் upToKm கி.மீ வரை, ஒவ்வொரு கி.மீக்கும் perKm.
-  //  படிகள் upToKm ஏறுவரிசையில் இருக்க வேண்டும்; கடைசிப் படிக்கு upToKm: Infinity.
-  //  புதிய படி சேர்க்க: tiers-இல் ஒரு வரி சேர்த்தால் போதும் (எ.கா. { upToKm: 20, perKm: 80 }).
+  //  கட்டண விலைகள் trincogo-config.js கோப்பில் உள்ளன (FARE). விலையை மாற்ற அங்கே மட்டும் மாற்றினால் போதும்.
   // =====================================================================
-  var FARE = {
-    base: 220,                            // முதல் கி.மீ (குறைந்தபட்சக் கட்டணம்)
-    baseKm: 1,
-    tiers: [
-      { upToKm: 10,       perKm: 50 },    // 2 முதல் 10 கி.மீ வரை
-      { upToKm: Infinity, perKm: 105 }    // 10 கி.மீக்கு மேல்
-    ],
-    roundTo: 10                           // இறுதிக் கட்டணம் அருகிலுள்ள 10 ரூபாய்க்கு
-  };
 
   // =====================================================================
   //  மொழிபெயர்ப்புகள் — எல்லாச் சொற்களும் இங்கே மட்டும்.
@@ -564,17 +551,7 @@
   }
   function renderCallMsg() { msgEl.textContent = msgText(callMsg); }
 
-  // விலைகள் மேலே உள்ள FARE-இலிருந்து மட்டும்
-  function calcFare(km) {
-    var fare = FARE.base, from = FARE.baseKm;
-    km = km > 0 ? km : 0;
-    FARE.tiers.forEach(function (tier) {
-      if (km > from) fare += (Math.min(km, tier.upToKm) - from) * tier.perKm;
-      from = tier.upToKm;
-    });
-    fare = Math.round(fare * 100) / 100;                       // மிதக்கும் புள்ளிப் பிழை நீக்க
-    return Math.round(fare / FARE.roundTo) * FARE.roundTo;     // அருகிலுள்ள 10 ரூபாய்க்கு
-  }
+  // calcFare() trincogo-config.js-இல் உள்ளது (FARE-இலிருந்து மட்டும் கணக்கிடும்)
   function money(n) { return t('money', { n: n.toLocaleString('en-LK') }); }
   function fareNoteText() {
     var lines = [t('fareFirst', { km: FARE.baseKm, price: money(FARE.base) })], from = FARE.baseKm;
