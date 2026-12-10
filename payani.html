@@ -66,6 +66,17 @@
   #distance { padding-left: 14px; background: #eef2ef; color: #2f4a3a; border-style: dashed; cursor: default; }
   #distance:focus { border-color: #cfe3d7; }
   .hint { font-size: .78rem; color: #5d7466; margin-top: 6px; }
+  .label-row { display: flex; justify-content: space-between; align-items: center; gap: 8px; margin-bottom: 6px; }
+  .label-row label { margin-bottom: 0; }
+  .loc-btn {
+    font: inherit; font-size: .8rem; font-weight: 600; white-space: nowrap;
+    color: #00843f; background: #e6f6ec; border: 1px solid #bfe3cc; border-radius: 999px;
+    padding: 5px 11px; cursor: pointer;
+  }
+  .loc-btn:disabled { opacity: .6; cursor: default; }
+  .tg-pin { width: 100%; height: 100%; border-radius: 50%; border: 3px solid #fff; box-shadow: 0 1px 4px rgba(0,0,0,.45); }
+  .tg-pin.start { background: #00a651; cursor: grab; }
+  .tg-pin.end { background: #e04b3a; }
   .place-msg { font-size: .82rem; margin-top: 6px; min-height: 1.1em; color: #5d7466; }
   .place-msg.ok { color: #00843f; }
   .place-msg.err { color: #c0392b; }
@@ -132,7 +143,10 @@
   <main>
     <section class="card">
       <div class="field">
-        <label for="pickup" data-i18n="pickupLabel"></label>
+        <div class="label-row">
+          <label for="pickup" data-i18n="pickupLabel"></label>
+          <button type="button" class="loc-btn" id="locate" data-i18n="myLocation"></button>
+        </div>
         <div class="input-wrap">
           <span class="dot start"></span>
           <input id="pickup" type="text" data-i18n-ph="pickupPlaceholder" autocomplete="off" enterkeyhint="search">
@@ -190,7 +204,7 @@
       pickupPlaceholder: 'எங்கிருந்து?',
       dropLabel: 'இறங்கும் இடம்',
       dropPlaceholder: 'எங்கே செல்ல வேண்டும்?',
-      hint: 'இடத்தின் பெயரை உள்ளிட்டு Enter அழுத்தவும் அல்லது அடுத்த பெட்டிக்குச் செல்லவும்.',
+      hint: 'இடத்தின் பெயரை உள்ளிட்டு Enter அழுத்தவும் அல்லது அடுத்த பெட்டிக்குச் செல்லவும். ஏறும் இடத்தைச் சரிசெய்ய வரைபடத்தில் பச்சைப் புள்ளியை இழுக்கலாம்.',
       distanceLabel: 'தூரம் (கி.மீ)',
       distancePlaceholder: 'தானாகக் கணக்கிடப்படும்',
       mapLabel: 'வழி வரைபடம்',
@@ -219,7 +233,18 @@
       needRoute: 'தூரம் இன்னும் கணக்கிடப்படவில்லை.',
       findingDriver: 'ஓட்டுநரைத் தேடுகிறோம்...',
       eta: '5 நிமிடத்தில் வருவார்',
-      tripKm: '{km} கி.மீ'
+      tripKm: '{km} கி.மீ',
+      myLocation: '📍 என் இருப்பிடம்',
+      locating: 'உங்கள் இருப்பிடத்தைக் கண்டுபிடிக்கிறோம்...',
+      gettingAddress: 'இடத்தின் பெயரைப் பெறுகிறோம்...',
+      locDenied: 'இருப்பிட அனுமதி மறுக்கப்பட்டது. ஏறும் இடத்தைக் கையால் தட்டச்சு செய்யவும்.',
+      locUnavailable: 'உங்கள் இருப்பிடத்தைக் கண்டுபிடிக்க முடியவில்லை. ஏறும் இடத்தைக் கையால் தட்டச்சு செய்யவும்.',
+      locTimeout: 'இருப்பிடம் கிடைக்க அதிக நேரம் எடுத்தது. மீண்டும் முயற்சிக்கவும் அல்லது கையால் தட்டச்சு செய்யவும்.',
+      locUnsupported: 'இந்த உலாவியில் இருப்பிடச் சேவை இல்லை. ஏறும் இடத்தைக் கையால் தட்டச்சு செய்யவும்.',
+      outsideDistrict: 'உங்கள் இருப்பிடம் திருகோணமலை மாவட்டத்துக்கு வெளியே உள்ளது. TrincoGo மாவட்டத்துக்குள் மட்டுமே இயங்கும். ஏறும் இடத்தைக் கையால் தட்டச்சு செய்யவும்.',
+      dragOutside: 'திருகோணமலை மாவட்டத்துக்குள் மட்டுமே புள்ளியை வைக்க முடியும்.',
+      lowAccuracy: 'இருப்பிடம் துல்லியமாக இல்லாமல் இருக்கலாம். தேவையானால் பச்சைப் புள்ளியை இழுத்துச் சரிசெய்யவும்.',
+      noAddress: 'இடத்தின் பெயரைப் பெற முடியவில்லை, ஆனால் வரைபடப் புள்ளி பயன்படுத்தப்படும்.'
     },
     si: {
       acceptLanguage: 'si,en',
@@ -228,7 +253,7 @@
       pickupPlaceholder: 'කොහේ සිටද?',
       dropLabel: 'බසින ස්ථානය',
       dropPlaceholder: 'කොහෙටද යන්න ඕනේ?',
-      hint: 'ස්ථානයේ නම ඇතුළත් කර Enter ඔබන්න, නැතහොත් ඊළඟ කොටුවට යන්න.',
+      hint: 'ස්ථානයේ නම ඇතුළත් කර Enter ඔබන්න, නැතහොත් ඊළඟ කොටුවට යන්න. නගින ස්ථානය නිවැරදි කිරීමට සිතියමේ කොළ ලක්ෂ්‍යය ඇදගෙන යා හැක.',
       distanceLabel: 'දුර (කි.මී.)',
       distancePlaceholder: 'ස්වයංක්‍රීයව ගණනය වේ',
       mapLabel: 'මාර්ග සිතියම',
@@ -257,7 +282,18 @@
       needRoute: 'දුර තවම ගණනය කර නැත.',
       findingDriver: 'රියදුරෙකු සොයමින්...',
       eta: 'මිනිත්තු 5කින් පැමිණේ',
-      tripKm: 'කි.මී. {km}'
+      tripKm: 'කි.මී. {km}',
+      myLocation: '📍 මගේ ස්ථානය',
+      locating: 'ඔබගේ ස්ථානය සොයමින්...',
+      gettingAddress: 'ස්ථානයේ නම ලබා ගනිමින්...',
+      locDenied: 'ස්ථාන අවසරය ප්‍රතික්ෂේප විය. නගින ස්ථානය අතින් ටයිප් කරන්න.',
+      locUnavailable: 'ඔබගේ ස්ථානය සොයාගත නොහැකි විය. නගින ස්ථානය අතින් ටයිප් කරන්න.',
+      locTimeout: 'ස්ථානය ලබා ගැනීමට වැඩි කාලයක් ගත විය. නැවත උත්සාහ කරන්න, නැතහොත් අතින් ටයිප් කරන්න.',
+      locUnsupported: 'මෙම බ්‍රව්සරයේ ස්ථාන සේවාව නැත. නගින ස්ථානය අතින් ටයිප් කරන්න.',
+      outsideDistrict: 'ඔබගේ ස්ථානය ත්‍රිකුණාමලය දිස්ත්‍රික්කයෙන් පිටත ය. TrincoGo ක්‍රියා කරන්නේ දිස්ත්‍රික්කය තුළ පමණි. නගින ස්ථානය අතින් ටයිප් කරන්න.',
+      dragOutside: 'ලක්ෂ්‍යය තැබිය හැක්කේ ත්‍රිකුණාමලය දිස්ත්‍රික්කය තුළ පමණි.',
+      lowAccuracy: 'ස්ථානය නිවැරදි නොවිය හැක. අවශ්‍ය නම් කොළ ලක්ෂ්‍යය ඇදගෙන ගොස් නිවැරදි කරන්න.',
+      noAddress: 'ස්ථානයේ නම ලබා ගත නොහැකි විය, නමුත් සිතියම් ලක්ෂ්‍යය භාවිත කෙරේ.'
     },
     en: {
       acceptLanguage: 'en',
@@ -266,7 +302,7 @@
       pickupPlaceholder: 'Where from?',
       dropLabel: 'Drop-off location',
       dropPlaceholder: 'Where to?',
-      hint: 'Type a place name, then press Enter or move to the next box.',
+      hint: 'Type a place name, then press Enter or move to the next box. You can drag the green pin on the map to adjust the pickup point.',
       distanceLabel: 'Distance (km)',
       distancePlaceholder: 'Calculated automatically',
       mapLabel: 'Route map',
@@ -295,7 +331,18 @@
       needRoute: 'The distance has not been calculated yet.',
       findingDriver: 'Finding a driver...',
       eta: 'Arriving in 5 minutes',
-      tripKm: '{km} km'
+      tripKm: '{km} km',
+      myLocation: '📍 My location',
+      locating: 'Finding your location...',
+      gettingAddress: 'Getting the place name...',
+      locDenied: 'Location permission was denied. Please type your pickup location.',
+      locUnavailable: 'Could not find your location. Please type your pickup location.',
+      locTimeout: 'Finding your location took too long. Try again, or type your pickup location.',
+      locUnsupported: 'Location is not available in this browser. Please type your pickup location.',
+      outsideDistrict: 'Your location is outside Trincomalee District. TrincoGo only operates within the district. Please type your pickup location.',
+      dragOutside: 'The pin can only be placed inside Trincomalee District.',
+      lowAccuracy: 'Your location may not be exact. Drag the green pin to correct it if needed.',
+      noAddress: 'Could not get the place name, but the map pin will be used.'
     }
   };
 
@@ -322,6 +369,8 @@
 
   // ---------- அமைப்புகள் ----------
   var NOMINATIM_URL = 'https://nominatim.openstreetmap.org/search';
+  var REVERSE_URL = 'https://nominatim.openstreetmap.org/reverse';
+  var LOW_ACCURACY_M = 300;                                       // இதைவிட அதிகப் பிழை இருந்தால் எச்சரிக்கை
   var OSRM_URL = 'https://router.project-osrm.org/route/v1/driving/';
   var WEST = 80.70, NORTH = 9.10, EAST = 81.45, SOUTH = 7.95;   // திருகோணமலை மாவட்டப் பெட்டி
   var TOWN = [8.5874, 81.2152];
@@ -337,6 +386,7 @@
   var msgEl = document.getElementById('msg');
   var statusBox = document.getElementById('status');
   var mapEl = document.getElementById('map');
+  var locBtn = document.getElementById('locate');
 
   // ---------- நிலை ----------
   // காட்டப்படும் செய்திகள் சொல்லாக அல்ல, மொழிபெயர்ப்புச் சாவியாகச் சேமிக்கப்படும்,
@@ -350,6 +400,9 @@
   var placeMsg = { pickup: null, drop: null };         // { keys: [...], vars, cls, raw }
   var routeMsg = null;
   var callMsg = null;
+  var userTyped = false;                               // பயணி ஏறும் இடத்தைத் தட்டச்சு செய்தாரா
+  var locating = false;
+  var reverseCache = {};
   var booking = null;                                  // { phase: 'search' | 'found', driver, from, to, km }
 
   // ---------- செய்திகளை வரைதல் ----------
@@ -572,6 +625,115 @@
     });
   }
 
+  // ---------- இப்போதைய இருப்பிடம் (Geolocation + Nominatim reverse) ----------
+  function inBox(lat, lon) { return lat >= SOUTH && lat <= NORTH && lon >= WEST && lon <= EAST; }
+  function coordText(lat, lon) { return lat.toFixed(5) + ', ' + lon.toFixed(5); }
+
+  function placeName(r) {
+    var a = r.address || {}, parts = [];
+    function add(v) { if (v && parts.indexOf(v) < 0) parts.push(v); }
+    add(r.name);
+    add(a.road);
+    add(a.neighbourhood || a.suburb || a.quarter || a.hamlet);
+    add(a.village || a.town || a.city);
+    return parts.slice(0, 3).join(', ') || r.display_name.split(',').slice(0, 2).join(',').trim();
+  }
+
+  // wanted(): கோரிக்கை அனுப்பும் நேரத்தில் இன்னும் தேவையா என்று பார்க்கும்
+  // (பல முறை இழுத்தால் பழைய கோரிக்கைகள் அனுப்பப்படாது)
+  function reverseGeocode(lat, lon, wanted) {
+    var key = lat.toFixed(4) + ',' + lon.toFixed(4);           // ~11 மீ. அருகிலுள்ள புள்ளிகளுக்கு ஒரே முடிவு
+    if (Object.prototype.hasOwnProperty.call(reverseCache, key)) return Promise.resolve(reverseCache[key]);
+    return nominatimSlot().then(function () {
+      if (!wanted()) { var e = new Error('stale'); e.stale = true; throw e; }
+      var params = new URLSearchParams({
+        lat: String(lat), lon: String(lon), format: 'jsonv2', zoom: '18', addressdetails: '1',
+        'accept-language': t('acceptLanguage')
+      });
+      return getJson(REVERSE_URL + '?' + params.toString());
+    }).then(function (r) {
+      var res;
+      if (!r || r.error) res = { name: coordText(lat, lon), label: coordText(lat, lon) };
+      else if (!inTrincomalee({ lat: lat, lon: lon, address: r.address })) res = { outside: true };
+      else res = { name: placeName(r), label: r.display_name.split(',').slice(0, 3).join(',').trim() };
+      reverseCache[key] = res;
+      return res;
+    });
+  }
+
+  function renderLocBtn() { locBtn.disabled = locating; }
+
+  // source: 'gps' (இருப்பிடச் சேவை) அல்லது 'drag' (புள்ளியை இழுத்தது)
+  function setPickupFromPoint(lat, lon, source, lowAccuracy) {
+    var prev = places.pickup && !places.pickup.pending ? places.pickup : null;
+    var outsideKey = source === 'drag' ? 'dragOutside' : 'outsideDistrict';
+
+    function revert(key) {
+      places.pickup = prev;
+      setPlaceMsg('pickup', M(key, 'err'));
+      drawMap(true);
+      computeRoute();
+    }
+
+    if (!inBox(lat, lon)) { tokens.pickup++; clearRoute(); revert(outsideKey); return; }
+
+    var token = ++tokens.pickup;
+    clearRoute();
+    places.pickup = { query: null, lat: lat, lon: lon, label: '', pending: true };
+    drawMap(source === 'drag');
+    setPlaceMsg('pickup', M('gettingAddress'));
+
+    function fill(name, label, msg) {
+      inputs.pickup.value = name;
+      places.pickup = { query: name, lat: lat, lon: lon, label: label };
+      setPlaceMsg('pickup', msg);
+      drawMap(source === 'drag');
+      computeRoute();
+    }
+
+    reverseGeocode(lat, lon, function () { return token === tokens.pickup; }).then(function (r) {
+      if (token !== tokens.pickup) return;
+      if (r.outside) { revert(outsideKey); return; }
+      fill(r.name, r.label, lowAccuracy ? M('lowAccuracy', 'ok', null, '✓ ' + r.label + '. ')
+                                        : M([], 'ok', null, '✓ ' + r.label));
+    }).catch(function (err) {
+      if (token !== tokens.pickup || (err && err.stale)) return;
+      var c = coordText(lat, lon);
+      fill(c, c, M(['noAddress', errorKey(err)], 'err'));
+    });
+  }
+
+  // auto = பக்கம் திறந்தவுடன் தானாக; பொத்தான் அழுத்தினால் false
+  function locate(auto) {
+    if (auto && (userTyped || inputs.pickup.value.trim())) return;
+    if (!navigator.geolocation || !window.isSecureContext) { setPlaceMsg('pickup', M('locUnsupported', 'err')); return; }
+
+    var token = ++tokens.pickup;
+    locating = true; renderLocBtn();
+    setPlaceMsg('pickup', M('locating'));
+
+    navigator.geolocation.getCurrentPosition(function (pos) {
+      locating = false; renderLocBtn();
+      if (token !== tokens.pickup) return;                       // இடையில் பயணி தட்டச்சு செய்தார்
+      setPickupFromPoint(pos.coords.latitude, pos.coords.longitude, 'gps', pos.coords.accuracy > LOW_ACCURACY_M);
+    }, function (err) {
+      locating = false; renderLocBtn();
+      if (token !== tokens.pickup) return;
+      var key = err.code === 1 ? 'locDenied' : err.code === 3 ? 'locTimeout' : 'locUnavailable';
+      setPlaceMsg('pickup', M(key, 'err'));
+    }, { enableHighAccuracy: true, timeout: 15000, maximumAge: 60000 });
+  }
+
+  // பயணி தட்டச்சு செய்யத் தொடங்கினால், நடந்துகொண்டிருக்கும் தானியங்கி இருப்பிடத்தை நிறுத்து
+  function cancelLocate() {
+    var pending = places.pickup && places.pickup.pending;
+    if (!locating && !pending) return;
+    tokens.pickup++;
+    locating = false; renderLocBtn();
+    if (pending) { places.pickup = null; clearRoute(); drawMap(true); }
+    setPlaceMsg('pickup', null);
+  }
+
   // ---------- வரைபடம் (Leaflet) ----------
   var map = null, layer = null;
   if (window.L) {
@@ -586,18 +748,37 @@
     mapEl.className = 'failed';
   }
 
-  function drawMap() {
+  function pinIcon(cls, size) {
+    return L.divIcon({ className: '', html: '<div class="tg-pin ' + cls + '"></div>',
+                       iconSize: [size, size], iconAnchor: [size / 2, size / 2] });
+  }
+
+  // noFit: புள்ளியை இழுத்த பிறகு வரைபடத்தை நகர்த்த வேண்டாம்
+  function drawMap(noFit) {
     if (!map) return;
     layer.clearLayers();
     var pts = [];
     if (route) L.polyline(route.coords, { color: '#00a651', weight: 5, opacity: .85 }).addTo(layer);
-    [['pickup', '#00a651'], ['drop', '#e04b3a']].forEach(function (p) {
-      var pl = places[p[0]];
-      if (!pl) return;
-      L.circleMarker([pl.lat, pl.lon], { radius: 8, color: '#fff', weight: 3, fillColor: p[1], fillOpacity: 1 })
-        .bindTooltip(pl.label).addTo(layer);
-      pts.push([pl.lat, pl.lon]);
-    });
+
+    var d = places.drop;
+    if (d) {
+      L.marker([d.lat, d.lon], { icon: pinIcon('end', 18), keyboard: false }).bindTooltip(d.label).addTo(layer);
+      pts.push([d.lat, d.lon]);
+    }
+    var p = places.pickup;
+    if (p) {
+      // ஏறும் இடப் புள்ளி இழுக்கக்கூடியது
+      var mk = L.marker([p.lat, p.lon], { icon: pinIcon('start', 24), draggable: true, autoPan: true, zIndexOffset: 1000 });
+      if (p.label) mk.bindTooltip(p.label);
+      mk.on('dragend', function (e) {
+        var ll = e.target.getLatLng();
+        setPickupFromPoint(ll.lat, ll.lng, 'drag', false);
+      });
+      mk.addTo(layer);
+      pts.push([p.lat, p.lon]);
+    }
+
+    if (noFit) return;
     if (route) map.fitBounds(L.latLngBounds(route.coords), { padding: [24, 24] });
     else if (pts.length === 2) map.fitBounds(pts, { padding: [32, 32] });
     else if (pts.length === 1) map.setView(pts[0], 15);
@@ -616,9 +797,13 @@
       if (e.key === 'Enter') { e.preventDefault(); resolvePlace(which); }
     });
     el.addEventListener('input', function () {
+      if (which === 'pickup') { userTyped = true; cancelLocate(); }
       if (places[which] && places[which].query !== el.value.trim()) setPlaceMsg(which, M('changed'));
     });
   });
+
+  // பொத்தான் = பயணியின் வெளிப்படையான கோரிக்கை, எனவே தட்டச்சு செய்ததையும் மாற்றலாம்
+  locBtn.addEventListener('click', function () { locate(false); });
 
   window.addEventListener('offline', function () { setRouteMsg(M('wentOffline', 'err')); });
   window.addEventListener('online', function () {
@@ -647,6 +832,7 @@
   });
 
   applyLanguage();
+  locate(true);
 </script>
 </body>
 </html>
