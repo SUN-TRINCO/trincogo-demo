@@ -115,7 +115,7 @@
   }
   .fare span { font-size: .95rem; color: #2f4a3a; }
   .fare strong { font-size: 1.6rem; color: #00843f; white-space: nowrap; }
-  .note { font-size: .8rem; color: #5d7466; margin-top: -8px; padding: 0 4px; }
+  .note { font-size: .8rem; color: #5d7466; margin-top: -8px; padding: 0 4px; white-space: pre-line; line-height: 1.5; }
   button#call {
     width: 100%; font: inherit; font-size: 1.25rem; font-weight: 700;
     padding: 18px; border: none; border-radius: 16px;
@@ -219,10 +219,20 @@
   // =====================================================================
   //  கட்டண விலைகள் (ரூபாய்) — விலையை மாற்ற இங்கே மட்டும் மாற்றினால் போதும்.
   //  பக்கத்தில் உள்ள கட்டண விளக்க வரியும் (மூன்று மொழிகளிலும்) தானாக மாறும்.
+  //
+  //  படிநிலை: base = முதல் baseKm கி.மீக்கான குறைந்தபட்சக் கட்டணம்.
+  //  அதன் பிறகு ஒவ்வொரு படியும் upToKm கி.மீ வரை, ஒவ்வொரு கி.மீக்கும் perKm.
+  //  படிகள் upToKm ஏறுவரிசையில் இருக்க வேண்டும்; கடைசிப் படிக்கு upToKm: Infinity.
+  //  புதிய படி சேர்க்க: tiers-இல் ஒரு வரி சேர்த்தால் போதும் (எ.கா. { upToKm: 20, perKm: 80 }).
   // =====================================================================
   var FARE = {
-    firstKm: 260,   // முதல் கி.மீ = குறைந்தபட்சக் கட்டணம் (1 கி.மீக்குக் குறைவானாலும் இதுவே)
-    perKm: 70       // அதன் பிறகு ஒவ்வொரு கி.மீக்கும்
+    base: 220,                            // முதல் கி.மீ (குறைந்தபட்சக் கட்டணம்)
+    baseKm: 1,
+    tiers: [
+      { upToKm: 10,       perKm: 50 },    // 2 முதல் 10 கி.மீ வரை
+      { upToKm: Infinity, perKm: 95 }     // 10 கி.மீக்கு மேல்
+    ],
+    roundTo: 10                           // இறுதிக் கட்டணம் அருகிலுள்ள 10 ரூபாய்க்கு
   };
 
   // =====================================================================
@@ -243,7 +253,9 @@
       mapLabel: 'வழி வரைபடம்',
       fareLabel: 'மதிப்பிடப்பட்ட கட்டணம்',
       money: 'ரூ. {n}',
-      fareNote: 'முதல் கி.மீ {first}, அதன் பிறகு ஒவ்வொரு கி.மீக்கும் {perKm}',
+      fareFirst: 'முதல் {km} கி.மீ: {price}',
+      fareTier: '{from}–{to} கி.மீ: ஒவ்வொரு கி.மீக்கும் {price}',
+      fareAbove: '{from} கி.மீக்கு மேல்: ஒவ்வொரு கி.மீக்கும் {price}',
       callButton: 'முச்சக்கர வண்டி அழை',
       demoNotice: 'மாதிரிப் பக்கம் மட்டும் — உண்மையான முன்பதிவு அல்ல',
       credits: 'வரைபடத் தரவு © OpenStreetMap contributors · இடத் தேடல்: Nominatim · வழி: OSRM',
@@ -295,7 +307,9 @@
       mapLabel: 'මාර්ග සිතියම',
       fareLabel: 'ඇස්තමේන්තුගත ගාස්තුව',
       money: 'රු. {n}',
-      fareNote: 'පළමු කි.මී. එකට {first}, ඉන්පසු සෑම කි.මී. එකකටම {perKm}',
+      fareFirst: 'පළමු කි.මී. {km}: {price}',
+      fareTier: 'කි.මී. {from}–{to}: සෑම කි.මී. එකකටම {price}',
+      fareAbove: 'කි.මී. {from}ට වැඩි: සෑම කි.මී. එකකටම {price}',
       callButton: 'ත්‍රීවීලර් එකක් ගන්න',
       demoNotice: 'ආදර්ශ පිටුවක් පමණි — සැබෑ වෙන්කිරීමක් නොවේ',
       credits: 'සිතියම් දත්ත © OpenStreetMap contributors · ස්ථාන සෙවීම: Nominatim · මාර්ගය: OSRM',
@@ -347,7 +361,9 @@
       mapLabel: 'Route map',
       fareLabel: 'Estimated fare',
       money: 'Rs. {n}',
-      fareNote: '{first} for the first km, then {perKm} for each km after that',
+      fareFirst: 'First {km} km: {price}',
+      fareTier: '{from}–{to} km: {price} per km',
+      fareAbove: 'Over {from} km: {price} per km',
       callButton: 'Call a three-wheeler',
       demoNotice: 'Demo page only — not a real booking',
       credits: 'Map data © OpenStreetMap contributors · Search: Nominatim · Routing: OSRM',
@@ -550,13 +566,30 @@
 
   // விலைகள் மேலே உள்ள FARE-இலிருந்து மட்டும்
   function calcFare(km) {
-    if (!(km >= 1)) return FARE.firstKm;
-    return Math.round(FARE.firstKm + (km - 1) * FARE.perKm);
+    var fare = FARE.base, from = FARE.baseKm;
+    km = km > 0 ? km : 0;
+    FARE.tiers.forEach(function (tier) {
+      if (km > from) fare += (Math.min(km, tier.upToKm) - from) * tier.perKm;
+      from = tier.upToKm;
+    });
+    fare = Math.round(fare * 100) / 100;                       // மிதக்கும் புள்ளிப் பிழை நீக்க
+    return Math.round(fare / FARE.roundTo) * FARE.roundTo;     // அருகிலுள்ள 10 ரூபாய்க்கு
   }
   function money(n) { return t('money', { n: n.toLocaleString('en-LK') }); }
+  function fareNoteText() {
+    var lines = [t('fareFirst', { km: FARE.baseKm, price: money(FARE.base) })], from = FARE.baseKm;
+    FARE.tiers.forEach(function (tier) {
+      var price = money(tier.perKm);
+      lines.push(tier.upToKm === Infinity
+        ? t('fareAbove', { from: from, price: price })
+        : t('fareTier', { from: from + 1, to: tier.upToKm, price: price }));
+      from = tier.upToKm;
+    });
+    return lines.join('\n');
+  }
   function renderFare() {
     fareEl.textContent = money(calcFare(route ? route.km : 0));
-    fareNoteEl.textContent = t('fareNote', { first: money(FARE.firstKm), perKm: money(FARE.perKm) });
+    fareNoteEl.textContent = fareNoteText();
   }
 
   function firstLetter(s) {
