@@ -2,7 +2,8 @@
 <html lang="ta">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1">
+<!-- interactive-widget: Android-ல் விசைப்பலகை திறக்கும்போது பக்கத்தின் உயரம் குறையும் (பட்டியல் மறையாது) -->
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, interactive-widget=resizes-content">
 <meta name="theme-color" content="#00a651">
 <title>TrincoGo</title>
 <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css"
@@ -22,67 +23,103 @@
   @font-face { font-family: "TG Sinhala Old"; font-weight: 700; size-adjust: 110%;
     src: local("Iskoola Pota Bold"), local("IskoolaPota-Bold"); unicode-range: U+0D80-0DFF; }
   * { box-sizing: border-box; margin: 0; padding: 0; }
+
+  /* ===== ஒரே திரை அமைப்பு (PickMe பாணி) =====
+     - பக்கம் ஒருபோதும் உருளாது: html/body உயரம் திரைக்குச் சமம், overflow மறைக்கப்பட்டது.
+     - வரைபடம் முழுத் திரைப் பின்னணி (#map). மேல் பெட்டிகளும் கீழ் அட்டையும் வரைபடத்தின் "உள்ளே" அல்ல,
+       அதற்கு மேலே உள்ள தனி உறுப்புகள். எனவே அவற்றைத் தொடும்போது வரைபடம் நகராது.
+     - --top-h, --sheet-h: மேல், கீழ் பகுதிகளின் உயரம் (JavaScript அளந்து அமைக்கும்). வரைபடக் கட்டுப்பாடுகளும்
+       வழியும் அவற்றுக்கு இடையே உள்ள தெரியும் பகுதியில் வரும். */
+  html, body { height: 100%; overflow: hidden; overscroll-behavior: none; }
   body {
     font-family: "Segoe UI", Roboto, "TG Sinhala", "Nirmala UI", "Noto Sans Tamil", "Noto Sans Sinhala",
                  Latha, "TG Sinhala Old", system-ui, sans-serif;
-    background: #eef7f1;
-    color: #1f2d24;
-    min-height: 100vh;
-    display: flex;
-    justify-content: center;
+    background: #e9f1ec; color: #1f2d24;
+    -webkit-tap-highlight-color: transparent;
   }
-  .app { width: 100%; max-width: 480px; min-height: 100vh; background: #fff; display: flex; flex-direction: column; }
-  header {
-    background: #00a651; color: #fff;
-    padding: 18px 20px 26px;
-    border-radius: 0 0 22px 22px;
+  button { font: inherit; cursor: pointer; border: none; touch-action: manipulation; }
+  .app {
+    --top-h: 230px; --sheet-h: 200px;
+    position: fixed; top: 0; bottom: 0; left: 0; right: 0;
+    width: 100%; max-width: 480px; margin: 0 auto; overflow: hidden; background: #e9f1ec;
   }
-  .header-top { display: flex; justify-content: space-between; align-items: center; gap: 12px; }
-  header h1 { font-size: 1.8rem; letter-spacing: .5px; }
-  header p { font-size: .95rem; opacity: .9; margin-top: 4px; }
-  .lang { display: flex; background: rgba(255,255,255,.18); border-radius: 999px; padding: 3px; }
-  .lang button {
-    font: inherit; font-size: .9rem; font-weight: 700; color: #fff;
-    background: transparent; border: none; border-radius: 999px;
-    min-width: 40px; padding: 6px 10px; cursor: pointer;
+
+  /* ---- வரைபடம்: முழுத் திரை ---- */
+  #map {
+    position: absolute; inset: 0; z-index: 0; isolation: isolate;
+    background: #e9f1ec; display: flex; align-items: center; justify-content: center;
+    text-align: center; color: #5d7466; font-size: .9rem;
   }
-  .lang button + button { margin-left: 2px; }
-  .lang button[aria-pressed="true"] { background: #fff; color: #00843f; }
-  main { padding: 20px; flex: 1; display: flex; flex-direction: column; gap: 16px; }
-  .card { background: #fff; border: 1px solid #d7eadf; border-radius: 16px; padding: 16px; box-shadow: 0 2px 8px rgba(0,80,40,.06); }
-  label { display: block; font-size: .9rem; font-weight: 600; margin-bottom: 6px; color: #2f4a3a; }
-  .field + .field { margin-top: 14px; }
-  .input-wrap { position: relative; }
-  .dot { position: absolute; left: 14px; top: 50%; transform: translateY(-50%); width: 12px; height: 12px; border-radius: 50%; }
-  .dot.start { background: #00a651; }
-  .dot.end { background: #e04b3a; }
-  input {
-    width: 100%; font: inherit; font-size: 1rem;
-    padding: 14px 14px 14px 36px;
-    border: 1.5px solid #cfe3d7; border-radius: 12px; background: #f8fcf9;
-    outline: none; transition: border-color .15s;
-  }
-  input:focus { border-color: #00a651; background: #fff; }
-  #distance { padding-left: 14px; background: #eef2ef; color: #2f4a3a; border-style: dashed; cursor: default; }
-  #distance:focus { border-color: #cfe3d7; }
-  .hint { font-size: .78rem; color: #5d7466; margin-top: 6px; }
-  .label-row { display: flex; justify-content: space-between; align-items: center; gap: 8px; margin-bottom: 6px; }
-  .label-row label { margin-bottom: 0; }
-  .loc-btn {
-    font: inherit; font-size: .8rem; font-weight: 600; white-space: nowrap;
-    color: #00843f; background: #e6f6ec; border: 1px solid #bfe3cc; border-radius: 999px;
-    padding: 5px 11px; cursor: pointer;
-  }
-  .loc-btn:disabled { opacity: .6; cursor: default; }
+  #map.failed { padding: calc(var(--top-h) + 16px) 24px calc(var(--sheet-h) + 16px); }
+  #map .leaflet-top { top: var(--top-h); }
+  #map .leaflet-bottom { bottom: var(--sheet-h); }
+  .leaflet-control-attribution { font-size: 10px; }
   .tg-pin { width: 100%; height: 100%; border-radius: 50%; border: 3px solid #fff; box-shadow: 0 1px 4px rgba(0,0,0,.45); }
   .tg-pin.start { background: #00a651; cursor: grab; }
   .tg-pin.end { background: #e04b3a; }
-  .place-msg { font-size: .82rem; margin-top: 6px; min-height: 1.1em; color: #5d7466; }
-  /* பரிந்துரைப் பட்டியல்: விரலால் தொட எளிதாகப் பெரிய வரிசைகள் */
+
+  /* ---- மேலே மிதப்பவை: தலைப்பு + இரண்டு பெட்டிகள் ---- */
+  .top {
+    position: absolute; top: 0; left: 0; right: 0; z-index: 1000;
+    padding: 0 8px 8px; pointer-events: none; touch-action: none;
+  }
+  .top > * { pointer-events: auto; }
+  .bar {
+    display: flex; justify-content: space-between; align-items: center; gap: 10px;
+    background: #00a651; color: #fff; margin: 0 -8px; padding: 6px 12px;
+  }
+  .bar h1 { font-size: 1.25rem; letter-spacing: .5px; }
+  .lang { display: flex; background: rgba(255,255,255,.18); border-radius: 999px; padding: 2px; }
+  .lang button {
+    font-size: .85rem; font-weight: 700; color: #fff; background: transparent;
+    border-radius: 999px; min-width: 40px; min-height: 34px; padding: 2px 10px;
+  }
+  .lang button + button { margin-left: 2px; }
+  .lang button[aria-pressed="true"] { background: #fff; color: #00843f; }
+  .card {
+    margin-top: 8px; background: #fff; border-radius: 14px; padding: 8px 10px;
+    box-shadow: 0 4px 16px rgba(0,50,25,.18);
+  }
+  .field { position: relative; }
+  .field + .field { margin-top: 6px; }
+  label { display: block; font-size: .72rem; font-weight: 700; color: #4b6455; margin: 0 0 2px 2px; }
+  .input-wrap { position: relative; }
+  .dot { position: absolute; left: 12px; top: 50%; transform: translateY(-50%); width: 11px; height: 11px; border-radius: 50%; }
+  .dot.start { background: #00a651; }
+  .dot.end { background: #e04b3a; }
+  input {
+    width: 100%; font: inherit; font-size: 1rem;      /* 16px: iPhone தானாகப் பெரிதாக்காது */
+    height: 44px; padding: 0 12px 0 32px;
+    border: 1.5px solid #cfe3d7; border-radius: 10px; background: #f8fcf9; outline: none;
+  }
+  input:focus { border-color: #00a651; background: #fff; }
+  .place-msg { font-size: .74rem; line-height: 1.35; margin: 2px 2px 0; color: #5d7466; }
+  .place-msg:empty { display: none; }
+  .place-msg.ok { color: #00843f; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .place-msg.err { color: #c0392b; }
+  /* இடம் கிடைத்தது: பெட்டியின் வலப்புறம் பச்சைச் சரிக்குறி */
+  .input-wrap.ok input { border-color: #00a651; padding-right: 34px; }
+  .input-wrap.ok::after { content: ""; position: absolute; right: 14px; top: 50%; width: 6px; height: 12px; margin-top: -8px;
+    border: solid #00a651; border-width: 0 2.5px 2.5px 0; transform: rotate(45deg); pointer-events: none; }
+  /* விசைப்பலகை திறந்து திரை உயரம் குறைந்தால், பரிந்துரைகளுக்கு இடம் தர தலைப்பு மறையும் */
+  @media (max-height: 520px) { .app.typing .bar { display: none; } .app.typing .card { margin-top: 6px; } }
+
+  /* என் இருப்பிடம்: மேல் பகுதிக்குக் கீழே, வரைபடத்தின் மேல் மிதக்கும் சிறிய பொத்தான் */
+  .loc-btn {
+    position: absolute; z-index: 900; left: 8px; top: calc(var(--top-h) + 2px);
+    display: inline-flex; align-items: center; gap: .4em; white-space: nowrap;
+    font-size: .8rem; font-weight: 700; color: #00843f; background: #fff;
+    border: 1px solid #bfe3cc; border-radius: 999px; padding: 7px 12px; min-height: 36px;
+    box-shadow: 0 2px 8px rgba(0,50,25,.2); touch-action: manipulation;
+  }
+  .loc-btn:disabled { opacity: .7; cursor: default; }
+
+  /* பரிந்துரைப் பட்டியல்: கீழ் அட்டைக்கும் மேலே; உயரம் விசைப்பலகைக்கு மேலே உள்ள இடத்துக்கு ஏற்ப (JavaScript) */
   .suggest {
     display: none; position: absolute; left: 0; right: 0; top: calc(100% + 4px); z-index: 2000;
     list-style: none; background: #fff; border: 1px solid #cfe3d7; border-radius: 12px;
-    box-shadow: 0 8px 24px rgba(0,60,30,.16); max-height: 344px; overflow-y: auto;
+    box-shadow: 0 8px 24px rgba(0,60,30,.22); max-height: 344px; overflow-y: auto;
+    overscroll-behavior: contain; touch-action: pan-y;
   }
   .suggest.open { display: block; }
   .suggest li {
@@ -97,12 +134,62 @@
   .suggest .s-main { font-size: 1rem; color: #1f2d24; }
   .suggest .s-sub { font-size: .8rem; color: #5d7466; margin-top: 2px; }
   .suggest li.s-note { min-height: 0; padding: 10px 14px; font-size: .82rem; color: #5d7466; cursor: default; }
-  .place-msg.ok { color: #00843f; }
+
+  /* ---- கீழே நிலையான அட்டை: தூரம், கட்டணம், பொத்தான் ---- */
+  .sheet {
+    position: absolute; left: 0; right: 0; bottom: 0; z-index: 1000;
+    background: #fff; border-radius: 18px 18px 0 0; padding: 10px 14px calc(8px + env(safe-area-inset-bottom));
+    box-shadow: 0 -4px 18px rgba(0,50,25,.18);
+    /* பாதுகாப்புக்காக மட்டும்: மிகச் சிறிய திரையில் அட்டைக்குள் உருளும், பக்கம் அல்ல */
+    max-height: calc(100% - var(--top-h)); overflow-y: auto; overscroll-behavior: contain; touch-action: pan-y;
+  }
+  .fare-row { display: flex; align-items: flex-end; justify-content: space-between; gap: 10px; }
+  .fare-row .k { display: block; font-size: .74rem; font-weight: 600; color: #4b6455; line-height: 1.3; }
+  .dist strong { font-size: 1.2rem; color: #1f2d24; white-space: nowrap; }
+  .fare { text-align: right; }
+  .fare strong { font-size: 1.6rem; color: #00843f; white-space: nowrap; line-height: 1.15; }
+  .route-msg { font-size: .76rem; line-height: 1.35; color: #5d7466; margin-top: 4px; }
+  .route-msg:empty { display: none; }
+  .route-msg.err { color: #c0392b; }
+  .fare-more { margin-top: 4px; font-size: .74rem; color: #5d7466; }
+  .fare-more summary { cursor: pointer; font-weight: 600; color: #00843f; padding: 2px 0; }
+  .note { white-space: pre-line; line-height: 1.45; margin-top: 2px; }
+  .credits { margin-top: 4px; font-size: .68rem; color: #8aa093; }
+  button#call {
+    display: block; width: 100%; margin-top: 8px; font-size: 1.15rem; font-weight: 700;
+    min-height: 52px; padding: 8px 16px; border-radius: 14px; line-height: 1.25;
+    background: #00a651; color: #fff; box-shadow: 0 4px 12px rgba(0,166,81,.35);
+  }
+  button#call:active { transform: scale(.98); }
+  button#call:disabled { background: #8fcfaa; box-shadow: none; cursor: default; }
+  .msg { font-size: .82rem; color: #c0392b; text-align: center; margin-top: 4px; }
+  .msg:empty { display: none; }
+  .demo { font-size: .68rem; color: #8aa093; text-align: center; margin-top: 4px; }
+
+  /* பதிவு நிலை (ஓட்டுநரைத் தேடுதல் / ஓட்டுநர் விவரம்): கீழ் அட்டைக்குள் சுருக்கமாக */
+  .status { display: none; margin-top: 8px; padding: 8px 10px; border-radius: 12px; background: #f2fbf5; border: 1px solid #d7eadf; }
+  .status.show { display: block; }
+  .searching { display: flex; align-items: center; gap: 10px; font-weight: 600; }
+  .spinner {
+    width: 26px; height: 26px; flex-shrink: 0;
+    border: 3px solid #d7eadf; border-top-color: #00a651; border-radius: 50%;
+    animation: spin .9s linear infinite;
+  }
+  @keyframes spin { to { transform: rotate(360deg); } }
+  .driver { display: flex; align-items: center; gap: 10px; }
+  .avatar {
+    width: 42px; height: 42px; border-radius: 50%; background: #00a651; color: #fff; flex-shrink: 0;
+    display: flex; align-items: center; justify-content: center; font-size: 1.2rem; font-weight: 700;
+  }
+  .driver .who { min-width: 0; flex: 1; }
+  .driver h3 { font-size: 1rem; line-height: 1.25; }
+  .plate { display: inline-block; margin-top: 2px; padding: 1px 8px; border: 1.5px solid #1f2d24; border-radius: 6px; font-weight: 700; font-family: monospace, sans-serif; letter-spacing: 1px; background: #fffbe6; font-size: .85rem; }
+  .eta { flex-shrink: 0; max-width: 40%; text-align: right; font-size: .85rem; font-weight: 700; color: #00843f; line-height: 1.25; }
+  .route { margin-top: 4px; font-size: .72rem; color: #5d7466; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 
   /* சின்னங்கள்: emoji-க்குப் பதில் CSS மூலம் வரைந்தவை (Windows 10, பழைய Android கைபேசிகளிலும் தெரிய).
      அளவு em-இல், எனவே அருகிலுள்ள எழுத்தளவுக்கு ஏற்ப மாறும்; நிறம் currentColor. */
   .ico { display: inline-block; position: relative; flex-shrink: 0; vertical-align: -.08em; }
-  .loc-btn { display: inline-flex; align-items: center; gap: .4em; }
   /* இருப்பிடக் குறி (📍-க்குப் பதில்): சாய்த்த துளி வடிவம், நடுவில் வெள்ளைப் புள்ளி */
   .ico-pin { width: .72em; height: .72em; margin: 0 .08em .14em; border-radius: 50% 50% 50% 0;
              background: currentColor; transform: rotate(-45deg); }
@@ -115,75 +202,26 @@
   /* சரிக்குறி (✓-க்குப் பதில்): இடம் கிடைத்த செய்தியின் முன் */
   .place-msg.ok::before { content: ""; display: inline-block; width: .32em; height: .66em; margin: 0 .5em 0 .2em;
     border: solid currentColor; border-width: 0 .16em .16em 0; transform: rotate(45deg); vertical-align: .02em; }
-  .place-msg.err { color: #c0392b; }
-  #map {
-    isolation: isolate;      /* வரைபட அடுக்குகள் பரிந்துரைப் பட்டியலுக்கு மேலே வராமல் */
-    height: 220px; border-radius: 16px; overflow: hidden;
-    border: 1px solid #d7eadf; background: #e9f1ec;
-    display: flex; align-items: center; justify-content: center;
-    text-align: center; color: #5d7466; font-size: .9rem; padding: 0;
-  }
-  #map.failed { padding: 16px; }
-  .route-msg { font-size: .85rem; text-align: center; min-height: 1.1em; margin-top: -8px; color: #5d7466; }
-  .route-msg.err { color: #c0392b; }
-  .fare {
-    display: flex; justify-content: space-between; align-items: center;
-    background: #e6f6ec; border-radius: 16px; padding: 16px 18px;
-  }
-  .fare span { font-size: .95rem; color: #2f4a3a; }
-  .fare strong { font-size: 1.6rem; color: #00843f; white-space: nowrap; }
-  .note { font-size: .8rem; color: #5d7466; margin-top: -8px; padding: 0 4px; white-space: pre-line; line-height: 1.5; }
-  button#call {
-    width: 100%; font: inherit; font-size: 1.25rem; font-weight: 700;
-    padding: 18px; border: none; border-radius: 16px;
-    background: #00a651; color: #fff; cursor: pointer;
-    box-shadow: 0 6px 16px rgba(0,166,81,.35);
-    transition: transform .1s, background .15s;
-  }
-  button#call:active { transform: scale(.98); }
-  button#call:disabled { background: #8fcfaa; box-shadow: none; cursor: default; }
-  .msg { font-size: .9rem; color: #c0392b; text-align: center; min-height: 1.2em; }
-  #status { display: none; text-align: center; }
-  #status.show { display: block; }
-  .spinner {
-    width: 44px; height: 44px; margin: 4px auto 12px;
-    border: 4px solid #d7eadf; border-top-color: #00a651; border-radius: 50%;
-    animation: spin .9s linear infinite;
-  }
-  @keyframes spin { to { transform: rotate(360deg); } }
-  .driver { display: flex; align-items: center; gap: 14px; text-align: left; }
-  .avatar {
-    width: 56px; height: 56px; border-radius: 50%; background: #00a651; color: #fff;
-    display: flex; align-items: center; justify-content: center; font-size: 1.5rem; font-weight: 700; flex-shrink: 0;
-  }
-  .driver h3 { font-size: 1.1rem; }
-  .plate { display: inline-block; margin-top: 4px; padding: 3px 10px; border: 1.5px solid #1f2d24; border-radius: 6px; font-weight: 700; font-family: monospace, sans-serif; letter-spacing: 1px; background: #fffbe6; }
-  .eta { margin-top: 14px; padding: 12px; border-radius: 12px; background: #e6f6ec; color: #00843f; font-weight: 700; font-size: 1.05rem; }
-  .route { margin-top: 10px; font-size: .85rem; color: #5d7466; }
-  footer { text-align: center; font-size: .75rem; color: #8aa093; padding: 14px; line-height: 1.5; }
 </style>
 </head>
 <body>
-<div class="app">
-  <header>
-    <div class="header-top">
+<div class="app" id="app">
+  <!-- வரைபடம்: முழுத் திரைப் பின்னணி -->
+  <div id="map" role="img" data-i18n-aria="mapLabel"></div>
+
+  <!-- மேலே மிதப்பவை -->
+  <div class="top" id="top">
+    <header class="bar">
       <h1>TrincoGo</h1>
       <div class="lang" role="group" aria-label="Language">
         <button type="button" data-lang="ta" aria-label="தமிழ்" aria-pressed="true">த</button>
         <button type="button" data-lang="si" aria-label="සිංහල" aria-pressed="false">සි</button>
         <button type="button" data-lang="en" aria-label="English" aria-pressed="false">EN</button>
       </div>
-    </div>
-    <p data-i18n="subtitle"></p>
-  </header>
-
-  <main>
+    </header>
     <section class="card">
       <div class="field">
-        <div class="label-row">
-          <label for="pickup" data-i18n="pickupLabel"></label>
-          <button type="button" class="loc-btn" id="locate"><span class="ico ico-pin" aria-hidden="true"></span><span data-i18n="myLocation"></span></button>
-        </div>
+        <label for="pickup" data-i18n="pickupLabel"></label>
         <div class="input-wrap">
           <span class="dot start"></span>
           <input id="pickup" type="text" data-i18n-ph="pickupPlaceholder" autocomplete="off" enterkeyhint="search"
@@ -202,37 +240,33 @@
         </div>
         <p class="place-msg" id="drop-msg"></p>
       </div>
-      <p class="hint" data-i18n="hint"></p>
-      <div class="field">
-        <label for="distance" data-i18n="distanceLabel"></label>
-        <input id="distance" type="text" readonly tabindex="-1" data-i18n-ph="distancePlaceholder" aria-readonly="true">
-      </div>
     </section>
+  </div>
 
-    <div id="map" role="img" data-i18n-aria="mapLabel"></div>
-    <p class="route-msg" id="route-msg" aria-live="polite"></p>
+  <button type="button" class="loc-btn" id="locate"><span class="ico ico-pin" aria-hidden="true"></span><span data-i18n="myLocation"></span></button>
 
-    <div class="fare">
-      <span data-i18n="fareLabel"></span>
-      <strong id="fare"></strong>
+  <!-- கீழே நிலையான அட்டை -->
+  <section class="sheet" id="sheet">
+    <div class="fare-row">
+      <div class="dist"><span class="k" data-i18n="distanceLabel"></span><strong id="distance">–</strong></div>
+      <div class="fare"><span class="k" data-i18n="fareLabel"></span><strong id="fare"></strong></div>
     </div>
-    <p class="note" id="fare-note"></p>
-
+    <p class="route-msg" id="route-msg" aria-live="polite"></p>
+    <details class="fare-more" id="fare-more">
+      <summary data-i18n="fareDetails"></summary>
+      <p class="note" id="fare-note"></p>
+      <p class="credits" data-i18n="credits"></p>
+    </details>
+    <div class="status" id="status" aria-live="polite"></div>
     <button id="call" data-i18n="callButton"></button>
     <p class="msg" id="msg"></p>
-
-    <section class="card" id="status" aria-live="polite"></section>
-  </main>
-
-  <footer>
-    <span data-i18n="demoNotice"></span><br>
-    <span data-i18n="credits"></span>
-  </footer>
+    <p class="demo" data-i18n="demoNotice"></p>
+  </section>
 </div>
 
 <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"
         integrity="sha256-20nQCchB9co0qIjJZRGuk2/Z9VM+kNiyxNV1lvTlZBo=" crossorigin=""></script>
-<!-- கட்டண விலைகள் (FARE), தரகு (COMMISSION), calcFare: ottunar.html-உடன் பகிரப்படும் கோப்பு -->
+<!-- கட்டண விலைகள் (FARE), தரகு (COMMISSION), calcFare, பிரபல இடங்கள்: ottunar.html-உடன் பகிரப்படும் கோப்பு -->
 <script src="trincogo-config.js"></script>
 <script>
   // =====================================================================
@@ -246,14 +280,13 @@
   var STRINGS = {
     ta: {
       acceptLanguage: 'ta,en',
-      subtitle: 'முச்சக்கர வண்டிச் சேவை · திருகோணமலை மாவட்டம்',
       pickupLabel: 'ஏறும் இடம்',
       pickupPlaceholder: 'எங்கிருந்து?',
       dropLabel: 'இறங்கும் இடம்',
       dropPlaceholder: 'எங்கே செல்ல வேண்டும்?',
-      hint: 'இடத்தின் பெயரைத் தட்டச்சு செய்து, பரிந்துரைப் பட்டியலிலிருந்து ஒன்றைத் தெரிவு செய்யவும். ஏறும் இடத்தைச் சரிசெய்ய வரைபடத்தில் பச்சைப் புள்ளியை இழுக்கலாம்.',
+      hint: 'இடத்தைத் தட்டச்சு செய்து பரிந்துரையில் தெரிவு செய்யவும். பச்சைப் புள்ளியை இழுத்து ஏறும் இடத்தைச் சரிசெய்யலாம்.',
       distanceLabel: 'தூரம் (கி.மீ)',
-      distancePlaceholder: 'தானாகக் கணக்கிடப்படும்',
+      fareDetails: 'கட்டண விவரம்',
       mapLabel: 'வழி வரைபடம்',
       fareLabel: 'மதிப்பிடப்பட்ட கட்டணம்',
       money: 'ரூ. {n}',
@@ -272,7 +305,6 @@
       serverDown: 'சேவை தற்போது பதிலளிக்கவில்லை. சிறிது நேரம் கழித்து முயற்சிக்கவும்.',
       cantConnect: 'சேவையுடன் இணைய முடியவில்லை. இணைய இணைப்பைச் சரிபார்க்கவும்.',
       routing: 'வீதி வழித் தூரத்தைக் கணக்கிடுகிறோம்...',
-      routeKm: 'வீதி வழியாக {km} கி.மீ',
       noRoute: 'இந்த இரண்டு இடங்களுக்கும் இடையே வீதி வழி கிடைக்கவில்லை.',
       routeFailed: 'தூரத்தைக் கணக்கிட முடியவில்லை.',
       wentOffline: 'இணைய இணைப்பு துண்டிக்கப்பட்டது.',
@@ -300,14 +332,13 @@
     },
     si: {
       acceptLanguage: 'si,en',
-      subtitle: 'ත්‍රීවීලර් සේවාව · ත්‍රිකුණාමලය දිස්ත්‍රික්කය',
       pickupLabel: 'නගින ස්ථානය',
       pickupPlaceholder: 'කොහේ සිටද?',
       dropLabel: 'බසින ස්ථානය',
       dropPlaceholder: 'කොහෙටද යන්න ඕනේ?',
-      hint: 'ස්ථානයේ නම ටයිප් කර, යෝජනා ලැයිස්තුවෙන් එකක් තෝරන්න. නගින ස්ථානය නිවැරදි කිරීමට සිතියමේ කොළ ලක්ෂ්‍යය ඇදගෙන යා හැක.',
+      hint: 'ස්ථානය ටයිප් කර යෝජනාවකින් තෝරන්න. නගින ස්ථානය නිවැරදි කිරීමට කොළ ලක්ෂ්‍යය ඇදගෙන යන්න.',
       distanceLabel: 'දුර (කි.මී.)',
-      distancePlaceholder: 'ස්වයංක්‍රීයව ගණනය වේ',
+      fareDetails: 'ගාස්තු විස්තර',
       mapLabel: 'මාර්ග සිතියම',
       fareLabel: 'ඇස්තමේන්තුගත ගාස්තුව',
       money: 'රු. {n}',
@@ -326,7 +357,6 @@
       serverDown: 'සේවාව මේ මොහොතේ ප්‍රතිචාර නොදක්වයි. මඳ වේලාවකට පසු උත්සාහ කරන්න.',
       cantConnect: 'සේවාවට සම්බන්ධ විය නොහැක. අන්තර්ජාල සම්බන්ධතාව පරීක්ෂා කරන්න.',
       routing: 'මාර්ග දුර ගණනය කරමින්...',
-      routeKm: 'මාර්ගය දිගේ කි.මී. {km}',
       noRoute: 'මෙම ස්ථාන දෙක අතර මාර්ගයක් හමු නොවීය.',
       routeFailed: 'දුර ගණනය කළ නොහැකි විය.',
       wentOffline: 'අන්තර්ජාල සම්බන්ධතාව බිඳී ගියේය.',
@@ -354,14 +384,13 @@
     },
     en: {
       acceptLanguage: 'en',
-      subtitle: 'Three-wheeler service · Trincomalee District',
       pickupLabel: 'Pickup location',
       pickupPlaceholder: 'Where from?',
       dropLabel: 'Drop-off location',
       dropPlaceholder: 'Where to?',
-      hint: 'Start typing a place name and pick one from the suggestions. You can drag the green pin on the map to adjust the pickup point.',
+      hint: 'Type a place and pick a suggestion. Drag the green pin to adjust the pickup point.',
       distanceLabel: 'Distance (km)',
-      distancePlaceholder: 'Calculated automatically',
+      fareDetails: 'Fare details',
       mapLabel: 'Route map',
       fareLabel: 'Estimated fare',
       money: 'Rs. {n}',
@@ -380,7 +409,6 @@
       serverDown: 'The service is not responding right now. Please try again later.',
       cantConnect: 'Could not reach the service. Check your internet connection.',
       routing: 'Calculating the road distance...',
-      routeKm: '{km} km by road',
       noRoute: 'No road route was found between these two places.',
       routeFailed: 'Could not calculate the distance.',
       wentOffline: 'Internet connection lost.',
@@ -450,6 +478,7 @@
   var callBtn = document.getElementById('call');
   var msgEl = document.getElementById('msg');
   var statusBox = document.getElementById('status');
+  var fareMore = document.getElementById('fare-more');
   var mapEl = document.getElementById('map');
   var locBtn = document.getElementById('locate');
 
@@ -478,14 +507,23 @@
   }
   function M(keys, cls, vars, raw) { return { keys: [].concat(keys), cls: cls || '', vars: vars, raw: raw }; }
 
+  // இடம் கிடைத்தால் பெட்டியின் வலப்புறம் பச்சைச் சரிக்குறி. கிடைத்த இடத்தின் பெயர் பெட்டியில் உள்ளதுடன்
+  // ஒத்துப்போனால் கீழே உள்ள வரி மறைக்கப்படும் (ஒரே திரையில் இடம் சேமிக்க). வேறுபட்டால் (எ.கா. Enter அழுத்தித்
+  // தேடியபோது வேறு பெயரில் கிடைத்தால்) அல்லது எச்சரிக்கை இருந்தால் வரி காட்டப்படும்.
   function renderPlaceMsg(which) {
     var m = placeMsg[which];
-    placeEls[which].textContent = msgText(m);
+    var found = !!(m && m.cls === 'ok' && !m.keys.length);
+    var typed = norm(inputs[which].value);
+    var same = found && typed && norm(m.raw).indexOf(typed) === 0;
+    placeEls[which].textContent = same ? '' : msgText(m);
     placeEls[which].className = 'place-msg' + (m && m.cls ? ' ' + m.cls : '');
+    inputs[which].parentNode.className = 'input-wrap' + (m && m.cls === 'ok' ? ' ok' : '');
   }
+  // வழிச் செய்தி இல்லாதபோதும் வழி இன்னும் கணக்கிடப்படாதபோதும் சிறு உதவிக் குறிப்பு காட்டப்படும்
   function renderRouteMsg() {
-    routeEl.textContent = msgText(routeMsg);
-    routeEl.className = 'route-msg' + (routeMsg && routeMsg.cls ? ' ' + routeMsg.cls : '');
+    var m = routeMsg || (route ? null : M('hint'));
+    routeEl.textContent = msgText(m);
+    routeEl.className = 'route-msg' + (m && m.cls ? ' ' + m.cls : '');
   }
   function renderCallMsg() { msgEl.textContent = msgText(callMsg); }
 
@@ -504,6 +542,7 @@
   }
   function renderFare() {
     fareEl.textContent = money(calcFare(route ? route.km : 0));
+    distance.textContent = route ? t('tripKm', { km: route.km.toFixed(1) }) : '–';
     fareNoteEl.textContent = fareNoteText();
   }
 
@@ -516,29 +555,31 @@
   }
 
   function renderBooking() {
-    statusBox.className = booking ? 'card show' : 'card';
+    statusBox.className = booking ? 'status show' : 'status';
+    fareMore.hidden = !!booking;                        // பதிவின்போது கட்டண விவரம் மறையும் (இடம் சேமிக்க)
     statusBox.textContent = '';
     if (!booking) return;
     if (booking.phase === 'search') {
+      var box = document.createElement('div'); box.className = 'searching';
       var sp = document.createElement('div'); sp.className = 'spinner';
       var p = document.createElement('p'); p.textContent = t('findingDriver');
-      statusBox.appendChild(sp); statusBox.appendChild(p);
+      box.appendChild(sp); box.appendChild(p); statusBox.appendChild(box);
       return;
     }
     var d = DRIVERS[booking.driver];
     var name = d.name[lang] || d.name.ta;
     var row = document.createElement('div'); row.className = 'driver';
     var av = document.createElement('div'); av.className = 'avatar'; av.textContent = firstLetter(name);
-    var info = document.createElement('div');
+    var info = document.createElement('div'); info.className = 'who';
     var h = document.createElement('h3'); h.textContent = name;
     var plate = document.createElement('span'); plate.className = 'plate'; plate.textContent = d.plate;
     info.appendChild(h); info.appendChild(plate);
-    row.appendChild(av); row.appendChild(info);
     var eta = document.createElement('div'); eta.className = 'eta'; eta.textContent = t('eta');
+    row.appendChild(av); row.appendChild(info); row.appendChild(eta);
     var sum = document.createElement('p'); sum.className = 'route';
     sum.textContent = booking.from + ' → ' + booking.to + ' · ' +
       t('tripKm', { km: booking.km.toFixed(1) }) + ' · ' + money(calcFare(booking.km));
-    statusBox.appendChild(row); statusBox.appendChild(eta); statusBox.appendChild(sum);
+    statusBox.appendChild(row); statusBox.appendChild(sum);
   }
 
   function applyLanguage() {
@@ -630,7 +671,6 @@
   function clearRoute() {
     routeToken++;
     route = null;
-    distance.value = '';
     setRouteMsg(null);
     renderFare();
   }
@@ -846,6 +886,7 @@
     }
     var open = s.items.length > 0 || !!s.note;
     ul.className = 'suggest' + (open ? ' open' : '');
+    if (open) fitSuggest(which);
     input.setAttribute('aria-expanded', String(open));
     if (s.active >= 0) {
       input.setAttribute('aria-activedescendant', which + '-opt-' + s.active);
@@ -855,6 +896,21 @@
       input.removeAttribute('aria-activedescendant');
     }
   }
+
+  // பரிந்துரைப் பட்டியல் விசைப்பலகைக்கு மேலே உள்ள இடத்துக்குள் அடங்க வேண்டும்.
+  // visualViewport: விசைப்பலகை திறந்திருக்கும்போது உண்மையில் தெரியும் பகுதி (iPhone, Android இரண்டிலும்).
+  function fitSuggest(which) {
+    var ul = suggest[which].el;
+    var vv = window.visualViewport;
+    var visibleBottom = vv ? vv.offsetTop + vv.height : window.innerHeight;
+    var room = visibleBottom - inputs[which].getBoundingClientRect().bottom - 12;
+    ul.style.maxHeight = Math.max(112, Math.min(344, Math.floor(room))) + 'px';
+  }
+  function refitOpenSuggest() {
+    ['pickup', 'drop'].forEach(function (w) { if (suggest[w].el.className.indexOf('open') >= 0) fitSuggest(w); });
+  }
+  if (window.visualViewport) window.visualViewport.addEventListener('resize', refitOpenSuggest);
+  window.addEventListener('resize', refitOpenSuggest);
 
   function closeSuggest(which) {
     var s = suggest[which];
@@ -946,8 +1002,7 @@
       if (token !== routeToken) return;
       if (!r) { setRouteMsg(M('noRoute', 'err')); return; }
       route = { key: key, km: r.km, coords: r.coords };
-      distance.value = r.km.toFixed(1);
-      setRouteMsg(M('routeKm', '', { km: r.km.toFixed(1) }));
+      setRouteMsg(null);                                 // தூரம் கீழ் அட்டையில் தனியாகக் காட்டப்படுகிறது
       renderFare();
       drawMap();
     }).catch(function (err) {
@@ -1098,7 +1153,8 @@
   // ---------- வரைபடம் (Leaflet) ----------
   var map = null, layer = null;
   if (window.L) {
-    map = L.map(mapEl, { zoomControl: true, attributionControl: true }).setView(TOWN, 12);
+    map = L.map(mapEl, { zoomControl: false, attributionControl: true }).setView(TOWN, 12);
+    L.control.zoom({ position: 'topright' }).addTo(map);   // இடப்புறம் 'என் இருப்பிடம்' பொத்தான் உள்ளது
     L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png', {
       maxZoom: 19,
       attribution: '&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors'
@@ -1108,6 +1164,39 @@
   } else {
     mapEl.className = 'failed';
   }
+
+  // ---------- ஒரே திரை அமைப்பு: மேல், கீழ் பகுதிகளின் உயரத்தை அளத்தல் ----------
+  var appEl = document.getElementById('app');
+  var topEl = document.getElementById('top');
+  var sheetEl = document.getElementById('sheet');
+  var overlay = { top: 0, sheet: 0 };
+  function measureOverlays() {
+    var tp = Math.ceil(topEl.getBoundingClientRect().height);
+    var sh = Math.ceil(sheetEl.getBoundingClientRect().height);
+    if (tp === overlay.top && sh === overlay.sheet) return;
+    overlay.top = tp; overlay.sheet = sh;
+    appEl.style.setProperty('--top-h', tp + 'px');
+    appEl.style.setProperty('--sheet-h', sh + 'px');
+  }
+  function fitOptions(pad, maxZoom) {
+    measureOverlays();
+    var o = { paddingTopLeft: [16 + pad, overlay.top + 44 + pad], paddingBottomRight: [16 + pad, overlay.sheet + 12 + pad] };
+    if (maxZoom) o.maxZoom = maxZoom;
+    return o;
+  }
+  if (window.ResizeObserver) {
+    // அடுத்த frame-ல் அமைத்தல்: அளவு மாற்றம் அதே frame-ல் மீண்டும் தூண்டாமல் இருக்க
+    // appEl: விசைப்பலகை திறக்கும்போது பக்க உயரம் மாறும், அப்போது பரிந்துரைப் பட்டியலையும் பொருத்த
+    var roPending = false;
+    var ro = new ResizeObserver(function () {
+      if (roPending) return;
+      roPending = true;
+      setTimeout(function () { roPending = false; measureOverlays(); refitOpenSuggest(); }, 0);
+    });
+    ro.observe(topEl); ro.observe(sheetEl); ro.observe(appEl);
+  }
+  window.addEventListener('resize', measureOverlays);
+  measureOverlays();
 
   function pinIcon(cls, size) {
     return L.divIcon({ className: '', html: '<div class="tg-pin ' + cls + '"></div>',
@@ -1140,9 +1229,10 @@
     }
 
     if (noFit) return;
-    if (route) map.fitBounds(L.latLngBounds(route.coords), { padding: [24, 24] });
-    else if (pts.length === 2) map.fitBounds(pts, { padding: [32, 32] });
-    else if (pts.length === 1) map.setView(pts[0], 15);
+    // மேல் பெட்டிகளுக்கும் கீழ் அட்டைக்கும் இடையே தெரியும் பகுதிக்குள் பொருத்த
+    if (route) map.fitBounds(L.latLngBounds(route.coords), fitOptions(24));
+    else if (pts.length === 2) map.fitBounds(pts, fitOptions(32));
+    else if (pts.length === 1) map.fitBounds([pts[0], pts[0]], fitOptions(0, 15));
   }
 
   // ---------- நிகழ்வுகள் ----------
@@ -1176,9 +1266,15 @@
       updateSuggest(which);
     });
     el.addEventListener('focus', function () {
+      appEl.classList.add('typing');                    // விசைப்பலகை திறந்திருக்கும்போது (குறைந்த உயரம்) தலைப்பு மறையும்
       if (el.value.trim() && !(places[which] && places[which].query === el.value.trim())) updateSuggest(which);
     });
-    el.addEventListener('blur', function () { setTimeout(function () { closeSuggest(which); }, 200); });
+    el.addEventListener('blur', function () {
+      setTimeout(function () {
+        closeSuggest(which);
+        if (document.activeElement !== inputs.pickup && document.activeElement !== inputs.drop) appEl.classList.remove('typing');
+      }, 200);
+    });
     // பட்டியலைத் தொடும்போது பெட்டியின் focus போகாமல் (இல்லையெனில் தேவையற்ற தேடல் நடக்கும்)
     s.el.addEventListener('mousedown', function (e) { e.preventDefault(); });
   });
