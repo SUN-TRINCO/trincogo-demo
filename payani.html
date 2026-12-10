@@ -60,7 +60,7 @@
 
   /* ---- மேலே மிதப்பவை: தலைப்பு + இரண்டு பெட்டிகள் ---- */
   .top {
-    position: absolute; top: 0; left: 0; right: 0; z-index: 1000;
+    position: absolute; top: 0; left: 0; right: 0; z-index: 1100;   /* கீழ் அட்டைக்கும் மேலே: பரிந்துரைப் பட்டியல் மறையாது */
     padding: 0 8px 8px; pointer-events: none; touch-action: none;
   }
   .top > * { pointer-events: auto; }
@@ -102,7 +102,13 @@
   .input-wrap.ok::after { content: ""; position: absolute; right: 14px; top: 50%; width: 6px; height: 12px; margin-top: -8px;
     border: solid #00a651; border-width: 0 2.5px 2.5px 0; transform: rotate(45deg); pointer-events: none; }
   /* விசைப்பலகை திறந்து திரை உயரம் குறைந்தால், பரிந்துரைகளுக்கு இடம் தர தலைப்பு மறையும் */
-  @media (max-height: 520px) { .app.typing .bar { display: none; } .app.typing .card { margin-top: 6px; } }
+  /* தட்டச்சு நிலை (பெட்டியில் focus): கீழ் அட்டையும் "என் இருப்பிடம்" பொத்தானும் மறையும்,
+     பெட்டிக்கும் விசைப்பலகைக்கும் இடையே உள்ள முழு இடமும் பரிந்துரைப் பட்டியலுக்கு */
+  .app.typing .sheet, .app.typing .loc-btn { display: none; }
+  /* சிறிய திரையிலும் குறைந்தது 3–4 பரிந்துரைகள் தெரிய: தலைப்பு, பெட்டிப் பெயர்கள், செய்தி வரிகளும் மறையும்
+     (பச்சை / சிவப்புப் புள்ளியும் பெட்டிக்குள் உள்ள குறிப்புச் சொல்லும் இரண்டு பெட்டிகளையும் வேறுபடுத்தும்) */
+  .app.typing .bar, .app.typing label, .app.typing .place-msg { display: none; }
+  .app.typing .card { margin-top: 6px; }
 
   /* என் இருப்பிடம்: மேல் பகுதிக்குக் கீழே, வரைபடத்தின் மேல் மிதக்கும் சிறிய பொத்தான் */
   .loc-btn {
@@ -541,7 +547,8 @@
     return lines.join('\n');
   }
   function renderFare() {
-    fareEl.textContent = money(calcFare(route ? route.km : 0));
+    // இரண்டு இடங்களும் கிடைத்து வழி (தூரம்) கணக்கிடப்பட்ட பிறகே கட்டணம்
+    fareEl.textContent = route ? money(calcFare(route.km)) : '–';
     distance.textContent = route ? t('tripKm', { km: route.km.toFixed(1) }) : '–';
     fareNoteEl.textContent = fareNoteText();
   }
@@ -1328,6 +1335,24 @@
     // பட்டியலைத் தொடும்போது பெட்டியின் focus போகாமல் (இல்லையெனில் தேவையற்ற தேடல் நடக்கும்)
     s.el.addEventListener('mousedown', function (e) { e.preventDefault(); });
   });
+
+  // Android-ல் பின் பொத்தானால் விசைப்பலகையை மூடினால் பெட்டியின் focus போகாது.
+  // visualViewport மீண்டும் உயர்ந்தால் விசைப்பலகை மூடியதாகக் கொண்டு blur செய்து கீழ் அட்டையைத் திரும்பக் காட்டு.
+  (function () {
+    var vv = window.visualViewport;
+    if (!vv) return;
+    var fullH = vv.height, width = vv.width, kbOpen = false;
+    vv.addEventListener('resize', function () {
+      if (Math.abs(vv.width - width) > 1) { width = vv.width; fullH = vv.height; kbOpen = false; return; }   // திரை சுழற்சி
+      fullH = Math.max(fullH, vv.height);
+      var open = vv.height < fullH - 120;
+      if (kbOpen && !open) {
+        var a = document.activeElement;
+        if (a === inputs.pickup || a === inputs.drop) a.blur();
+      }
+      kbOpen = open;
+    });
+  })();
 
   // பொத்தான் = பயணியின் வெளிப்படையான கோரிக்கை, எனவே தட்டச்சு செய்ததையும் மாற்றலாம்
   locBtn.addEventListener('click', function () { locate(false); });
