@@ -1,5 +1,5 @@
 // =====================================================================
-//  TrincoGo பொது அமைப்பு — payani.html (பயணி), ottunar.html (ஓட்டுநர்) இரண்டும் இதையே பயன்படுத்துகின்றன.
+//  TrincoGo பொது அமைப்பு — index.html (முகப்பு), payani.html (பயணி), ottunar.html (ஓட்டுநர்) மூன்றும் இதையே பயன்படுத்துகின்றன.
 //  விலை, தரகு, பிரபல இடங்கள் எதை மாற்றினாலும் இங்கே மட்டும் மாற்றினால் போதும்; இரண்டு பக்கங்களிலும் தானாக மாறும்.
 // =====================================================================
 
@@ -22,6 +22,25 @@ var FARE = {
 // ---------- TrincoGo தரகு ----------
 //  பயணக் கட்டணத்தின் சதவீதம். மீதி முழுவதும் ஓட்டுநருக்கு.
 var COMMISSION = 10;
+
+// ---------- ஆங்கிலத்தில் பெரிய எழுத்துகள் (சோதனை) ----------
+//  true: ஆங்கிலம் (EN) தெரிவு செய்திருக்கும்போது மூன்று பக்கங்களிலும் எல்லா எழுத்துகளும் பெரிய எழுத்தில் (CAPITAL).
+//  false: பழையபடி. உரை (STRINGS) மாறாது; CSS text-transform மூலம் தோற்றம் மட்டும் மாறுகிறது.
+//  தமிழ், சிங்களத்தில் எந்த மாற்றமும் இல்லை. பெட்டியில் தட்டச்சு செய்த மதிப்பும் (தேடலுக்குப் போவது) மாறாது.
+var UPPERCASE_EN = true;
+
+//  மூன்று பக்கங்களும் மொழியை அமைக்கும்போது இதை அழைக்கின்றன.
+function applyCaseSetting(lang) {
+  if (!document.getElementById('tg-uc-en')) {
+    var st = document.createElement('style');
+    st.id = 'tg-uc-en';
+    st.textContent = 'html.uc-en, html.uc-en *, html.uc-en *::before, html.uc-en *::after, ' +
+                     'html.uc-en ::placeholder { text-transform: uppercase; }';
+    document.head.appendChild(st);
+  }
+  var root = document.documentElement, on = !!UPPERCASE_EN && lang === 'en';
+  root.className = (' ' + root.className + ' ').replace(/ uc-en /g, ' ').trim() + (on ? ' uc-en' : '');
+}
 
 // ---------- கணக்குகள் (விலைகள் மேலே உள்ளவற்றிலிருந்து மட்டும்) ----------
 function calcFare(km) {

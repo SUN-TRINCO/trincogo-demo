@@ -139,6 +139,9 @@
   .suggest .s-text { display: flex; flex-direction: column; min-width: 0; }
   .suggest .s-main { font-size: 1rem; color: #1f2d24; }
   .suggest .s-sub { font-size: .8rem; color: #5d7466; margin-top: 2px; }
+  /* ஆங்கிலப் பெரிய எழுத்து நிலையில் (UPPERCASE_EN) பெயர்கள் அகலமாகின்றன; 360px-இல் குறைந்தது 3 பரிந்துரைகள் தெரிய சற்றுச் சிறிதாக */
+  html.uc-en .suggest .s-main { font-size: .9rem; }
+  html.uc-en .suggest .s-sub { font-size: .75rem; }
   .suggest li.s-note { min-height: 0; padding: 10px 14px; font-size: .82rem; color: #5d7466; cursor: default; }
 
   /* ---- கீழே நிலையான அட்டை: தூரம், கட்டணம், பொத்தான் ---- */
@@ -593,6 +596,7 @@
 
   function applyLanguage() {
     document.documentElement.lang = lang;
+    applyCaseSetting(lang);   // UPPERCASE_EN (trincogo-config.js)
     document.querySelectorAll('[data-i18n]').forEach(function (el) { el.textContent = t(el.getAttribute('data-i18n')); });
     document.querySelectorAll('[data-i18n-ph]').forEach(function (el) { el.placeholder = t(el.getAttribute('data-i18n-ph')); });
     document.querySelectorAll('[data-i18n-aria]').forEach(function (el) { el.setAttribute('aria-label', t(el.getAttribute('data-i18n-aria'))); });

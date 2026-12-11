@@ -88,6 +88,7 @@
   </footer>
 </div>
 
+<script src="trincogo-config.js"></script>
 <script>
 (function () {
   'use strict';
@@ -133,6 +134,7 @@
   function apply() {
     var s = STRINGS[lang];
     document.documentElement.lang = lang;
+    if (typeof applyCaseSetting === 'function') applyCaseSetting(lang);   // UPPERCASE_EN (trincogo-config.js)
     var els = document.querySelectorAll('[data-i18n]');
     for (var i = 0; i < els.length; i++) els[i].textContent = s[els[i].getAttribute('data-i18n')];
     var bs = document.querySelectorAll('.lang button');
