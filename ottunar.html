@@ -693,6 +693,7 @@
 
   function closeOffer(why) {
     clearInterval(tickTimer);
+    stopRing();
     offer = null;
     notice = why || null;
     renderOffer(); renderWait();
@@ -702,6 +703,7 @@
   function acceptOffer() {
     if (!offer) return;
     clearInterval(tickTimer);
+    stopRing();
     trip = offer;
     trip.phase = 'toPickup';
     trip.start = driverPos.slice();
@@ -743,26 +745,78 @@
   }
 
   // ---------- அறிவிப்பு (அதிர்வு + ஒலி) ----------
-  var audioCtx = null;
+  //  அழைப்பு வந்ததும் RING_EVERY_MS-க்கு ஒருமுறை ஒலியும் அதிர்வும் மீண்டும் மீண்டும் (PickMe போல),
+  //  ஏற்கும் / மறுக்கும் / நேரம் முடியும் / ஓய்வுக்குச் செல்லும் வரை.
+  var RING_EVERY_MS = 1500;
+  var RING_VOLUME = 0.55;                       // 0–1. உரக்க வேண்டுமானால் கூட்டவும் (compressor வெடிப்பைத் தடுக்கும்)
+  var VIBRATE_PATTERN = [400, 150, 400];        // மில்லிவினாடி: அதிர்வு, இடைவெளி, அதிர்வு
+  var audioCtx = null, audioOut = null, ringTimer = null, ringNotes = [];
+
+  // ஒலி அமைப்பைத் திறத்தல்: பயனர் தொடும்போது மட்டுமே உலாவி அனுமதிக்கும் ("பணியில்" பொத்தான், மற்ற தொடுதல்கள்)
   function initAudio() {
     try {
       var A = window.AudioContext || window.webkitAudioContext;
-      if (!audioCtx && A) audioCtx = new A();
-      if (audioCtx && audioCtx.state === 'suspended') audioCtx.resume();
+      if (!A) return;
+      if (!audioCtx || audioCtx.state === 'closed') {
+        audioCtx = new A();
+        // சிறிய compressor: ஒலி உரக்கவும் சீராகவும், வெடிப்பு / குத்தல் இல்லாமல்
+        audioOut = audioCtx.createDynamicsCompressor();
+        audioOut.threshold.value = -18; audioOut.knee.value = 12; audioOut.ratio.value = 4;
+        audioOut.attack.value = 0.003; audioOut.release.value = 0.15;
+        audioOut.connect(audioCtx.destination);
+      }
+      if (audioCtx.state !== 'running') audioCtx.resume();
+      // மௌனமான சிறு ஒலி: சில Android உலாவிகளில் ஒலி அமைப்பை உண்மையில் "திறக்க" இது தேவை
+      var b = audioCtx.createBuffer(1, 1, 22050), s = audioCtx.createBufferSource();
+      s.buffer = b; s.connect(audioCtx.destination); s.start(0);
     } catch (e) {}
   }
-  function alertDriver() {
-    try { if (navigator.vibrate) navigator.vibrate([250, 120, 250]); } catch (e) {}
-    if (!audioCtx) return;
+
+  // ஒரு "டிங்-டாங்" ஒலி (784 Hz → 1047 Hz, இருமுறை). வண்டி இரைச்சலுக்கு மேலே கேட்கும் அலைவரிசை,
+  // ஆனால் மிக உயர்ந்த கீச்சொலி அல்ல. மெதுவான தொடக்கம் / முடிவு, அதனால் "டிக்" சத்தம் இல்லை.
+  function playChime() {
+    if (!audioCtx || !audioOut) return;
     try {
-      [0, 0.3].forEach(function (d) {
-        var o = audioCtx.createOscillator(), g = audioCtx.createGain();
-        o.frequency.value = 880; g.gain.value = 0.2;
-        o.connect(g); g.connect(audioCtx.destination);
-        var s = audioCtx.currentTime + d;
+      var t0 = audioCtx.currentTime + 0.02;
+      [[0, 784], [0.18, 1047], [0.45, 784], [0.63, 1047]].forEach(function (n) {
+        var o = audioCtx.createOscillator(), g = audioCtx.createGain(), s = t0 + n[0];
+        o.type = 'triangle'; o.frequency.value = n[1];
+        g.gain.setValueAtTime(0.0001, s);
+        g.gain.exponentialRampToValueAtTime(RING_VOLUME, s + 0.015);
+        g.gain.exponentialRampToValueAtTime(0.0001, s + 0.16);
+        o.connect(g); g.connect(audioOut);
         o.start(s); o.stop(s + 0.18);
+        ringNotes.push(o);
+        o.onended = function () { var i = ringNotes.indexOf(o); if (i >= 0) ringNotes.splice(i, 1); };
       });
     } catch (e) {}
+  }
+
+  function ringOnce() {
+    if (!offer) { stopRing(); return; }
+    try { if (navigator.vibrate) navigator.vibrate(VIBRATE_PATTERN); } catch (e) {}
+    if (!audioCtx) return;
+    // ஒவ்வொரு முறையும்: உலாவி ஒலி அமைப்பை நிறுத்தியிருந்தால் (suspended) மீண்டும் தொடங்கிய பின் ஒலி
+    if (audioCtx.state !== 'running') {
+      var p = null;
+      try { p = audioCtx.resume(); } catch (e) {}
+      if (p && p.then) p.then(function () { if (offer) playChime(); }, function () {});
+      return;
+    }
+    playChime();
+  }
+
+  function alertDriver() {
+    stopRing();
+    ringOnce();
+    ringTimer = setInterval(ringOnce, RING_EVERY_MS);
+  }
+
+  function stopRing() {
+    clearInterval(ringTimer); ringTimer = null;
+    // ஏற்கனவே திட்டமிட்ட ஒலிகளையும் உடனே நிறுத்து
+    ringNotes.splice(0).forEach(function (o) { try { o.stop(0); o.disconnect(); } catch (e) {} });
+    try { if (navigator.vibrate) navigator.vibrate(0); } catch (e) {}
   }
 
   // பணியில் இருக்கும்போது திரை அணையாமல் (உலாவி ஆதரித்தால் மட்டும்)
@@ -884,7 +938,7 @@
     initAudio();                                 // ஒலி அனுமதி பயனர் அழுத்தும்போது மட்டும் கிடைக்கும்
     keepAwake(duty);
     notice = null;
-    if (!duty) { clearTimeout(callTimer); if (offer) { clearInterval(tickTimer); offer = null; renderOffer(); } }
+    if (!duty) { clearTimeout(callTimer); stopRing(); if (offer) { clearInterval(tickTimer); offer = null; renderOffer(); } }
     renderDuty(); renderWait();
     scheduleCall();
   });
@@ -893,8 +947,13 @@
   $('step').addEventListener('click', nextStep);
   $('done-ok').addEventListener('click', finishTrip);
   $('call-pax').addEventListener('click', function () { callMsgOn = true; renderTrip(); });
+  // பணியில் இருக்கும்போது திரையில் எந்தத் தொடுதலும் ஒலி அமைப்பை மீண்டும் திறந்து வைக்கும்
+  document.addEventListener('pointerdown', function () { if (duty) initAudio(); }, true);
   document.addEventListener('visibilitychange', function () {
-    if (document.visibilityState === 'visible') { if (duty) keepAwake(true); renderEarnings(); }
+    if (document.visibilityState === 'visible') {
+      if (duty) { keepAwake(true); if (audioCtx && audioCtx.state !== 'running') { try { audioCtx.resume(); } catch (e) {} } }
+      renderEarnings();
+    }
   });
 
   applyLanguage();
