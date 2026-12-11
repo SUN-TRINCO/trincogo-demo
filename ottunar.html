@@ -745,12 +745,45 @@
   }
 
   // ---------- அறிவிப்பு (அதிர்வு + ஒலி) ----------
-  //  அழைப்பு வந்ததும் RING_EVERY_MS-க்கு ஒருமுறை ஒலியும் அதிர்வும் மீண்டும் மீண்டும் (PickMe போல),
+  //  அழைப்பு வந்ததும் மணி ஒலி (sounds/ring.mp3) தொடர்ந்து (loop) ஒலிக்கும், அதிர்வும் மணியுடன் சேர்ந்து வரும்,
   //  ஏற்கும் / மறுக்கும் / நேரம் முடியும் / ஓய்வுக்குச் செல்லும் வரை.
-  var RING_EVERY_MS = 1500;
-  var RING_VOLUME = 0.55;                       // 0–1. உரக்க வேண்டுமானால் கூட்டவும் (compressor வெடிப்பைத் தடுக்கும்)
-  var VIBRATE_PATTERN = [400, 150, 400];        // மில்லிவினாடி: அதிர்வு, இடைவெளி, அதிர்வு
+  //  கோப்பு ஏற்றப்படாவிட்டால் (இணையம் மெதுவாக / இல்லை) பழைய "டிங்-டாங்" ஒலி மாற்று வழியாக.
+  var RING_FILE = 'sounds/ring.mp3';
+  var RING_VOLUME = 0.85;        // மணிக் கோப்புக்கு, 0–1. கோப்பு ஏற்கனவே முழு அளவில் (உச்சம் 1.0) உள்ளது; 1-க்கு மேல் வைத்தால் ஒலி உடையும்
+  var RING_CYCLE_MS = 1800;      // கோப்பில் ஒவ்வொரு மணியும் 1.8 வினாடிக்கு ஒருமுறை (≈1.1 வி ஒலி + 0.7 வி இடைவெளி)
+  var CHIME_VOLUME = 0.55;       // மாற்று "டிங்-டாங்" ஒலிக்கு (compressor வழியாக)
+  var CHIME_EVERY_MS = 1500;     // மாற்று ஒலி மீண்டும் ஒலிக்கும் இடைவெளி
+  var VIBRATE_MS = 1000;         // ஒவ்வொரு மணியுடனும் சுமார் 1 வினாடி அதிர்வு, பிறகு இடைவெளி
   var audioCtx = null, audioOut = null, ringTimer = null, ringNotes = [];
+  var ringBuffer = null, ringBytes = null, ringLoading = false, ringSrc = null, ringT0 = 0, ringSeq = 0, chimeOn = false;
+
+  // மணிக் கோப்பை பக்கம் திறந்தவுடனே ஏற்றி decode செய்து வை ("பணியில்" அழுத்தும் முன்பே, முதல் அழைப்பில் தாமதம் இல்லை)
+  function decodeRing(ctx, bytes) {
+    try {
+      var p = ctx.decodeAudioData(bytes.slice(0), function (b) { ringBuffer = b; }, function () {});
+      if (p && p.catch) p.catch(function () {});
+    } catch (e) {}
+  }
+  function loadRing() {
+    if (ringBuffer || ringLoading) return;
+    if (ringBytes) { if (audioCtx) decodeRing(audioCtx, ringBytes); return; }
+    ringLoading = true;
+    try {
+      var x = new XMLHttpRequest();
+      x.open('GET', RING_FILE); x.responseType = 'arraybuffer'; x.timeout = 20000;
+      x.onload = function () {
+        ringLoading = false;
+        if (x.status !== 200 && x.status !== 0 || !x.response) return;
+        ringBytes = x.response;
+        // ஒலி அனுமதி தேவையில்லாத OfflineAudioContext மூலம் இப்போதே decode; முடியாவிட்டால் initAudio-ல் மீண்டும்
+        var O = window.OfflineAudioContext || window.webkitOfflineAudioContext;
+        if (O) { try { decodeRing(new O(1, 1, 44100), ringBytes); } catch (e) {} }
+        if (audioCtx) decodeRing(audioCtx, ringBytes);
+      };
+      x.onerror = x.ontimeout = function () { ringLoading = false; };
+      x.send();
+    } catch (e) { ringLoading = false; }
+  }
 
   // ஒலி அமைப்பைத் திறத்தல்: பயனர் தொடும்போது மட்டுமே உலாவி அனுமதிக்கும் ("பணியில்" பொத்தான், மற்ற தொடுதல்கள்)
   function initAudio() {
@@ -759,21 +792,36 @@
       if (!A) return;
       if (!audioCtx || audioCtx.state === 'closed') {
         audioCtx = new A();
-        // சிறிய compressor: ஒலி உரக்கவும் சீராகவும், வெடிப்பு / குத்தல் இல்லாமல்
+        // மாற்று ஒலிக்கான சிறிய compressor: உரக்கவும் சீராகவும், வெடிப்பு / குத்தல் இல்லாமல்
         audioOut = audioCtx.createDynamicsCompressor();
         audioOut.threshold.value = -18; audioOut.knee.value = 12; audioOut.ratio.value = 4;
         audioOut.attack.value = 0.003; audioOut.release.value = 0.15;
         audioOut.connect(audioCtx.destination);
+        if (!ringBuffer && ringBytes) decodeRing(audioCtx, ringBytes);
       }
       if (audioCtx.state !== 'running') audioCtx.resume();
       // மௌனமான சிறு ஒலி: சில Android உலாவிகளில் ஒலி அமைப்பை உண்மையில் "திறக்க" இது தேவை
       var b = audioCtx.createBuffer(1, 1, 22050), s = audioCtx.createBufferSource();
       s.buffer = b; s.connect(audioCtx.destination); s.start(0);
     } catch (e) {}
+    loadRing();   // முன்பு ஏற்றத் தவறியிருந்தால் மீண்டும் முயற்சி
   }
 
-  // ஒரு "டிங்-டாங்" ஒலி (784 Hz → 1047 Hz, இருமுறை). வண்டி இரைச்சலுக்கு மேலே கேட்கும் அலைவரிசை,
-  // ஆனால் மிக உயர்ந்த கீச்சொலி அல்ல. மெதுவான தொடக்கம் / முடிவு, அதனால் "டிக்" சத்தம் இல்லை.
+  // மணிக் கோப்பைத் தொடர்ந்து (loop) ஒலிக்கச் செய். compressor இல்லாமல் நேரடியாக: கோப்பு ஏற்கனவே சீரான உரத்த ஒலி.
+  function startRingFile() {
+    try {
+      var src = audioCtx.createBufferSource(), g = audioCtx.createGain();
+      src.buffer = ringBuffer; src.loop = true;
+      g.gain.value = RING_VOLUME;
+      src.connect(g); g.connect(audioCtx.destination);
+      ringT0 = audioCtx.currentTime + 0.02;
+      src.start(ringT0);
+      ringSrc = src;
+      return true;
+    } catch (e) { ringSrc = null; return false; }
+  }
+
+  // மாற்று ஒலி: ஒரு "டிங்-டாங்" (784 Hz → 1047 Hz, இருமுறை). மெதுவான தொடக்கம் / முடிவு, அதனால் "டிக்" சத்தம் இல்லை.
   function playChime() {
     if (!audioCtx || !audioOut) return;
     try {
@@ -782,7 +830,7 @@
         var o = audioCtx.createOscillator(), g = audioCtx.createGain(), s = t0 + n[0];
         o.type = 'triangle'; o.frequency.value = n[1];
         g.gain.setValueAtTime(0.0001, s);
-        g.gain.exponentialRampToValueAtTime(RING_VOLUME, s + 0.015);
+        g.gain.exponentialRampToValueAtTime(CHIME_VOLUME, s + 0.015);
         g.gain.exponentialRampToValueAtTime(0.0001, s + 0.16);
         o.connect(g); g.connect(audioOut);
         o.start(s); o.stop(s + 0.18);
@@ -792,29 +840,68 @@
     } catch (e) {}
   }
 
-  function ringOnce() {
-    if (!offer) { stopRing(); return; }
-    try { if (navigator.vibrate) navigator.vibrate(VIBRATE_PATTERN); } catch (e) {}
+  function vibrateOnce() {
+    try { if (navigator.vibrate) navigator.vibrate(VIBRATE_MS); } catch (e) {}
+  }
+
+  // உலாவி ஒலி அமைப்பை நிறுத்தியிருந்தால் (suspended) மீண்டும் தொடங்கி, பிறகு fn
+  function whenRunning(fn) {
     if (!audioCtx) return;
-    // ஒவ்வொரு முறையும்: உலாவி ஒலி அமைப்பை நிறுத்தியிருந்தால் (suspended) மீண்டும் தொடங்கிய பின் ஒலி
-    if (audioCtx.state !== 'running') {
-      var p = null;
-      try { p = audioCtx.resume(); } catch (e) {}
-      if (p && p.then) p.then(function () { if (offer) playChime(); }, function () {});
-      return;
-    }
-    playChime();
+    if (audioCtx.state === 'running') { fn(); return; }
+    var p = null;
+    try { p = audioCtx.resume(); } catch (e) {}
+    if (p && p.then) p.then(fn, function () {});
   }
 
   function alertDriver() {
     stopRing();
-    ringOnce();
-    ringTimer = setInterval(ringOnce, RING_EVERY_MS);
+    var seq = ++ringSeq;
+    if (audioCtx && ringBuffer) {
+      // மணிக் கோப்பு: ஒலி அமைப்பு இயங்கிய பின் loop தொடக்கம், அதிர்வு ஒவ்வொரு மணியின் தொடக்கத்துடனும்
+      vibrateOnce();
+      whenRunning(function () {
+        if (seq !== ringSeq || !offer || ringSrc || chimeOn) return;
+        if (!startRingFile()) { chimeLoop(seq); return; }
+        fileTick(seq);
+      });
+      // ஒலி அமைப்பு 1.5 வினாடிக்குள் தொடங்காவிட்டால், அதிர்வும் மாற்று ஒலியும் தொடரட்டும்
+      ringTimer = setTimeout(function () { if (seq === ringSeq && offer && !ringSrc) chimeLoop(seq); }, 1500);
+      return;
+    }
+    chimeLoop(seq);
+  }
+
+  // அடுத்த மணி தொடங்கும் நேரத்தை ஒலிக் கடிகாரத்திலிருந்து கணக்கிட்டு, அப்போது அதிர்வு (மணியுடன் ஒத்துப்போக)
+  function fileTick(seq) {
+    if (seq !== ringSeq || !offer || !ringSrc) return;
+    clearTimeout(ringTimer);
+    var cyc = RING_CYCLE_MS / 1000, el = audioCtx.currentTime - ringT0;
+    var wait = el < 0 ? -el : cyc - (el % cyc);
+    if (wait < 0.05) wait += cyc;
+    ringTimer = setTimeout(function () {
+      if (seq !== ringSeq || !offer) return;
+      if (audioCtx.state !== 'running') { try { audioCtx.resume(); } catch (e) {} }   // அழைப்பின் நடுவில் நிறுத்தப்பட்டால்
+      vibrateOnce();
+      fileTick(seq);
+    }, wait * 1000);
+  }
+
+  function chimeLoop(seq) {
+    chimeOn = true;
+    function once() {
+      if (seq !== ringSeq || !offer) { stopRing(); return; }
+      vibrateOnce();
+      whenRunning(function () { if (seq === ringSeq && offer) playChime(); });
+    }
+    once();
+    ringTimer = setInterval(once, CHIME_EVERY_MS);
   }
 
   function stopRing() {
-    clearInterval(ringTimer); ringTimer = null;
-    // ஏற்கனவே திட்டமிட்ட ஒலிகளையும் உடனே நிறுத்து
+    ringSeq++; chimeOn = false;
+    clearInterval(ringTimer); clearTimeout(ringTimer); ringTimer = null;
+    // மணிக் கோப்பையும், ஏற்கனவே திட்டமிட்ட மாற்று ஒலிகளையும் உடனே நிறுத்து
+    if (ringSrc) { try { ringSrc.stop(0); ringSrc.disconnect(); } catch (e) {} ringSrc = null; }
     ringNotes.splice(0).forEach(function (o) { try { o.stop(0); o.disconnect(); } catch (e) {} });
     try { if (navigator.vibrate) navigator.vibrate(0); } catch (e) {}
   }
@@ -956,6 +1043,7 @@
     }
   });
 
+  loadRing();
   applyLanguage();
 </script>
 <!-- GoatCounter பார்வையாளர் கணக்கீடு: பக்கம் திறக்கப்பட்டது என்ற எண்ணிக்கை மட்டும்.
