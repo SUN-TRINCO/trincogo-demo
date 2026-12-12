@@ -4,7 +4,7 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="theme-color" content="#00a651">
-<title>TrincoGo</title>
+<title>TRINCOGO</title>
 <style>
   /* எழுத்துருக்கள்: payani.html, ottunar.html போலவே (சிங்கள எழுத்தளவு தமிழுக்குச் சமமாக) */
   @font-face { font-family: "TG Sinhala"; font-weight: 400; size-adjust: 91%;
@@ -20,11 +20,12 @@
   body {
     font-family: "Segoe UI", Roboto, "TG Sinhala", "Nirmala UI", "Noto Sans Tamil", "Noto Sans Sinhala",
                  Latha, "TG Sinhala Old", system-ui, sans-serif;
-    background: #eef7f1; color: #111a15; min-height: 100vh;
+    background: #eef7f1; color: #111a15; 
     display: flex; justify-content: center;
   }
   button { font: inherit; cursor: pointer; border: none; touch-action: manipulation; }
-  .app { width: 100%; max-width: 480px; min-height: 100vh; background: #fff; display: flex; flex-direction: column; }
+  /* 100dvh: கைபேசி முகவரிப் பட்டை போக மீதி உயரம், அதனால் உருட்டத் தேவையில்லை */
+  .app { width: 100%; max-width: 480px; min-height: 100vh; min-height: 100dvh; background: #fff; display: flex; flex-direction: column; }
   header { background: #00a651; color: #fff; padding: 14px 16px 16px; }
   .header-top { display: flex; justify-content: space-between; align-items: center; gap: 12px; }
   header h1 { font-size: 1.6rem; letter-spacing: .5px; }
@@ -37,13 +38,13 @@
   .lang button + button { margin-left: 2px; }
   .lang button[aria-pressed="true"] { background: #fff; color: #00703a; }
 
-  main { padding: 20px 16px; flex: 1; display: flex; flex-direction: column; gap: 16px; }
+  main { padding: 16px; flex: 1; display: flex; flex-direction: column; gap: 14px; }
   .welcome { font-size: 1.15rem; font-weight: 700; text-align: center; color: #3d4742; margin: 4px 0 6px; line-height: 1.4; }
 
   /* இரண்டு பெரிய பொத்தான்கள் (இணைப்புகள்) */
   .big {
     display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 4px;
-    min-height: 120px; border-radius: 20px; padding: 14px 16px; text-align: center;
+    flex: 1 1 102px; min-height: 84px; max-height: 150px; border-radius: 20px; padding: 6px 16px; text-align: center;
     text-decoration: none; color: #fff; background: #00a651;
   }
   .big.driver { background: #00703a; }
@@ -52,15 +53,31 @@
   .big .main { font-size: 2rem; font-weight: 800; line-height: 1.2; }
   .big .sub { font-size: .9rem; font-weight: 600; opacity: .95; line-height: 1.35; }
 
+  /* ஓட்டுநர் பதிவு இணைப்பு */
+  .join { display: flex; align-items: center; justify-content: center; min-height: 58px; padding: 8px 16px; text-align: center;
+    border: 3px solid #00703a; border-radius: 16px; color: #00703a; font-size: 1.05rem; font-weight: 800; line-height: 1.3; text-decoration: none; }
+  .join[hidden] { display: none; }
+  .join:focus-visible { outline: 4px solid #ffb400; outline-offset: 3px; }
+
   footer { text-align: center; font-size: .75rem; color: #5d7466; padding: 16px; line-height: 1.5; }
   footer strong { display: block; font-size: .9rem; color: #8a5a00; margin-bottom: 2px; }
+
+  /* உயரம் குறைந்த திரைகள் (சிறிய கைபேசி, மடிக்கணினி) */
+  @media (max-height: 639px) {
+    html { font-size: 15.5px; }
+    header { padding: 8px 16px 10px; }
+    main { padding: 10px 16px; gap: 10px; }
+    .welcome { margin: 0; }
+    .join { min-height: 52px; padding: 4px 12px; }
+    footer { padding: 6px 12px 8px; line-height: 1.35; }
+  }
 </style>
 </head>
 <body>
 <div class="app">
   <header>
     <div class="header-top">
-      <h1>TrincoGo</h1>
+      <h1>TRINCOGO</h1>
       <div class="lang" role="group" aria-label="Language">
         <button type="button" data-lang="ta" aria-label="தமிழ்" aria-pressed="true">த</button>
         <button type="button" data-lang="si" aria-label="සිංහල" aria-pressed="false">සි</button>
@@ -80,6 +97,7 @@
       <span class="main" data-i18n="driver"></span>
       <span class="sub" data-i18n="driverSub"></span>
     </a>
+    <a class="join" id="join" href="register.html" data-i18n="register" hidden></a>   <!-- காட்ட: trincogo-config.js-இல் SHOW_REGISTER_LINK = true -->
   </main>
 
   <footer>
@@ -102,6 +120,7 @@
       passengerSub: 'முச்சக்கர வண்டி அழைக்க',
       driver: 'ஓட்டுநர்',
       driverSub: 'பயண அழைப்புகளை ஏற்க',
+      register: 'ஓட்டுநராகப் பதிவு செய்யுங்கள்',
       demoNotice: 'மாதிரிப் பக்கம் மட்டும்',
       demoSub: 'இது சோதனைக்கானது. உண்மையான பயணங்களோ பணப் பரிமாற்றங்களோ இல்லை.'
     },
@@ -112,6 +131,7 @@
       passengerSub: 'ත්‍රීවීලර් එකක් ගන්න',
       driver: 'රියදුරු',
       driverSub: 'ගමන් ඉල්ලීම් භාර ගන්න',
+      register: 'රියදුරෙකු ලෙස ලියාපදිංචි වන්න',
       demoNotice: 'ආදර්ශ පිටුවක් පමණි',
       demoSub: 'මෙය පරීක්ෂණය සඳහා පමණි. සැබෑ ගමන් හෝ ගෙවීම් නොමැත.'
     },
@@ -122,6 +142,7 @@
       passengerSub: 'Book a three-wheeler',
       driver: 'Driver',
       driverSub: 'Accept ride requests',
+      register: 'Register as a driver',
       demoNotice: 'Demo page only',
       demoSub: 'This is for testing. There are no real rides or payments.'
     }
@@ -149,6 +170,7 @@
       apply();
     });
   }
+  if (typeof SHOW_REGISTER_LINK !== 'undefined') document.getElementById('join').hidden = !SHOW_REGISTER_LINK;   // trincogo-config.js
   apply();
 })();
 </script>
@@ -164,7 +186,7 @@
     window.goatcounter = {
       no_events: true,                                   // சொடுக்குகள் கணக்கிடப்படாது
       path: function () { return location.pathname; },   // பாதை மட்டும்
-      title: function () { return 'TrincoGo'; }          // நிலையான தலைப்பு
+      title: function () { return 'TRINCOGO'; }          // நிலையான தலைப்பு
     };
     var s = document.createElement('script');
     s.async = true;

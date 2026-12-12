@@ -1,0 +1,68 @@
+rules_version = '2';
+
+// =====================================================================
+//  TRINCOGO Storage பாதுகாப்பு விதிகள் (ஓட்டுநர்களின் படங்கள்)
+//
+//  ஒவ்வொரு படமும் இந்த இடத்தில் சேமிக்கப்படும்:
+//    driver_docs/{uid}/{item}     எ.கா. driver_docs/abc123/nic_front.jpg
+//
+//  சொற்கள்:
+//    request.auth          யார் கேட்கிறார் (உள்நுழையாதவருக்கு null)
+//    request.resource      அனுப்ப முயலும் புதிய படம் (அளவு, வகை)
+//    firestore.exists(...) Firestore-இல் அந்த ஆவணம் இருக்கிறதா?
+// =====================================================================
+service firebase.storage {
+  match /b/{bucket}/o {
+
+    // ---------- பொதுவான கேள்விகள் ----------
+
+    // இந்த uid இவருடையதா?
+    function isMe(uid) {
+      return request.auth != null && request.auth.uid == uid;
+    }
+
+    // இவர் நிர்வாகியா? (Firestore-இல் admins/{uid} ஆவணம் இருந்தால் நிர்வாகி)
+    function isAdmin() {
+      return request.auth != null
+        && firestore.exists(/databases/(default)/documents/admins/$(request.auth.uid));
+    }
+
+    // இவர் விண்ணப்பத்தை ஏற்கனவே அனுப்பிவிட்டாரா? (Firestore-இல் drivers/{uid} ஆவணம் இருந்தால் ஆம்)
+    function alreadySent(uid) {
+      return firestore.exists(/databases/(default)/documents/drivers/$(uid));
+    }
+
+    // அனுமதிக்கப்பட்ட 8 பெயர்கள் மட்டும்
+    function validName(item) {
+      return item in ['selfie.jpg', 'nic_front.jpg', 'nic_back.jpg', 'licence_front.jpg',
+                      'licence_back.jpg', 'cr.jpg', 'revenue_licence.jpg', 'insurance.jpg'];
+    }
+
+    // JPEG அல்லது PNG படம் மட்டும், காலியாக இல்லாதது, 2 MB-க்குக் குறைவு
+    function validPhoto() {
+      return request.resource.contentType in ['image/jpeg', 'image/png']
+        && request.resource.size > 0
+        && request.resource.size < 2 * 1024 * 1024;
+    }
+
+    // ---------- ஓட்டுநர் படங்கள் ----------
+    match /driver_docs/{uid}/{item} {
+      // பார்த்தல்: நிர்வாகி மட்டும்.
+      // ஓட்டுநருக்கும் அனுமதி இல்லை: பக்கம் அவருடைய படத்தைக் கைபேசியிலிருந்தே காட்டுகிறது, இங்கிருந்து தேவையில்லை.
+      allow read: if isAdmin();
+
+      // புதிய படம் அனுப்புதல், அனுப்பும் முன் வேறு படமாக மாற்றுதல்:
+      // தன் இடத்தில் மட்டும், சரியான பெயர், சரியான படம், விண்ணப்பம் இன்னும் அனுப்பப்படவில்லை
+      allow create, update: if isMe(uid) && validName(item) && validPhoto() && !alreadySent(uid);
+
+      // நீக்குதல்: தன் படத்தை மட்டும், விண்ணப்பம் அனுப்பும் முன் மட்டும்
+      allow delete: if isMe(uid) && validName(item) && !alreadySent(uid);
+    }
+
+    // ---------- மற்ற எல்லாம் ----------
+    // மேலே குறிப்பிடாத எந்த இடமும்: மறுப்பு
+    match /{allPaths=**} {
+      allow read, write: if false;
+    }
+  }
+}

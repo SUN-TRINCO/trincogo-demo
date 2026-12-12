@@ -1,0 +1,201 @@
+rules_version = '2';
+
+// =====================================================================
+//  TRINCOGO Firestore பாதுகாப்பு விதிகள்
+//
+//  இந்த விதிகள் Google-இன் வழங்கியில் ஓடுகின்றன. ஒருவர் எங்கள் பக்கத்தைப்
+//  பயன்படுத்தாமல் நேரடியாகத் தரவை அனுப்பினாலும் இவற்றைத் தாண்ட முடியாது.
+//
+//  நான்கு ஆவணங்கள் எப்போதும் ஒன்றாகவே உருவாகும்:
+//    drivers/{uid}     ஓட்டுநரின் விண்ணப்பம்
+//    phones/{எண்}      "இந்தத் தொலைபேசி எண் பயன்பாட்டில் உள்ளது" என்ற பூட்டு
+//    nics/{எண்}        "இந்த NIC பயன்பாட்டில் உள்ளது" என்ற பூட்டு
+//    vehicles/{எண்}    "இந்த வாகனம் பயன்பாட்டில் உள்ளது" என்ற பூட்டு
+//
+//  சொற்கள்:
+//    request.auth            யார் கேட்கிறார் (உள்நுழையாதவருக்கு null)
+//    request.resource.data   எழுத முயலும் புதிய தரவு
+//    resource.data           ஏற்கனவே சேமித்துள்ள தரவு
+//    getAfter(...)           இந்தத் தொகுப்பு (batch) முழுவதும் முடிந்த பிறகு ஆவணம் எப்படி இருக்கும்
+// =====================================================================
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    // ---------- பொதுவான கேள்விகள் ----------
+
+    // இவர் உள்நுழைந்திருக்கிறாரா?
+    function signedIn() {
+      return request.auth != null;
+    }
+
+    // இந்த uid இவருடையதா?
+    function isMe(uid) {
+      return signedIn() && request.auth.uid == uid;
+    }
+
+    // இவர் நிர்வாகியா? (admins/{uid} ஆவணம் இருந்தால் நிர்வாகி)
+    function isAdmin() {
+      return signedIn() && exists(/databases/$(database)/documents/admins/$(request.auth.uid));
+    }
+
+    // ---------- NIC ----------
+
+    // NIC வடிவம்: 9 இலக்கம் + V/X, அல்லது 12 இலக்கம்
+    function validNicShape(nic) {
+      return nic is string && nic.matches('^([0-9]{9}[VX]|[0-9]{12})$');
+    }
+
+    // NIC-இல் உள்ள பிறந்த நாள் எண்: பழையதில் 3–5ஆம் இலக்கங்கள், புதியதில் 5–7ஆம் இலக்கங்கள்
+    function nicDay(nic) {
+      return nic.size() == 10 ? int(nic[2:5]) : int(nic[4:7]);
+    }
+
+    // அந்த நாள் 1 முதல் 366 வரை (பெண்களுக்கு 500 கூட்டப்பட்டிருக்கும், அதனால் % 500)
+    function validNic(nic) {
+      return validNicShape(nic) && nicDay(nic) % 500 >= 1 && nicDay(nic) % 500 <= 366;
+    }
+
+    // பழைய NIC-ஐ 12 இலக்கமாக மாற்று: 901234567V -> 19 + 90123 + 0 + 4567 = 199012304567.
+    // அதனால் ஒருவர் பழைய எண்ணாலும் புதிய எண்ணாலும் இரண்டு முறை பதிவு செய்ய முடியாது.
+    function nicKeyOf(nic) {
+      return nic.size() == 12 ? nic : '19' + nic[0:5] + '0' + nic[5:9];
+    }
+
+    // ---------- வாகன எண் ----------
+
+    // வாகன எண்: ABC1234, AB1234, அல்லது எண்கள் மட்டும் உள்ள பழையவை 2034567, 201234
+    function validPlate(plate) {
+      return plate is string && plate.matches('^([A-Z]{2,3}[0-9]{4}|[0-9]{6,7})$');
+    }
+
+    // ஓட்டுநர் எழுதிய வடிவமும் ("EP ABC-1234") பூட்டிய எண்ணும் ("ABC1234") ஒரே வாகனம்தானா?
+    // இல்லையென்றால் ஒருவர் நிர்வாகிக்கு ஓர் எண்ணைக் காட்டி, வேறு எண்ணைப் பூட்டலாம்.
+    function sameVehicle(display, plate) {
+      let p = display.replace('[ -]', '');
+      return p == plate || (p.matches('^(WP|CP|SP|NP|EP|NW|NC|UP|SG).*$') && p[2:p.size()] == plate);
+    }
+
+    // ---------- மற்ற புலங்கள் ----------
+
+    // காலாவதித் திகதி: உண்மையான நேர வகை, இன்னும் முடியாதது, 30 ஆண்டுகளுக்குள்
+    function validExpiry(d) {
+      return d is timestamp && d > request.time && d < request.time + duration.value(10958, 'd');
+    }
+
+    // விண்ணப்பத்தில் இந்த 13 புலங்கள் மட்டுமே; ஒன்று கூடினாலும் குறைந்தாலும் மறுப்பு
+    function exactFields(d) {
+      return d.keys().hasOnly(['phone', 'fullName', 'nic', 'nicKey', 'plate', 'plateDisplay',
+                               'licenceExpiry', 'revenueExpiry', 'insuranceExpiry',
+                               'consentVersion', 'docs', 'status', 'createdAt'])
+          && d.size() == 13;
+    }
+
+    // ஒவ்வொரு புலமும் சரியான வகை, சரியான நீளம்
+    function validApplication(d) {
+      return exactFields(d)
+        // தொலைபேசி: OTP மூலம் உறுதி செய்த அதே எண், இலங்கைக் கைபேசி எண்
+        && d.phone == request.auth.token.phone_number
+        && d.phone.matches('^[+]947[01245678][0-9]{7}$')
+        // பெயர்: 3 முதல் 80 எழுத்துகள், முன்னும் பின்னும் வெற்றிடம் இல்லை
+        && d.fullName is string && d.fullName.size() >= 3 && d.fullName.size() <= 80
+        && d.fullName.matches('^[^ ].*[^ ]$')
+        // NIC சரியானது, அதன் பூட்டு எண்ணும் சரியாகக் கணக்கிடப்பட்டது
+        && validNic(d.nic) && d.nicKey == nicKeyOf(d.nic)
+        // வாகன எண்
+        && validPlate(d.plate)
+        && d.plateDisplay is string && d.plateDisplay.size() <= 16 && sameVehicle(d.plateDisplay, d.plate)
+        // மூன்று காலாவதித் திகதிகள்
+        && validExpiry(d.licenceExpiry) && validExpiry(d.revenueExpiry) && validExpiry(d.insuranceExpiry)
+        // சம்மதித்த வாசகத்தின் பதிப்பு எண்
+        && d.consentVersion is int && d.consentVersion >= 1 && d.consentVersion <= 1000
+        // எட்டுப் படங்களின் பட்டியல், இதே வரிசையில்
+        && d.docs == ['selfie', 'nic_front', 'nic_back', 'licence_front', 'licence_back', 'cr', 'revenue_licence', 'insurance']
+        // புதிய விண்ணப்பம் எப்போதும் "pending"; தனக்குத் தானே அனுமதி கொடுக்க முடியாது
+        && d.status == 'pending'
+        // நேரத்தை வழங்கியே போடும்; ஓட்டுநர் பொய் நேரம் போட முடியாது
+        && d.createdAt == request.time;
+    }
+
+    // ---------- பூட்டுகள் ----------
+
+    // தொகுப்பு முடிந்த பிறகு, இந்தப் பூட்டு இருக்கிறதா, அது இவருடையதா?
+    function lockIsMine(kind, id) {
+      return getAfter(/databases/$(database)/documents/$(kind)/$(id)).data.uid == request.auth.uid;
+    }
+
+    // தொகுப்பு முடிந்த பிறகு, இவருடைய விண்ணப்பம் எப்படி இருக்கும்?
+    function myApplicationAfter() {
+      return getAfter(/databases/$(database)/documents/drivers/$(request.auth.uid)).data;
+    }
+
+    // பூட்டில் { uid } மட்டுமே இருக்க வேண்டும், அது இவருடைய uid ஆகவே இருக்க வேண்டும்
+    function validLock() {
+      return signedIn()
+        && request.resource.data.keys().hasOnly(['uid'])
+        && request.resource.data.uid == request.auth.uid;
+    }
+
+    // ---------- ஓட்டுநர் விண்ணப்பங்கள் ----------
+    match /drivers/{uid} {
+      // ஒரு விண்ணப்பத்தைப் படித்தல்: அதன் சொந்தக்காரர் அல்லது நிர்வாகி மட்டும்
+      allow get: if isMe(uid) || isAdmin();
+
+      // எல்லா விண்ணப்பங்களின் பட்டியல்: நிர்வாகி மட்டும்
+      allow list: if isAdmin();
+
+      // புதிய விண்ணப்பம்: தனக்கு மட்டும், தரவு சரியாக, மூன்று பூட்டுகளும் அதே தொகுப்பில்
+      allow create: if isMe(uid)
+        && validApplication(request.resource.data)
+        && lockIsMine('phones', request.resource.data.phone)
+        && lockIsMine('nics', request.resource.data.nicKey)
+        && lockIsMine('vehicles', request.resource.data.plate);
+
+      // மாற்றுதல்: நிர்வாகி மட்டும், status-ஐ மட்டும், approved அல்லது rejected என்று மட்டும்.
+      // ஓட்டுநருக்கு இந்த அனுமதி இல்லை, அதனால் அனுப்பிய பின் திருத்த முடியாது.
+      allow update: if isAdmin()
+        && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['status'])
+        && request.resource.data.status in ['approved', 'rejected'];
+
+      // நீக்குதல்: யாருக்கும் அனுமதி எழுதப்படவில்லை, அதனால் மறுப்பு
+    }
+
+    // ---------- பூட்டு ஆவணங்கள் ----------
+    // மூன்றிலும் ஒரே முறை: "create" மட்டும் உண்டு. ஏற்கனவே உள்ள பூட்டின் மேல் எழுதுவது "update" ஆகிவிடும்,
+    // அதற்கு அனுமதி இல்லை. இப்படித்தான் ஒரே எண் இரண்டாவது முறை தடுக்கப்படுகிறது. நீக்கவும் முடியாது.
+    //
+    // படித்தல்: NIC, வாகனம் இரண்டிலும் "get" மட்டும் (எண்ணை முழுமையாக அறிந்தவர் "இது பதிவில் உள்ளதா?" என்று கேட்கலாம்).
+    // "list" இல்லை, அதனால் யாரும் எல்லா எண்களின் பட்டியலைப் பெற முடியாது. பூட்டில் uid தவிர வேறு விவரமும் இல்லை.
+
+    // தொலைபேசிப் பூட்டு: அதே தொகுப்பில் உள்ள என் விண்ணப்பத்தின் தொலைபேசியாக இருக்க வேண்டும்.
+    // பக்கம் இதைப் படிக்கத் தேவையில்லை (OTP போதும்), அதனால் படிக்க அனுமதி இல்லை.
+    match /phones/{phone} {
+      allow create: if validLock() && myApplicationAfter().phone == phone;
+    }
+
+    // NIC பூட்டு: என் விண்ணப்பத்தின் 12 இலக்க NIC ஆக இருக்க வேண்டும்
+    match /nics/{nicKey} {
+      // உள்நுழைந்தவர் ஒரு NIC-ஐ மட்டும் கேட்டுப் பார்க்கலாம் (படி 2)
+      allow get: if signedIn();
+      allow create: if validLock() && myApplicationAfter().nicKey == nicKey;
+    }
+
+    // வாகனப் பூட்டு: என் விண்ணப்பத்தின் வாகன எண்ணாக இருக்க வேண்டும்
+    match /vehicles/{plate} {
+      // உள்நுழைந்தவர் ஒரு வாகன எண்ணை மட்டும் கேட்டுப் பார்க்கலாம் (படி 3)
+      allow get: if signedIn();
+      allow create: if validLock() && myApplicationAfter().plate == plate;
+    }
+
+    // ---------- நிர்வாகிகள் ----------
+    // ஆப் மூலம் யாரும் படிக்கவோ எழுதவோ முடியாது. Firebase console-இல் நீங்கள் மட்டுமே சேர்க்க முடியும்.
+    match /admins/{uid} {
+      allow read, write: if false;
+    }
+
+    // ---------- மற்ற எல்லாம் ----------
+    // மேலே குறிப்பிடாத எந்த ஆவணமும்: மறுப்பு
+    match /{document=**} {
+      allow read, write: if false;
+    }
+  }
+}

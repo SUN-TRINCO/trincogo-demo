@@ -1,0 +1,785 @@
+<!DOCTYPE html>
+<html lang="ta">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#00a651">
+<title>TRINCOGO</title>
+<style>
+  /* எழுத்துருக்கள்: index.html, ottunar.html போலவே */
+  @font-face { font-family: "TG Sinhala"; font-weight: 400; size-adjust: 91%;
+    src: local("Nirmala UI"), local("NirmalaUI"); unicode-range: U+0D80-0DFF; }
+  @font-face { font-family: "TG Sinhala"; font-weight: 700; size-adjust: 84%;
+    src: local("Nirmala UI Bold"), local("NirmalaUI-Bold"); unicode-range: U+0D80-0DFF; }
+  @font-face { font-family: "TG Sinhala Old"; font-weight: 400; size-adjust: 110%;
+    src: local("Iskoola Pota"), local("IskoolaPota"); unicode-range: U+0D80-0DFF; }
+  @font-face { font-family: "TG Sinhala Old"; font-weight: 700; size-adjust: 110%;
+    src: local("Iskoola Pota Bold"), local("IskoolaPota-Bold"); unicode-range: U+0D80-0DFF; }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  [hidden] { display: none !important; }
+  html { font-size: 18px; }
+  html.short { font-size: 16px; }                 /* உயரம் குறைந்த திரை: எல்லாம் சற்றுச் சிறிதாக */
+  body {
+    font-family: "Segoe UI", Roboto, "TG Sinhala", "Nirmala UI", "Noto Sans Tamil", "Noto Sans Sinhala",
+                 Latha, "TG Sinhala Old", system-ui, sans-serif;
+    background: #eef7f1; color: #111a15; overflow: hidden;
+  }
+  button, input { font: inherit; }
+  button { cursor: pointer; border: none; touch-action: manipulation; }
+
+  /* ஒரே திரை: பக்கம் உருளாது. உயரத்தை fitView() அமைக்கிறது (முகவரிப் பட்டை, விசைப்பலகை தவிர்த்து மீதி உயரம்).
+     தலைப்பு மேலே, பொத்தான்கள் கீழே நிலையாக; நடுப்பகுதி மட்டும், இடம் போதாவிட்டால் மட்டும், தனக்குள் உருளும். */
+  .app { position: fixed; top: 0; left: 0; right: 0; margin: 0 auto; width: 100%; max-width: 480px; height: 100vh; height: 100dvh;
+    background: #fff; display: flex; flex-direction: column; }
+  header { flex: none; background: #00a651; color: #fff; padding: 8px 14px; display: flex; justify-content: space-between; align-items: center; gap: 8px; }
+  header h1 { font-size: 1.25rem; line-height: 1.2; }
+  header p { font-size: .75rem; font-weight: 600; line-height: 1.3; }
+  .lang { display: flex; flex: none; background: rgba(0,0,0,.18); border-radius: 999px; padding: 3px; }
+  .lang button { font-size: .9rem; font-weight: 700; color: #fff; background: transparent; border-radius: 999px; min-width: 44px; min-height: 40px; padding: 2px 8px; }
+  .lang button[aria-pressed="true"] { background: #fff; color: #00703a; }
+
+  .progress { flex: none; display: flex; align-items: center; gap: 10px; padding: 8px 16px 0; font-size: .85rem; font-weight: 700; color: #00703a; }
+  .track { flex: 1; height: 8px; border-radius: 4px; background: #d5dbd8; overflow: hidden; }
+  .track i { display: block; height: 100%; background: #00a651; }
+
+  form { flex: 1; min-height: 0; display: flex; flex-direction: column; }
+  .content { flex: 1; min-height: 0; overflow-y: auto; padding: 10px 16px; display: flex; flex-direction: column; }
+  [data-s=review] h2 { font-size: 1rem; }
+  .screen { flex: 1 0 auto; display: flex; flex-direction: column; gap: 10px; }
+  h2 { font-size: 1.2rem; line-height: 1.3; }
+  .hint { font-size: .85rem; color: #4b5a52; line-height: 1.4; }
+  .err { flex: none; margin: 0 16px 8px; color: #b42318; font-size: .85rem; font-weight: 700; line-height: 1.35; }
+  .err:empty { display: none; }
+  .field .err { margin: 2px 0 0; }                /* பெட்டிக்குக் கீழேயே வரும் செய்தி (ஏற்கனவே பதிவில் உள்ளது) */
+
+  nav { flex: none; display: flex; gap: 10px; padding: 8px 16px 10px; border-top: 1px solid #d7eadf; background: #fff; }
+  nav button { min-height: 60px; border-radius: 16px; font-weight: 800; line-height: 1.2; padding: 4px 8px; display: flex; align-items: center; justify-content: center; gap: 8px; }
+  #back { flex: 1; font-size: 1rem; background: #fff; color: #00703a; border: 2px solid #00a651; }
+  #next { flex: 1.8; font-size: 1.15rem; background: #00843f; color: #fff; }
+  #next:disabled { background: #d5dbd8; color: #55615b; cursor: default; }
+  nav i { flex: none; width: 11px; height: 11px; border: solid currentColor; border-width: 3px 3px 0 0; transform: rotate(45deg); }
+  #back i { transform: rotate(-135deg); }
+
+  .field { display: flex; flex-direction: column; gap: 4px; min-width: 0; }
+  .field > label:not(.choice) { font-weight: 700; font-size: 1rem; line-height: 1.3; }
+  input[type=text], input[type=tel], input[type=date] {
+    font-size: 1.15rem; width: 100%; min-height: 54px; padding: 6px 14px; color: #111a15;
+    background: #fff; border: 2px solid #8fb59f; border-radius: 14px;
+  }
+  input:focus-visible, button:focus-visible, a:focus-visible { outline: 3px solid #ffb400; outline-offset: 2px; }
+  .bad > input, .bad .choice { border-color: #d93a26; }
+  .choice { display: flex; align-items: flex-start; gap: 10px; padding: 5px 8px; cursor: pointer; border: 2px solid #8fb59f; border-radius: 14px; font-size: .8rem; font-weight: 500; line-height: 1.3; }
+  @media (min-height: 620px) { .choice { line-height: 1.45; } }
+  .choice input { width: 24px; height: 24px; flex: none; accent-color: #00a651; }
+  .choice:has(input:checked) { border-color: #00a651; background: #eaf8f0; }
+  .warn { background: #fff4d6; border: 2px solid #e0a800; color: #5c3d00; border-radius: 12px; padding: 12px; font-size: 1rem; font-weight: 600; line-height: 1.45; }
+
+  .secondary, .link, .primary { width: 100%; border-radius: 16px; padding: 6px 12px; font-weight: 700; line-height: 1.3; min-height: 52px; }
+  .primary { background: #00843f; color: #fff; font-size: 1.15rem; font-weight: 800; min-height: 60px; }
+  .secondary { background: #fff; color: #00703a; border: 2px solid #00a651; }
+  .secondary:disabled { color: #55615b; border-color: #c5cdc9; cursor: default; }
+  .link { display: flex; align-items: center; justify-content: center; text-align: center; min-height: 44px; background: none; color: #00703a; font-size: .85rem; text-decoration: underline; }
+
+  /* 8 படங்கள்: 2 × 4 கட்டங்கள் */
+  .grid { flex: 1; display: grid; grid-template-columns: 1fr 1fr; grid-auto-rows: 1fr; gap: 8px; }
+  .tile { min-width: 0; min-height: 60px; border: 2px solid #c3d9cc; border-radius: 14px; background: #fff; color: #111a15; padding: 3px 6px;
+    display: flex; align-items: center; gap: 7px; font-size: .78rem; font-weight: 700; line-height: 1.2; text-align: left; }
+  .tile .name { min-width: 0; }
+  .tile.ok { border-color: #00a651; background: #eaf8f0; }
+  .tile.fail { border-color: #d93a26; background: #fff3f1; }
+  .tile .top { flex: none; position: relative; display: flex; align-items: center; }
+  .tile img { width: 38px; height: 44px; object-fit: cover; border-radius: 8px; }
+  .tile img:not([hidden]) + .mark { position: absolute; right: 0; bottom: 0; transform: scale(.75); transform-origin: 100% 100%; }
+  .mark { min-width: 32px; height: 32px; border-radius: 16px; display: flex; align-items: center; justify-content: center; position: relative; font-size: .85rem; font-weight: 800; background: #e3ece7; color: #00703a; }
+  .tile.busy .mark { padding: 0 4px; min-width: 44px; background: #fff4d6; color: #5c3d00; }
+  .tile.fail .mark { background: #d93a26; color: #fff; }
+  .tick { background: #00a651 !important; }
+  .tick::after { content: ""; width: 9px; height: 17px; margin-top: -4px; border: solid #fff; border-width: 0 4px 4px 0; transform: rotate(45deg); }
+
+  /* சரிபார்ப்புச் சுருக்கம் */
+  .rows { flex: 1; display: grid; grid-template-columns: 1fr 1fr; gap: 0 12px; border-top: 1px solid #d7eadf; }
+  .row { min-width: 0; min-height: 36px; padding: 1px 0; display: flex; flex-direction: column; justify-content: center; background: none; color: #111a15;
+    border-bottom: 1px solid #d7eadf; text-align: left; line-height: 1.2; }
+  .row.wide { grid-column: 1 / -1; }
+  .row .k { font-size: .75rem; font-weight: 600; color: #4b5a52; }
+  .row .v { font-size: .95rem; font-weight: 700; overflow-wrap: anywhere; }
+  [data-s=review] { gap: 6px; margin: -4px 0; }
+  .content:has(+ .err:not(:empty)) [data-s=review] h2 { display: none; }     /* பிழைச் செய்திக்கு இடம் */
+
+  .status { text-align: center; padding: 24px 14px; border-radius: 18px; border: 3px solid #e0a800; background: #fff9e8; display: flex; flex-direction: column; align-items: center; gap: 12px; }
+  .status.approved { border-color: #00a651; background: #f2fbf5; }
+  .status.rejected { border-color: #d93a26; background: #fff3f1; }
+  #status-tick { width: 56px; height: 56px; border-radius: 50%; }
+
+  /* கேமரா / கேலரி தெரிவு: கீழிருந்து வரும் பெட்டி */
+  dialog { position: fixed; inset: auto 0 0 0; margin: 0 auto; width: 100%; max-width: 480px; border: 0; border-radius: 20px 20px 0 0; padding: 16px; color: inherit; }
+  dialog::backdrop { background: rgba(0,0,0,.55); }
+  .sheet { display: flex; flex-direction: column; gap: 10px; }
+
+  /* விசைப்பலகை திறந்திருக்கும்போது: தட்டச்சுப் பெட்டிக்கு இடம் விட, தலைப்பு மறையும் */
+  html.short header { padding: 5px 14px; }
+  html.short nav { padding: 6px 16px 8px; }
+  html.short nav button { min-height: 54px; }
+  html.kb header, html.kb .progress { display: none; }
+  html.kb nav { padding: 5px 16px; }
+  html.kb nav button { min-height: 48px; }
+</style>
+</head>
+<body>
+<div class="app" id="app">
+  <header>
+    <div><h1>TRINCOGO</h1><p data-i18n="title"></p></div>
+    <div class="lang" role="group" aria-label="Language">
+      <button type="button" data-lang="ta" aria-label="தமிழ்" aria-pressed="true">த</button>
+      <button type="button" data-lang="si" aria-label="සිංහල" aria-pressed="false">සි</button>
+      <button type="button" data-lang="en" aria-label="English" aria-pressed="false">EN</button>
+    </div>
+  </header>
+  <div class="progress" id="progress" hidden><span id="step-text"></span><div class="track" aria-hidden="true"><i id="step-bar"></i></div></div>
+
+  <form id="form" novalidate>
+    <div class="content" id="content">
+      <section class="screen" data-s="loading"><p class="hint" role="status" data-i18n="loading"></p></section>
+
+      <section class="screen" data-s="problem" hidden>
+        <p class="warn" role="alert" id="problem-text"></p>
+        <button type="button" class="primary" id="retry" data-i18n="tryAgain"></button>
+        <a class="link" href="index.html" data-i18n="home"></a>
+      </section>
+
+      <!-- படி 1: தொலைபேசி, குறியீடு -->
+      <section class="screen" data-s="phone" hidden>
+        <h2 data-i18n="phoneTitle"></h2>
+        <div class="field"><label for="phone" data-i18n="phoneLabel"></label>
+          <input id="phone" type="tel" inputmode="tel" autocomplete="tel" maxlength="20" placeholder="077 123 4567" aria-describedby="err"></div>
+        <p class="hint" data-i18n="phoneHint"></p>
+      </section>
+      <section class="screen" data-s="code" hidden>
+        <h2 id="code-sent"></h2>
+        <div class="field"><label for="code" data-i18n="codeLabel"></label>
+          <input id="code" type="text" inputmode="numeric" autocomplete="one-time-code" maxlength="6" aria-describedby="err"></div>
+        <button type="button" class="secondary" id="resend"></button>
+      </section>
+
+      <!-- படி 2 -->
+      <section class="screen" data-s="who" hidden>
+        <h2 data-i18n="whoTitle"></h2>
+        <div class="field"><label for="fullName" data-i18n="fullName"></label>
+          <input id="fullName" type="text" autocomplete="name" maxlength="80" aria-describedby="err"></div>
+        <div class="field"><label for="nic" data-i18n="nic"></label>
+          <input id="nic" type="text" autocomplete="off" autocapitalize="characters" spellcheck="false" maxlength="20" placeholder="901234567V" aria-describedby="err nic-err">
+          <p class="err" id="nic-err" role="alert"></p></div>
+        <button type="button" class="link logout" data-i18n="logout"></button>
+      </section>
+
+      <!-- படி 3 -->
+      <section class="screen" data-s="vehicle" hidden>
+        <h2 data-i18n="vehicleTitle"></h2>
+        <div class="field"><label for="vehicle" data-i18n="vehicle"></label>
+          <input id="vehicle" type="text" autocomplete="off" autocapitalize="characters" spellcheck="false" maxlength="16" aria-describedby="err vehicle-err">
+          <p class="err" id="vehicle-err" role="alert"></p></div>
+        <p class="hint" data-i18n="vehicleHint"></p>
+      </section>
+
+      <!-- படி 4 -->
+      <section class="screen" data-s="dates" hidden>
+        <h2 data-i18n="datesTitle"></h2>
+        <div class="field"><label for="licenceExpiry" data-i18n="licenceExpiry"></label><input id="licenceExpiry" type="date" aria-describedby="err"></div>
+        <div class="field"><label for="revenueExpiry" data-i18n="revenueExpiry"></label><input id="revenueExpiry" type="date" aria-describedby="err"></div>
+        <div class="field"><label for="insuranceExpiry" data-i18n="insuranceExpiry"></label><input id="insuranceExpiry" type="date" aria-describedby="err"></div>
+      </section>
+
+      <!-- படி 5 -->
+      <section class="screen" data-s="photos" hidden>
+        <h2 id="photos-title" role="status"></h2>
+        <div class="grid" id="grid"></div>
+      </section>
+
+      <!-- படி 6 -->
+      <section class="screen" data-s="review" hidden>
+        <h2 data-i18n="reviewTitle"></h2>
+        <div class="rows" id="rows"></div>
+        <div class="field"><label class="choice"><input type="checkbox" id="consent" aria-describedby="err"><span data-i18n="consent"></span></label></div>
+      </section>
+
+      <section class="screen" data-s="status" hidden>
+        <div class="status" id="status-box"><span class="mark tick" id="status-tick"></span>
+          <h2 id="status-title" role="status"></h2><p id="status-sub" class="hint"></p></div>
+        <button type="button" class="secondary" id="refresh" data-i18n="refresh"></button>
+        <button type="button" class="link logout" data-i18n="logout"></button>
+        <a class="link" href="index.html" data-i18n="home"></a>
+      </section>
+    </div>
+    <p class="err" id="err" role="alert"></p>
+    <nav id="nav" hidden>
+      <button type="button" id="back"><i></i><span data-i18n="back"></span></button>
+      <button id="next"><span id="next-text"></span><i></i></button>
+    </nav>
+  </form>
+</div>
+
+<dialog id="sheet" aria-labelledby="sheet-title"><div class="sheet">
+  <h2 id="sheet-title"></h2>
+  <button type="button" class="primary" id="again" data-i18n="tryAgain"></button>
+  <button type="button" class="primary" id="cam" data-i18n="camera"></button>
+  <button type="button" class="secondary" id="gal" data-i18n="gallery"></button>
+  <button type="button" class="link" id="close" data-i18n="close"></button>
+</div></dialog>
+<input type="file" accept="image/*" id="f-cam" hidden>
+<input type="file" accept="image/*" id="f-gal" hidden>
+<div id="recaptcha-box"></div>
+
+<!-- இந்தப் பக்கத்தில் தனிப்பட்ட விவரங்கள் இருப்பதால் GoatCounter போன்ற வெளி ஸ்கிரிப்ட் எதையும் சேர்க்க வேண்டாம். -->
+<script src="trincogo-config.js"></script>
+<script type="module">
+/* ===== மொழிபெயர்ப்புகள் (எல்லாம் இங்கே ஒரே இடத்தில்) ===== */
+const STRINGS = {
+  ta: {
+    title: 'ஓட்டுநர் பதிவு', loading: 'ஏற்றுகிறது...', tryAgain: 'மீண்டும் முயற்சி', home: 'முகப்புப் பக்கம்',
+    step: 'படி {n}/6', next: 'அடுத்து', back: 'பின்', wait: 'காத்திருங்கள்...',
+    phoneTitle: 'உங்கள் தொலைபேசி எண்', phoneLabel: 'கைபேசி எண்', sendCode: 'குறியீடு அனுப்பு',
+    phoneHint: 'SMS மூலம் 6 இலக்கக் குறியீடு வரும். இந்தக் கைபேசியில் ஒருமுறை மட்டும் போதும்.',
+    codeSent: '{phone} எண்ணுக்கு SMS அனுப்பினோம்', codeLabel: '6 இலக்கக் குறியீடு', verify: 'உறுதி செய்',
+    resend: 'குறியீட்டை மீண்டும் அனுப்பு', resendIn: 'மீண்டும் அனுப்ப: {s} வினாடி',
+    whoTitle: 'உங்கள் விவரங்கள்', fullName: 'முழுப் பெயர் (அடையாள அட்டையில் உள்ளபடி)', nic: 'அடையாள அட்டை எண் (NIC)', logout: 'வேறு தொலைபேசி எண்ணைப் பயன்படுத்து',
+    vehicleTitle: 'உங்கள் முச்சக்கர வண்டி', vehicle: 'வாகன எண்', vehicleHint: 'உதாரணம்: ABC-1234, 203-4567, 20-1234',
+    datesTitle: 'இவை முடியும் திகதி', licenceExpiry: 'சாரதி அனுமதிப் பத்திரம்', revenueExpiry: 'வருமான அனுமதிப் பத்திரம்', insuranceExpiry: 'காப்புறுதி',
+    consent: 'நான் சம்மதிக்கிறேன்: என் விவரங்களும் படங்களும் ஓட்டுநரைச் சரிபார்க்க மட்டுமே பயன்படுத்தப்படும். படங்களை TRINCOGO நிர்வாகி மட்டுமே பார்ப்பார். முடிவு எடுத்த பின் அவை நீக்கப்படும். என் முகப் படம் மட்டும் வைக்கப்படும். நான் அங்கீகரிக்கப்பட்டால், என் முகப் படம் பயணிகளுக்குக் காட்டப்படும்.',
+    photosTitle: 'பெட்டியைத் தொட்டுப் படம் எடுங்கள்: {n}/8',
+    selfie: 'உங்கள் முகம்', nic_front: 'அடையாள அட்டை: முன்', nic_back: 'அடையாள அட்டை: பின்', licence_front: 'சாரதி அனுமதி: முன்', licence_back: 'சாரதி அனுமதி: பின்',
+    cr: 'வாகனப் பதிவு (CR)', revenue_licence: 'வருமான அனுமதி', insurance: 'காப்புறுதி',
+    camera: 'கேமரா', gallery: 'கேலரி', close: 'மூடு',
+    photoBad: 'படம் சரியில்லை. சிவப்புப் பெட்டியைத் தொட்டு வேறு படம் எடுங்கள்.', uploadFail: 'படம் போகவில்லை. சிவப்புப் பெட்டியைத் தொடுங்கள்.',
+    reviewTitle: 'மாற்ற, அதைத் தொடுங்கள்', submit: 'அனுப்பு',
+    rPhone: 'தொலைபேசி', rName: 'பெயர்', rNic: 'NIC', rVehicle: 'வாகன எண்', rLicence: 'சாரதி அனுமதி', rRevenue: 'வருமான அனுமதி', rInsurance: 'காப்புறுதி',
+    pending: 'உங்கள் விண்ணப்பம் பரிசீலனையில் உள்ளது', pendingSub: 'TRINCOGO உங்கள் விவரங்களைச் சரிபார்க்கிறது. முடிவை அறிய இந்தப் பக்கத்தை மீண்டும் திறந்து பாருங்கள்.',
+    approved: 'உங்கள் விண்ணப்பம் ஏற்கப்பட்டது', approvedSub: 'TRINCOGO-க்கு வரவேற்கிறோம்!', rejected: 'உங்கள் விண்ணப்பம் ஏற்கப்படவில்லை', rejectedSub: 'விவரம் அறிய TRINCOGO-ஐத் தொடர்பு கொள்ளுங்கள்.', refresh: 'நிலையை மீண்டும் பார்',
+    ePhone: 'சரியான இலங்கைக் கைபேசி எண்ணை எழுதுங்கள். உதாரணம்: 077 123 4567', eCode6: '6 இலக்கக் குறியீட்டை எழுதுங்கள்.', eCodeWrong: 'குறியீடு தவறு. SMS-ஐப் பார்த்து மீண்டும் எழுதுங்கள்.', eCodeOld: 'குறியீட்டின் நேரம் முடிந்தது. புதிய குறியீடு பெறுங்கள்.',
+    eMany: 'பல முறை முயன்றுவிட்டீர்கள். சிறிது நேரம் கழித்து முயலுங்கள்.', eNet: 'இணைய இணைப்பு இல்லை. மீண்டும் முயலுங்கள்.', eOther: 'ஏதோ தவறு நடந்தது. மீண்டும் முயலுங்கள்.',
+    eName: 'உங்கள் முழுப் பெயரை எழுதுங்கள்.', eNic: 'NIC எண் தவறு. 9 இலக்கம் + V அல்லது X, அல்லது 12 இலக்கம்.', eVehicle: 'வாகன எண் தவறு. உதாரணத்தைப் பாருங்கள்.', eDate: 'திகதியைத் தெரிவு செய்யுங்கள்.', eExpired: 'காலாவதியாகிவிட்டது. புதுப்பித்த பிறகு பதிவு செய்யுங்கள்.',
+    eConsent: 'சம்மதப் பெட்டியைத் தொடுங்கள்.',
+    eNicUsed: 'இந்த NIC ஏற்கனவே பதிவில் உள்ளது. TRINCOGO-வைத் தொடர்புகொள்ளுங்கள்.', eVehicleUsed: 'இந்த வாகன எண் ஏற்கனவே பதிவில் உள்ளது. TRINCOGO-வைத் தொடர்புகொள்ளுங்கள்.',
+    eRefused: 'NIC / வாகன எண் ஏற்கனவே பதிவில் உள்ளது. எங்களை அழையுங்கள்.'
+  },
+  si: {
+    title: 'රියදුරු ලියාපදිංචිය', loading: 'පූරණය වෙමින්...', tryAgain: 'නැවත උත්සාහ කරන්න', home: 'මුල් පිටුව',
+    step: 'පියවර {n}/6', next: 'ඊළඟ', back: 'ආපසු', wait: 'රැඳී සිටින්න...',
+    phoneTitle: 'ඔබේ දුරකථන අංකය', phoneLabel: 'ජංගම දුරකථන අංකය', sendCode: 'කේතය යවන්න',
+    phoneHint: 'SMS මගින් ඉලක්කම් 6ක කේතයක් ලැබේ. මෙම දුරකථනයෙන් එක් වරක් පමණක් ප්‍රමාණවත්.',
+    codeSent: '{phone} අංකයට SMS එකක් යැව්වා', codeLabel: 'ඉලක්කම් 6ක කේතය', verify: 'තහවුරු කරන්න',
+    resend: 'කේතය නැවත යවන්න', resendIn: 'නැවත යැවීමට: තත්පර {s}',
+    whoTitle: 'ඔබේ විස්තර', fullName: 'සම්පූර්ණ නම (හැඳුනුම්පතේ ඇති පරිදි)', nic: 'හැඳුනුම්පත් අංකය (NIC)', logout: 'වෙනත් දුරකථන අංකයක් භාවිත කරන්න',
+    vehicleTitle: 'ඔබේ ත්‍රීවීලරය', vehicle: 'වාහන අංකය', vehicleHint: 'උදා: ABC-1234, 203-4567, 20-1234',
+    datesTitle: 'මේවා කල් ඉකුත් වන දිනය', licenceExpiry: 'රියදුරු බලපත්‍රය', revenueExpiry: 'ආදායම් බලපත්‍රය', insuranceExpiry: 'රක්ෂණය',
+    consent: 'මම එකඟ වෙමි: මගේ විස්තර සහ ඡායාරූප භාවිත කරන්නේ රියදුරු තහවුරු කිරීමට පමණි. ඡායාරූප බලන්නේ TRINCOGO පරිපාලක පමණි. තීරණය ගත් පසු ඒවා මකා දමනු ලැබේ. මගේ මුහුණේ ඡායාරූපය පමණක් තබා ගනු ලැබේ. මා අනුමත වුවහොත්, මගේ මුහුණේ ඡායාරූපය මගීන්ට පෙන්වනු ලැබේ.',
+    photosTitle: 'කොටුව ස්පර්ශ කර ඡායාරූප ගන්න: {n}/8',
+    selfie: 'ඔබේ මුහුණ', nic_front: 'හැඳුනුම්පත: ඉදිරිපස', nic_back: 'හැඳුනුම්පත: පසුපස', licence_front: 'රියදුරු බලපත්‍රය: ඉදිරිපස', licence_back: 'රියදුරු බලපත්‍රය: පසුපස',
+    cr: 'වාහන ලියාපදිංචිය (CR)', revenue_licence: 'ආදායම් බලපත්‍රය', insurance: 'රක්ෂණ සහතිකය',
+    camera: 'කැමරාව', gallery: 'ගැලරිය', close: 'වසන්න',
+    photoBad: 'ඡායාරූපය වැරදියි. රතු කොටුව ස්පර්ශ කර වෙනත් එකක් ගන්න.', uploadFail: 'ඡායාරූපය යැවුණේ නැත. රතු කොටුව ස්පර්ශ කරන්න.',
+    reviewTitle: 'වෙනස් කිරීමට එය ස්පර්ශ කරන්න', submit: 'යවන්න',
+    rPhone: 'දුරකථනය', rName: 'නම', rNic: 'NIC', rVehicle: 'වාහන අංකය', rLicence: 'රියදුරු බලපත්‍රය', rRevenue: 'ආදායම් බලපත්‍රය', rInsurance: 'රක්ෂණය',
+    pending: 'ඔබේ අයදුම්පත සමාලෝචනය වෙමින් පවතී', pendingSub: 'TRINCOGO ඔබේ විස්තර පරීක්ෂා කරයි. තීරණය දැන ගැනීමට මෙම පිටුව නැවත විවෘත කරන්න.',
+    approved: 'ඔබේ අයදුම්පත අනුමත විය', approvedSub: 'TRINCOGO වෙත සාදරයෙන් පිළිගනිමු!', rejected: 'ඔබේ අයදුම්පත අනුමත වූයේ නැත', rejectedSub: 'විස්තර සඳහා TRINCOGO අමතන්න.', refresh: 'තත්ත්වය නැවත බලන්න',
+    ePhone: 'නිවැරදි ශ්‍රී ලංකා ජංගම අංකයක් ඇතුළත් කරන්න. උදා: 077 123 4567', eCode6: 'ඉලක්කම් 6ක කේතය ඇතුළත් කරන්න.', eCodeWrong: 'කේතය වැරදියි. SMS එක බලා නැවත ඇතුළත් කරන්න.', eCodeOld: 'කේතය කල් ඉකුත් වී ඇත. නව කේතයක් ලබා ගන්න.',
+    eMany: 'උත්සාහයන් වැඩියි. ටික වේලාවකින් නැවත උත්සාහ කරන්න.', eNet: 'අන්තර්ජාල සම්බන්ධතාවක් නැත. පරීක්ෂා කර නැවත උත්සාහ කරන්න.', eOther: 'යම් දෝෂයක් සිදු විය. නැවත උත්සාහ කරන්න.',
+    eName: 'ඔබේ සම්පූර්ණ නම ඇතුළත් කරන්න.', eNic: 'NIC අංකය වැරදියි. ඉලක්කම් 9ක් + V හෝ X, නැතහොත් ඉලක්කම් 12ක්.', eVehicle: 'වාහන අංකය වැරදියි. උදාහරණය බලන්න.', eDate: 'දිනය තෝරන්න.', eExpired: 'කල් ඉකුත් වී ඇත. අලුත් කළ පසු ලියාපදිංචි වන්න.',
+    eConsent: 'ඉදිරියට යාමට එකඟතා කොටුව තෝරන්න.',
+    eNicUsed: 'මෙම NIC අංකය දැනටමත් ලියාපදිංචි කර ඇත. TRINCOGO අමතන්න.', eVehicleUsed: 'මෙම වාහන අංකය දැනටමත් ලියාපදිංචි කර ඇත. TRINCOGO අමතන්න.',
+    eRefused: 'භාර ගත්තේ නැත. මෙම දුරකථන, NIC හෝ වාහන අංකය දැනටමත් ලියාපදිංචි වී තිබිය හැක. TRINCOGO අමතන්න.'
+  },
+  en: {
+    title: 'Driver registration', loading: 'Loading...', tryAgain: 'Try again', home: 'Home page',
+    step: 'Step {n}/6', next: 'Next', back: 'Back', wait: 'Please wait...',
+    phoneTitle: 'Your phone number', phoneLabel: 'Mobile number', sendCode: 'Send code',
+    phoneHint: 'We will send a 6-digit code by SMS. You need it only once on this phone.',
+    codeSent: 'We sent an SMS to {phone}', codeLabel: '6-digit code', verify: 'Confirm',
+    resend: 'Send the code again', resendIn: 'Send again in {s} seconds',
+    whoTitle: 'Your details', fullName: 'Full name (as on your NIC)', nic: 'NIC number', logout: 'Use a different phone number',
+    vehicleTitle: 'Your three-wheeler', vehicle: 'Vehicle number', vehicleHint: 'Examples: ABC-1234, 203-4567, 20-1234',
+    datesTitle: 'When do these expire?', licenceExpiry: 'Driving licence', revenueExpiry: 'Revenue licence', insuranceExpiry: 'Insurance',
+    consent: 'I agree: my details and photos will be used only to verify the driver. Only the TRINCOGO admin will view the photos. They will be deleted after the decision is made. Only my face photo will be kept. If I am approved, my face photo will be shown to passengers.',
+    photosTitle: 'Tap a box to add a photo: {n}/8',
+    selfie: 'Your face', nic_front: 'NIC: front', nic_back: 'NIC: back', licence_front: 'Driving licence: front', licence_back: 'Driving licence: back',
+    cr: 'Vehicle CR book', revenue_licence: 'Revenue licence', insurance: 'Insurance certificate',
+    camera: 'Camera', gallery: 'Gallery', close: 'Close',
+    photoBad: 'Photo cannot be opened. Tap the red box and take another.', uploadFail: 'The photo was not sent. Tap the red box.',
+    reviewTitle: 'Tap anything to change it', submit: 'Send',
+    rPhone: 'Phone', rName: 'Name', rNic: 'NIC', rVehicle: 'Vehicle number', rLicence: 'Driving licence', rRevenue: 'Revenue licence', rInsurance: 'Insurance',
+    pending: 'Your application is being reviewed', pendingSub: 'TRINCOGO is checking your details. Open this page again to see the decision.',
+    approved: 'Your application is approved', approvedSub: 'Welcome to TRINCOGO!', rejected: 'Your application was not approved', rejectedSub: 'Please contact TRINCOGO for details.', refresh: 'Check status again',
+    ePhone: 'Enter a valid Sri Lankan mobile number. Example: 077 123 4567', eCode6: 'Enter the 6-digit code.', eCodeWrong: 'Wrong code. Check the SMS and try again.', eCodeOld: 'The code has expired. Please get a new one.',
+    eMany: 'Too many attempts. Please try again later.', eNet: 'No internet connection. Check it and try again.', eOther: 'Something went wrong. Please try again.',
+    eName: 'Enter your full name.', eNic: 'Wrong NIC number. Use 9 digits + V or X, or 12 digits.', eVehicle: 'Wrong vehicle number. See the examples.', eDate: 'Choose the date.', eExpired: 'This has expired. Renew it before registering.',
+    eConsent: 'Tick the consent box to continue.',
+    eNicUsed: 'This NIC is already registered. Please contact TRINCOGO.', eVehicleUsed: 'This vehicle number is already registered. Please contact TRINCOGO.',
+    eRefused: 'Not accepted. This phone, NIC or vehicle number may already be registered. Please contact TRINCOGO.'
+  }
+};
+const ITEMS = ['selfie', 'nic_front', 'nic_back', 'licence_front', 'licence_back', 'cr', 'revenue_licence', 'insurance'];
+const DATES = ['licenceExpiry', 'revenueExpiry', 'insuranceExpiry'];
+const ORDER = ['who', 'vehicle', 'dates', 'photos', 'review'];      // உள்நுழைந்த பிறகு: படி 2 முதல் 6 வரை
+const CONSENT_VERSION = 1;      // சம்மத வாசகத்தின் பொருளை மாற்றினால் இதைக் கூட்டவும்
+
+const $ = (id) => document.getElementById(id);
+const all = (s) => [...document.querySelectorAll(s)];
+const LANG_KEY = 'trincogo.lang';
+let lang = 'ta';
+try { const l = localStorage.getItem(LANG_KEY); if (STRINGS[l]) lang = l; } catch (e) {}
+const t = (k, v) => STRINGS[lang][k].replace(/\{(\w+)\}/g, (_, n) => v[n]);
+
+/* ===== எண்களைச் சீராக்குதல் ===== */
+function normPhone(s) {
+  const m = s.replace(/[\s\-().]/g, '').match(/^(?:\+94|0094|94|0)?(7[01245678]\d{7})$/);
+  return m ? '+94' + m[1] : null;
+}
+function normNic(s) {
+  const n = s.toUpperCase().replace(/[\s-]/g, '');
+  if (!/^(\d{9}[VX]|\d{12})$/.test(n)) return null;
+  let day = +(n.length === 10 ? n.slice(2, 5) : n.slice(4, 7));
+  if (day > 500) day -= 500;                      // பெண்களுக்கு 500 கூட்டப்பட்டிருக்கும்
+  return day >= 1 && day <= 366 ? n : null;
+}
+// பழைய NIC-யும் அதே நபரின் புதிய NIC-யும் ஒரே பூட்டு எண்ணாக மாற (ஒருவர் இரண்டு முறை பதிவு செய்யாமல்)
+const nicKey = (n) => n.length === 12 ? n : '19' + n.slice(0, 5) + '0' + n.slice(5, 9);
+// ஏற்கப்படுபவை: ABC-1234, AB-1234, மற்றும் எண்கள் மட்டும் உள்ள பழையவை 203-4567, 20-1234.
+// "EP ABC-1234", "ABC-1234" இரண்டும் ஒரே வாகனம்: மாகாணக் குறி நீக்கப்படும்.
+function normPlate(s) {
+  const p = s.toUpperCase().replace(/[\s-]/g, '').replace(/^(WP|CP|SP|NP|EP|NW|NC|UP|SG)(?=([A-Z]{2,3}\d{4}|\d{6,7})$)/, '');
+  return /^([A-Z]{2,3}\d{4}|\d{6,7})$/.test(p) ? p : null;
+}
+const today = () => new Date(Date.now() + 330 * 60000).toISOString().slice(0, 10);   // இலங்கைத் திகதி
+
+/* ===== நிலை ===== */
+let fb = null, user = null, cur = 'loading', status = null, confirmation = null, sentPhone = '', resendAt = 0, resendTimer = null;
+let busy = false, errText = null, problemKey = 'eOther', fromReview = false, sheetItem = null;
+let draft = {};                 // பாதியில் நின்ற விவரங்கள்: கேமரா திறக்கும்போது பக்கம் மூடினாலும் இழக்காது
+const photos = {};
+ITEMS.forEach((k) => { photos[k] = { state: 'empty', pct: 0, run: 0 }; });
+const photosDone = () => ITEMS.filter((k) => photos[k].state === 'ok').length;
+
+const draftKey = () => 'trincogo.reg.' + user.uid;
+function saveDraft() { try { localStorage.setItem(draftKey(), JSON.stringify(draft)); } catch (e) {} }
+function loadDraft() { try { draft = JSON.parse(localStorage.getItem(draftKey())) || {}; } catch (e) { draft = {}; } }
+function dropDraft() { try { localStorage.removeItem(draftKey()); } catch (e) {} draft = {}; }
+
+function setErr(key) { errText = key; render(); }
+function setBusy(b) { busy = b; render(); }
+// errs: [[புலத்தின் id, செய்தி], ...] — எல்லாத் தவறுகளும் சிவப்பாக, செய்தி முதல் தவறுக்கு மட்டும்
+function mark(errs) {
+  all('.field.bad').forEach((f) => f.classList.remove('bad'));
+  errs.forEach(([id]) => $(id).closest('.field').classList.add('bad'));
+  setErr(errs.length ? errs[0][1] : null);
+  fitView();                                       // விசைப்பலகை திறந்திருந்தாலும் செய்தி தெரிய
+}
+function show(name) {
+  cur = name;
+  if (name === 'review') fromReview = false;
+  all('[data-s]').forEach((s) => { s.hidden = s.dataset.s !== name; });
+  mark([]);
+  $('content').scrollTop = 0;
+  // கைபேசியின் "பின்" பொத்தான் பக்கத்தை விட்டு வெளியேறாமல், முந்தைய திரைக்குச் செல்ல
+  if (backTo() && !(history.state && history.state.tg)) history.pushState({ tg: 1 }, '');
+}
+function problem(key) { problemKey = key; show('problem'); }
+
+function errKey(e) {
+  const c = (e && e.code) || '';
+  if (!navigator.onLine || /network-request-failed|unavailable|retry-limit-exceeded|unknown/.test(c)) return 'eNet';
+  if (/invalid-verification-code|missing-verification-code/.test(c)) return 'eCodeWrong';
+  if (/code-expired|session-expired/.test(c)) return 'eCodeOld';
+  if (/too-many-requests|quota-exceeded/.test(c)) return 'eMany';
+  if (/invalid-phone-number/.test(c)) return 'ePhone';
+  return 'eOther';
+}
+
+/* ===== வரைதல் ===== */
+function render() {
+  document.documentElement.lang = lang;
+  if (typeof applyCaseSetting === 'function') applyCaseSetting(lang);   // UPPERCASE_EN (trincogo-config.js)
+  all('[data-i18n]').forEach((el) => { el.textContent = t(el.dataset.i18n); });
+  all('.lang button').forEach((b) => b.setAttribute('aria-pressed', String(b.dataset.lang === lang)));
+  $('problem-text').textContent = t(problemKey);
+  $('code-sent').textContent = t('codeSent', { phone: sentPhone });
+
+  const step = cur === 'phone' || cur === 'code' ? 1 : ORDER.indexOf(cur) + 2, inSteps = step > 1 || cur === 'phone' || cur === 'code';
+  $('progress').hidden = !inSteps; $('nav').hidden = !inSteps;
+  $('step-text').textContent = t('step', { n: step }); $('step-bar').style.width = (step / 6 * 100) + '%';
+  $('back').hidden = cur === 'who' && !fromReview;        // உள்நுழைந்த பிறகு தொலைபேசிப் படிக்குத் திரும்பத் தேவையில்லை
+  $('back').disabled = busy;
+  $('next').disabled = busy || (cur === 'photos' && photosDone() < ITEMS.length);
+  $('next-text').textContent = busy ? t('wait') : t({ phone: 'sendCode', code: 'verify', review: 'submit' }[cur] || 'next');
+
+  renderResend(); renderPhotos(); if (cur === 'review') renderReview();
+  renderErr();
+  if (status) {
+    $('status-box').className = 'status ' + status;
+    $('status-tick').hidden = status !== 'approved';
+    $('status-title').textContent = t(status); $('status-sub').textContent = t(status + 'Sub');
+  }
+}
+function renderErr() {
+  const has = (s) => cur === 'photos' && ITEMS.some((k) => photos[k].state === s);
+  const k = errText || (has('fail') ? 'uploadFail' : has('bad') ? 'photoBad' : null), s = k ? t(k) : '';
+  const at = { eNicUsed: 'nic-err', eVehicleUsed: 'vehicle-err' }[k] || 'err';      // இவை இரண்டும் பெட்டிக்குக் கீழே; மற்றவை பொத்தான்களுக்கு மேலே
+  ['err', 'nic-err', 'vehicle-err'].forEach((id) => { const x = id === at ? s : ''; if ($(id).textContent !== x) $(id).textContent = x; });
+}
+function renderResend() {
+  const left = Math.ceil((resendAt - Date.now()) / 1000), b = $('resend');
+  b.disabled = busy || left > 0;
+  b.textContent = left > 0 ? t('resendIn', { s: left }) : t('resend');
+  if (left <= 0) clearInterval(resendTimer);
+}
+function renderReview() {
+  const rows = [['rName', draft.fullName, 'who'], ['rPhone', user.phoneNumber, null], ['rNic', draft.nic, 'who'], ['rVehicle', draft.vehicle, 'vehicle'],
+    ['rLicence', draft.licenceExpiry, 'dates'], ['rRevenue', draft.revenueExpiry, 'dates'], ['rInsurance', draft.insuranceExpiry, 'dates']];
+  $('rows').replaceChildren(...rows.map(([k, v, to]) => {
+    const r = document.createElement(to ? 'button' : 'div'), a = document.createElement('span'), b = document.createElement('span');
+    r.className = 'row' + (k === 'rName' ? ' wide' : ''); a.className = 'k'; b.className = 'v'; a.textContent = t(k); b.textContent = v; r.append(a, b);
+    if (to) { r.type = 'button'; r.dataset.to = to; r.addEventListener('click', () => { if (busy) return; fromReview = true; show(to); }); }
+    return r;
+  }));
+}
+
+/* ===== ஒரே திரை: முகவரிப் பட்டையும் விசைப்பலகையும் போக மீதி உயரத்தில் பக்கம் முழுவதும் ===== */
+function fitView() {
+  const v = window.visualViewport;
+  if (v && v.scale > 1.01) return;                 // பயனர் விரலால் பெரிதாக்கியிருந்தால் தொடாதே
+  const h = v ? v.height : window.innerHeight, root = document.documentElement, a = document.activeElement;
+  $('app').style.height = h + 'px'; $('app').style.top = (v ? v.offsetTop : 0) + 'px';
+  root.classList.toggle('short', h < 660);
+  root.classList.toggle('kb', h < 430);
+  if (a && a.matches('.field > input')) {
+    const f = a.closest('.field').getBoundingClientRect(), c = $('content').getBoundingClientRect();
+    if (f.top < c.top || f.bottom > c.bottom) a.closest('.field').scrollIntoView({ block: 'nearest' });
+  }
+}
+if (window.visualViewport) { visualViewport.addEventListener('resize', fitView); visualViewport.addEventListener('scroll', fitView); }
+window.addEventListener('resize', fitView);
+document.addEventListener('focusin', () => setTimeout(fitView, 50));
+
+/* ===== அடுத்து / பின் ===== */
+function backTo() {
+  if (cur === 'code') return 'phone';
+  if (fromReview) return 'review';
+  return ORDER[ORDER.indexOf(cur) - 1] || null;
+}
+// "to" திரைக்குச் செல்; ஆனால் அதற்கு முந்தைய திரை ஏதேனும் முழுமையாக இல்லாவிட்டால் அதற்கு
+function go(to) {
+  const i = ORDER.slice(0, ORDER.indexOf(to)).findIndex((s) => check(s).length);
+  const land = i < 0 ? to : ORDER[i];
+  draft.step = land; saveDraft(); show(land);
+  if (land !== to && land !== 'photos') mark(check(land));
+  return land;
+}
+function goBack() {
+  if (busy) return;
+  const to = backTo();
+  if (cur === 'phone') { location.href = 'index.html'; return; }
+  if (!to) return;
+  if (to === 'phone') { confirmation = null; show('phone'); } else go(to);
+}
+$('back').addEventListener('click', goBack);
+window.addEventListener('popstate', () => {
+  const d = document.querySelector('dialog[open]');
+  if (d) { d.close(); show(cur); return; }
+  if (busy) { history.pushState({ tg: 1 }, ''); return; }
+  if (backTo()) goBack();
+});
+$('form').addEventListener('submit', (ev) => {
+  ev.preventDefault();
+  if (busy || $('next').disabled || $('nav').hidden) return;
+  if (cur === 'phone') {
+    const p = normPhone($('phone').value);
+    if (!p) { mark([['phone', 'ePhone']]); return; }
+    sentPhone = p; sendCode(); return;
+  }
+  if (cur === 'code') { verifyCode(); return; }
+  if (cur === 'review') { submit(); return; }
+  readDetails(); saveDraft();
+  const errs = check(cur);
+  if (errs.length) { mark(errs); return; }
+  if (cur === 'who' || cur === 'vehicle') { checkLock(); return; }
+  goNext();
+});
+function goNext() { go(fromReview ? 'review' : ORDER[ORDER.indexOf(cur) + 1]); }
+
+/* ===== NIC, வாகன எண்: ஏற்கனவே பதிவில் உள்ளதா என்று அந்தத் திரையிலேயே சோதித்தல் =====
+   கடைசியில் "அனுப்பு"-இல் விதிகள் மீண்டும் சோதிக்கும் (இருவர் ஒரே நேரத்தில் பதிவு செய்தால்). */
+const lockId = () => cur === 'who' ? nicKey(normNic(draft.nic) || '') : normPlate(draft.vehicle);
+async function checkLock() {
+  const me = user, id = lockId(), [kind, field, used] = cur === 'who' ? ['nics', 'nic', 'eNicUsed'] : ['vehicles', 'vehicle', 'eVehicleUsed'];
+  mark([]);
+  if (!navigator.onLine) { setErr('eNet'); return; }
+  setBusy(true);
+  let snap = null, failed = null, timer;
+  try {
+    snap = await Promise.race([fb.getDoc(fb.doc(fb.db, kind, id)),
+      new Promise((_, no) => { timer = setTimeout(() => no({ code: 'unavailable' }), 15000); })]);   // மெதுவான இணையத்தில் முடிவின்றிக் காத்திருக்காமல்
+  } catch (e) { console.warn('lock', e.code); failed = errKey(e); }
+  clearTimeout(timer);
+  busy = false;
+  if (user !== me) return;
+  if (failed) { setErr(failed); return; }
+  if (snap.exists()) {
+    if (snap.data().uid === me.uid) route();       // வேறு கைபேசியில் இவரே அனுப்பிவிட்டார்: நிலைத் திரைக்கு
+    else mark([[field, used]]);
+    return;
+  }
+  readDetails(); saveDraft();
+  if (check(cur).length || lockId() !== id) { mark(check(cur)); return; }        // சோதிக்கும்போது எண்ணை மாற்றியிருந்தால்: மீண்டும் "அடுத்து"
+  goNext();
+}
+
+/* ===== படி 1: OTP ===== */
+async function sendCode() {
+  mark([]);
+  if (!navigator.onLine) { setErr('eNet'); return; }
+  setBusy(true);
+  // ஒவ்வொரு முறையும் புதிய reCAPTCHA (பழையது ஒருமுறைக்கு மட்டுமே செல்லும்)
+  const box = document.createElement('div');
+  $('recaptcha-box').replaceChildren(box);
+  let cap = null, failed = null;
+  try {
+    fb.auth.languageCode = lang;
+    cap = new fb.RecaptchaVerifier(fb.auth, box, { size: 'invisible' });
+    confirmation = await fb.signInWithPhoneNumber(fb.auth, sentPhone, cap);
+    resendAt = Date.now() + 60000;
+    clearInterval(resendTimer); resendTimer = setInterval(renderResend, 1000);
+  } catch (e) { console.warn('OTP send', e.code); failed = errKey(e); }
+  try { if (cap) cap.clear(); } catch (e) {}
+  busy = false;
+  if (failed) { setErr(failed); return; }
+  $('code').value = ''; show('code'); $('code').focus();
+}
+$('resend').addEventListener('click', () => { if (!busy) sendCode(); });
+$('code').addEventListener('input', () => { $('code').value = $('code').value.replace(/\D/g, ''); });
+async function verifyCode() {
+  const c = $('code').value;
+  if (!/^\d{6}$/.test(c)) { mark([['code', 'eCode6']]); return; }
+  mark([]); setBusy(true);
+  let failed = null;
+  try { await confirmation.confirm(c); }           // வெற்றியானால் onAuthStateChanged தொடரும்
+  catch (e) { console.warn('OTP verify', e.code); failed = errKey(e); }
+  busy = false;
+  if (failed) mark([['code', failed]]); else render();
+}
+
+/* ===== உள்நுழைந்த பிறகு எந்தத் திரை ===== */
+async function route() {
+  show('loading');
+  const me = user;
+  let snap;
+  try { snap = await fb.getDoc(fb.doc(fb.db, 'drivers', me.uid)); }
+  catch (e) { console.warn('status', e.code); if (user === me) problem(errKey(e)); return; }
+  if (user !== me) return;
+  if (snap.exists()) {
+    dropDraft();
+    const s = snap.data().status;
+    status = ['pending', 'approved', 'rejected'].includes(s) ? s : 'pending';
+    show('status'); return;
+  }
+  loadDraft(); fillDetails();
+  ITEMS.forEach((k) => { photos[k] = { state: (draft.photos || []).includes(k) ? 'ok' : 'empty', pct: 0, run: photos[k].run + 1 }; });
+  go(ORDER.includes(draft.step) ? draft.step : 'who');
+}
+function onUser(u) {
+  if (u && user && u.uid === user.uid) return;
+  user = u; status = null; fromReview = false;
+  if (u) { route(); return; }
+  ITEMS.forEach((k) => {
+    const old = photos[k]; photos[k] = { state: 'empty', pct: 0, run: old.run + 1 };
+    if (old.task) old.task.cancel();
+  });
+  draft = {}; $('form').reset(); $('rows').replaceChildren();
+  confirmation = null;
+  show('phone');
+}
+all('.logout').forEach((b) => b.addEventListener('click', () => {
+  if (busy) return;
+  dropDraft(); fb.signOut(fb.auth);
+}));
+$('refresh').addEventListener('click', route);
+$('retry').addEventListener('click', () => { if (fb && user) route(); else location.reload(); });
+
+/* ===== படிகள் 2–4: விவரங்கள் ===== */
+function readDetails() {
+  ['fullName', 'nic', 'vehicle', ...DATES].forEach((k) => { draft[k] = $(k).value.trim(); });
+  draft.fullName = draft.fullName.replace(/\s+/g, ' ');
+  draft.nic = normNic(draft.nic) || draft.nic;
+  draft.vehicle = draft.vehicle.toUpperCase().replace(/\s+/g, ' ');
+  draft.consent = $('consent').checked;
+}
+function fillDetails() {
+  ['fullName', 'nic', 'vehicle', ...DATES].forEach((k) => { $(k).value = draft[k] || ''; });
+  $('consent').checked = !!draft.consent;
+  DATES.forEach((k) => { $(k).min = today(); });
+}
+// ஒரு திரையில் உள்ள தவறுகள்: [[புலம், செய்தி], ...]
+function check(s) {
+  const e = [];
+  if (s === 'who') {
+    if ((draft.fullName || '').length < 3) e.push(['fullName', 'eName']);
+    if (!normNic(draft.nic || '')) e.push(['nic', 'eNic']);
+  } else if (s === 'vehicle') {
+    if (!normPlate(draft.vehicle || '')) e.push(['vehicle', 'eVehicle']);
+  } else if (s === 'dates') {
+    DATES.forEach((k) => {
+      if (!/^20\d\d-\d\d-\d\d$/.test(draft[k] || '')) e.push([k, 'eDate']);
+      else if (draft[k] < today()) e.push([k, 'eExpired']);
+      else if (+draft[k].slice(0, 4) > +today().slice(0, 4) + 29) e.push([k, 'eDate']);   // தவறாக எழுதிய ஆண்டு (விதிகளின் வரம்பு 30 ஆண்டுகள்)
+    });
+  } else if (s === 'review') {
+    if (!draft.consent) e.push(['consent', 'eConsent']);
+  } else if (s === 'photos' && photosDone() < ITEMS.length) e.push(['grid', null]);
+  return e;
+}
+$('form').addEventListener('change', (ev) => {
+  const f = ev.target.closest('.field'); if (f) f.classList.remove('bad');       // திருத்தியதும் பழைய செய்தி மறையும்
+  if (user && !status) { readDetails(); saveDraft(); }
+  setErr(null);
+});
+
+/* ===== படி 5: படங்கள் ===== */
+const tiles = {};
+ITEMS.forEach((k) => {
+  const b = document.createElement('button'); b.type = 'button'; b.id = 'doc-' + k;
+  b.innerHTML = '<span class="top"><img alt="" hidden><span class="mark"></span></span><span class="name"></span>';
+  b.addEventListener('click', () => openSheet(k));
+  tiles[k] = { b, img: b.querySelector('img'), mark: b.querySelector('.mark'), name: b.querySelector('.name') };
+  $('grid').append(b);
+});
+function renderTile(k) {
+  const p = photos[k], { b, img, mark: m, name } = tiles[k], bad = p.state === 'fail' || p.state === 'bad', run = p.state === 'prep' || p.state === 'up';
+  b.className = 'tile' + (p.state === 'ok' ? ' ok' : bad ? ' fail' : run ? ' busy' : '');
+  m.className = 'mark' + (p.state === 'ok' ? ' tick' : '');
+  m.textContent = p.state === 'ok' ? '' : bad ? '!' : run ? p.pct + '%' : '+';
+  name.textContent = t(k);
+  img.hidden = !p.thumb; if (p.thumb && img.src !== p.thumb) img.src = p.thumb;
+}
+function renderPhotos() {
+  ITEMS.forEach(renderTile);
+  $('photos-title').textContent = t('photosTitle', { n: photosDone() });
+  if (sheetItem) { $('sheet-title').textContent = t(sheetItem); $('again').hidden = photos[sheetItem].state !== 'fail'; }
+}
+function openSheet(k) {
+  sheetItem = k;
+  $('f-cam').setAttribute('capture', k === 'selfie' ? 'user' : 'environment');
+  render(); $('sheet').showModal();
+}
+$('cam').addEventListener('click', () => $('f-cam').click());
+$('gal').addEventListener('click', () => $('f-gal').click());
+$('again').addEventListener('click', () => { const k = sheetItem; $('sheet').close(); if (photos[k].state === 'fail') upload(k); });
+$('close').addEventListener('click', () => $('sheet').close());
+$('sheet').addEventListener('click', (ev) => { if (ev.target === $('sheet')) $('sheet').close(); });
+['f-cam', 'f-gal'].forEach((id) => $(id).addEventListener('change', (ev) => {
+  const f = ev.target.files[0]; $('sheet').close();
+  if (f && sheetItem) takePhoto(sheetItem, f);
+  ev.target.value = '';
+}));
+
+function loadImage(file) {
+  return new Promise((ok, no) => {
+    const url = URL.createObjectURL(file), img = new Image();
+    img.onload = () => ok({ img, url });
+    img.onerror = () => { URL.revokeObjectURL(url); no(new Error('decode')); };
+    img.src = url;
+  });
+}
+function draw(img, max) {
+  const r = Math.min(1, max / Math.max(img.naturalWidth, img.naturalHeight)), c = document.createElement('canvas');
+  c.width = Math.max(1, Math.round(img.naturalWidth * r)); c.height = Math.max(1, Math.round(img.naturalHeight * r));
+  const x = c.getContext('2d'); x.fillStyle = '#fff'; x.fillRect(0, 0, c.width, c.height);
+  x.drawImage(img, 0, 0, c.width, c.height); return c;
+}
+// கைபேசியிலேயே சிறிதாக்குதல். மீண்டும் வரைவதால் படத்தில் மறைந்துள்ள GPS தகவலும் நீங்கும்.
+async function compress(file) {
+  const { img, url } = await loadImage(file);
+  try {
+    let blob = null;
+    for (const [max, q] of [[1600, .75], [1600, .6], [1280, .6], [1024, .5]]) {
+      const c = draw(img, max);
+      blob = await new Promise((r) => c.toBlob(r, 'image/jpeg', q));
+      c.width = c.height = 0;
+      if (!blob) throw new Error('encode');
+      if (blob.size < 1024 * 1024) break;
+    }
+    return { blob, thumb: draw(img, 160).toDataURL('image/jpeg', .7) };
+  } finally { URL.revokeObjectURL(url); }
+}
+let chain = Promise.resolve();     // ஒரே நேரத்தில் ஒரு படம் மட்டும் சுருக்கப்படும் (குறைந்த நினைவகக் கைபேசிகள்)
+function takePhoto(k, file) {
+  const old = photos[k], run = old.run + 1;
+  photos[k] = { state: 'prep', pct: 0, run };
+  if (old.task) old.task.cancel();
+  draft.photos = (draft.photos || []).filter((x) => x !== k); saveDraft();
+  render();
+  chain = chain.then(async () => {
+    if (photos[k].run !== run) return;
+    try {
+      const r = await compress(file);
+      if (photos[k].run !== run) return;
+      photos[k].blob = r.blob; photos[k].thumb = r.thumb; upload(k);
+    } catch (e) { if (photos[k].run === run) { photos[k].state = 'bad'; render(); } }
+  });
+}
+function upload(k) {
+  const p = photos[k], mine = () => photos[k] === p && user;
+  p.state = 'up'; p.pct = 0; render();
+  const task = fb.uploadBytesResumable(fb.ref(fb.storage, 'driver_docs/' + user.uid + '/' + k + '.jpg'), p.blob, { contentType: 'image/jpeg' });
+  p.task = task;
+  task.on('state_changed',
+    (s) => { if (mine()) { p.pct = Math.round(100 * s.bytesTransferred / s.totalBytes); renderTile(k); } },
+    (e) => { p.task = null; if (mine()) { console.warn('upload', k, e.code); p.state = 'fail'; render(); } },
+    () => {
+      p.task = null; if (!mine()) return;
+      p.state = 'ok'; p.blob = null;
+      draft.photos = [...new Set([...(draft.photos || []), k])]; saveDraft();
+      render();
+    });
+}
+
+/* ===== படி 6: அனுப்புதல். 4 ஆவணங்கள் ஒரே தொகுப்பாக ===== */
+async function submit() {
+  if (go('review') !== 'review') return;           // எ.கா. நேற்று சரியாக இருந்த திகதி இன்று முடிந்திருந்தால்
+  const errs = check('review');                    // சம்மதம் இல்லாமல் எதுவும் அனுப்பப்படாது
+  if (errs.length) { mark(errs); return; }
+  if (!navigator.onLine) { setErr('eNet'); return; }
+  setBusy(true);
+  const uid = user.uid, phone = user.phoneNumber, nic = normNic(draft.nic), plate = normPlate(draft.vehicle);
+  const endOfDay = (d) => fb.Timestamp.fromDate(new Date(d + 'T23:59:59+05:30'));
+  let failed = null;
+  try {
+    const b = fb.writeBatch(fb.db);
+    b.set(fb.doc(fb.db, 'drivers', uid), {
+      phone, fullName: draft.fullName, nic, nicKey: nicKey(nic), plate, plateDisplay: draft.vehicle,
+      licenceExpiry: endOfDay(draft.licenceExpiry), revenueExpiry: endOfDay(draft.revenueExpiry), insuranceExpiry: endOfDay(draft.insuranceExpiry),
+      consentVersion: CONSENT_VERSION, docs: ITEMS, status: 'pending', createdAt: fb.serverTimestamp()
+    });
+    b.set(fb.doc(fb.db, 'phones', phone), { uid });
+    b.set(fb.doc(fb.db, 'nics', nicKey(nic)), { uid });
+    b.set(fb.doc(fb.db, 'vehicles', plate), { uid });
+    await b.commit();
+  } catch (e) {
+    console.warn('submit', e.code);
+    failed = e.code === 'permission-denied' ? 'eRefused' : errKey(e);
+    // பதில் வரும் முன் இணையம் துண்டித்திருந்தால், விண்ணப்பம் ஏற்கனவே சேமிக்கப்பட்டிருக்கலாம்
+    try { if ((await fb.getDoc(fb.doc(fb.db, 'drivers', uid))).exists()) failed = null; } catch (x) {}
+  }
+  busy = false;
+  if (failed) setErr(failed); else route();
+}
+
+/* ===== தொடக்கம் ===== */
+all('.lang button').forEach((b) => b.addEventListener('click', () => {
+  lang = b.dataset.lang;
+  try { localStorage.setItem(LANG_KEY, lang); } catch (e) {}
+  render();
+}));
+fitView();
+show('loading');
+try { fb = await import('./firebase-init.js'); fb.onAuthStateChanged(fb.auth, onUser); }
+catch (e) { console.warn('load', e); problem('eNet'); }
+</script>
+</body>
+</html>

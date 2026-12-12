@@ -1,0 +1,10 @@
+node_modules/
+*-debug.log
+.firebase/
+service-account*.json
+*serviceAccount*.json
+*firebase-adminsdk*.json
+.env
+.env.*
+emulator-data/
+firebase-export-*/
