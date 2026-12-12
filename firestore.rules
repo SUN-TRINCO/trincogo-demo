@@ -12,6 +12,12 @@ rules_version = '2';
 //    nics/{எண்}        "இந்த NIC பயன்பாட்டில் உள்ளது" என்ற பூட்டு
 //    vehicles/{எண்}    "இந்த வாகனம் பயன்பாட்டில் உள்ளது" என்ற பூட்டு
 //
+//  நிர்வாகியின் முடிவால் உருவாகுபவை (ஓட்டுநரால் எழுத முடியாது):
+//    counters/drivers          கடைசியாகக் கொடுத்த ஓட்டுநர் எண் { last: 12 }
+//    numbers/{TG0012}          அந்த எண் யாருக்குக் கொடுக்கப்பட்டது. எப்போதும் நீக்க முடியாது.
+//    rejections/{uid}          கடைசி நிராகரிப்பின் காரணம் (அந்த ஓட்டுநர் படிக்கலாம்)
+//    rejections/{uid}/history  எல்லா நிராகரிப்புகளின் வரலாறு (நிர்வாகிக்கு மட்டும்)
+//
 //  சொற்கள்:
 //    request.auth            யார் கேட்கிறார் (உள்நுழையாதவருக்கு null)
 //    request.resource.data   எழுத முயலும் புதிய தரவு
@@ -28,9 +34,16 @@ service cloud.firestore {
       return request.auth != null;
     }
 
-    // இந்த uid இவருடையதா?
+    // இவர் தொலைபேசி OTP மூலம் உள்நுழைந்தவரா?
+    // நிர்வாகிக்காக மின்னஞ்சல் உள்நுழைவு இயக்கப்பட்டுள்ளது. வெளியாள் ஒருவர் மின்னஞ்சல் கணக்கு
+    // உருவாக்கினாலும், ஓட்டுநர் செய்யும் எதையும் அவரால் செய்ய முடியாது.
+    function isDriver() {
+      return signedIn() && 'phone_number' in request.auth.token;
+    }
+
+    // இந்த uid இவருடையதா? (OTP மூலம் வந்தவர் மட்டும்)
     function isMe(uid) {
-      return signedIn() && request.auth.uid == uid;
+      return isDriver() && request.auth.uid == uid;
     }
 
     // இவர் நிர்வாகியா? (admins/{uid} ஆவணம் இருந்தால் நிர்வாகி)
@@ -106,10 +119,10 @@ service cloud.firestore {
         && d.plateDisplay is string && d.plateDisplay.size() <= 16 && sameVehicle(d.plateDisplay, d.plate)
         // மூன்று காலாவதித் திகதிகள்
         && validExpiry(d.licenceExpiry) && validExpiry(d.revenueExpiry) && validExpiry(d.insuranceExpiry)
-        // சம்மதித்த வாசகத்தின் பதிப்பு எண்
-        && d.consentVersion is int && d.consentVersion >= 1 && d.consentVersion <= 1000
-        // எட்டுப் படங்களின் பட்டியல், இதே வரிசையில்
-        && d.docs == ['selfie', 'nic_front', 'nic_back', 'licence_front', 'licence_back', 'cr', 'revenue_licence', 'insurance']
+        // சம்மதித்த வாசகத்தின் பதிப்பு எண். 2 = வாகனப் படமும் வைக்கப்படும் என்ற வாசகம்; அதற்கு முந்தையது செல்லாது
+        && d.consentVersion is int && d.consentVersion >= 2 && d.consentVersion <= 1000
+        // ஒன்பது படங்களின் பட்டியல், இதே வரிசையில்
+        && d.docs == ['selfie', 'nic_front', 'nic_back', 'licence_front', 'licence_back', 'cr', 'revenue_licence', 'insurance', 'vehicle_front']
         // புதிய விண்ணப்பம் எப்போதும் "pending"; தனக்குத் தானே அனுமதி கொடுக்க முடியாது
         && d.status == 'pending'
         // நேரத்தை வழங்கியே போடும்; ஓட்டுநர் பொய் நேரம் போட முடியாது
@@ -130,9 +143,75 @@ service cloud.firestore {
 
     // பூட்டில் { uid } மட்டுமே இருக்க வேண்டும், அது இவருடைய uid ஆகவே இருக்க வேண்டும்
     function validLock() {
-      return signedIn()
+      return isDriver()
         && request.resource.data.keys().hasOnly(['uid'])
         && request.resource.data.uid == request.auth.uid;
+    }
+
+    // பூட்டை விடுவித்தல் (நீக்குதல்): நிர்வாகி மட்டும், அதன் விண்ணப்பமும் அதே தொகுப்பில் நீங்கினால் மட்டும்.
+    // அதனால் விண்ணப்பம் இருக்கும்போது அதன் எண்ணைத் தவறுதலாக வேறொருவருக்கு விடுவிக்க முடியாது.
+    // (resource == null: பூட்டு ஏற்கனவே இல்லை என்றால் தடையில்லை)
+    function canFreeLock() {
+      return isAdmin()
+        && (resource == null || !existsAfter(/databases/$(database)/documents/drivers/$(resource.data.uid)));
+    }
+
+    // ---------- ஓட்டுநர் எண்: TG0001, TG0002, ... ----------
+
+    // எண்ணை நான்கு இலக்கமாக எழுது: 7 -> TG0007. 9999-க்குப் பிறகு TG10000 என்று தொடரும்.
+    function numberText(n) {
+      return (n < 10 ? 'TG000' : n < 100 ? 'TG00' : n < 1000 ? 'TG0' : 'TG') + string(n);
+    }
+
+    // இதுவரை கொடுத்த கடைசி எண் (இன்னும் யாருக்கும் கொடுக்கவில்லை என்றால் 0)
+    function lastNumber() {
+      return exists(/databases/$(database)/documents/counters/drivers)
+        ? get(/databases/$(database)/documents/counters/drivers).data.last : 0;
+    }
+
+    // இந்தத் தொகுப்பில் எண்ணி சரியாக ஒன்று மட்டும் கூடுகிறதா, இதுதான் அந்தப் புதிய எண்ணா?
+    function isNextNumber(no) {
+      let after = getAfter(/databases/$(database)/documents/counters/drivers).data.last;
+      return after == lastNumber() + 1 && no == numberText(after);
+    }
+
+    // ---------- நிர்வாகியின் முடிவுகள் ----------
+
+    // ஏற்றல்: "pending" ஆக இருந்தது "approved" ஆகிறது, கூடவே அடுத்த ஓட்டுநர் எண்.
+    // அந்த எண் numbers-இல் இவர் பெயரில் அதே தொகுப்பில் பதிவாக வேண்டும்.
+    function approves(uid) {
+      let d = request.resource.data;
+      let changed = d.diff(resource.data).affectedKeys();
+      return resource.data.status == 'pending' && d.status == 'approved'
+        && changed.hasOnly(['status', 'driverNo', 'decidedAt']) && changed.hasAll(['status', 'driverNo', 'decidedAt'])
+        && resource.data.docs.size() == 9
+        && d.decidedAt == request.time
+        && isNextNumber(d.driverNo)
+        && getAfter(/databases/$(database)/documents/numbers/$(d.driverNo)).data.uid == uid;
+    }
+
+    // காரணங்கள்: இந்தப் பட்டியலிலிருந்து ஒன்று அல்லது பல (trincogo-config.js-இன் REJECT_REASONS)
+    function validReasons(r) {
+      return r is list && r.size() >= 1 && r.size() <= 6
+        && r.hasOnly(['photo', 'mismatch', 'expired', 'plate', 'document', 'other']);
+    }
+
+    // நிராகரித்தல்: "pending" ஆக இருந்தது "rejected" ஆகிறது. காரணம் கட்டாயம், வரலாறும் அதே தொகுப்பில்.
+    function rejects(uid) {
+      let d = request.resource.data;
+      let changed = d.diff(resource.data).affectedKeys();
+      return resource.data.status == 'pending' && d.status == 'rejected'
+        && changed.hasOnly(['status', 'reasons', 'decidedAt']) && changed.hasAll(['status', 'reasons', 'decidedAt'])
+        && validReasons(d.reasons)
+        && d.decidedAt == request.time
+        && getAfter(/databases/$(database)/documents/rejections/$(uid)).data.decidedAt == request.time;
+    }
+
+    // ஏற்றவரின் 7 ஆவணப் படங்களும் நீக்கப்பட்டன என்ற குறிப்பு
+    function marksPhotosDeleted() {
+      return resource.data.status == 'approved'
+        && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['photosDeleted'])
+        && request.resource.data.photosDeleted == true;
     }
 
     // ---------- ஓட்டுநர் விண்ணப்பங்கள் ----------
@@ -150,18 +229,86 @@ service cloud.firestore {
         && lockIsMine('nics', request.resource.data.nicKey)
         && lockIsMine('vehicles', request.resource.data.plate);
 
-      // மாற்றுதல்: நிர்வாகி மட்டும், status-ஐ மட்டும், approved அல்லது rejected என்று மட்டும்.
-      // ஓட்டுநருக்கு இந்த அனுமதி இல்லை, அதனால் அனுப்பிய பின் திருத்த முடியாது.
-      allow update: if isAdmin()
-        && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['status'])
-        && request.resource.data.status in ['approved', 'rejected'];
+      // மாற்றுதல்: நிர்வாகி மட்டும், மேலே உள்ள மூன்று வழிகளில் மட்டும். பெயர், NIC போன்றவற்றை நிர்வாகியும் மாற்ற முடியாது.
+      // ஓட்டுநருக்கு இந்த அனுமதி இல்லை, அதனால் அனுப்பிய பின் திருத்தவோ தனக்குத் தானே எண் போடவோ முடியாது.
+      allow update: if isAdmin() && (approves(uid) || rejects(uid) || marksPhotosDeleted());
 
-      // நீக்குதல்: யாருக்கும் அனுமதி எழுதப்படவில்லை, அதனால் மறுப்பு
+      // நீக்குதல்: நிர்வாகி மட்டும், மூன்று பூட்டுகளும் அதே தொகுப்பில் நீங்கினால் மட்டும் (அனாதைப் பூட்டுகள் வராது)
+      allow delete: if isAdmin()
+        && !existsAfter(/databases/$(database)/documents/phones/$(resource.data.phone))
+        && !existsAfter(/databases/$(database)/documents/nics/$(resource.data.nicKey))
+        && !existsAfter(/databases/$(database)/documents/vehicles/$(resource.data.plate));
+    }
+
+    // ---------- ஓட்டுநர் எண்கள் ----------
+    // எண்ணி: நிர்வாகி மட்டும், ஒவ்வொரு முறையும் 1 மட்டும் கூட்டலாம், அந்த எண் அதே தொகுப்பில் ஒருவருக்குக் கொடுக்கப்பட வேண்டும்.
+    // குறைக்கவோ நீக்கவோ யாராலும் முடியாது.
+    match /counters/drivers {
+      allow get: if isAdmin();
+      allow create, update: if isAdmin()
+        && request.resource.data.keys().hasOnly(['last'])
+        && request.resource.data.last == lastNumber() + 1
+        && existsAfter(/databases/$(database)/documents/numbers/$(numberText(request.resource.data.last)));
+    }
+
+    // கொடுத்த எண்: ஒருமுறை மட்டுமே உருவாகும். மாற்றவும் நீக்கவும் அனுமதி எழுதப்படவில்லை.
+    // அதனால் ஓட்டுநர் நீக்கப்பட்டாலும் அந்த எண் வேறொருவருக்குப் போகாது.
+    match /numbers/{no} {
+      allow read: if isAdmin();
+      allow create: if isAdmin()
+        && request.resource.data.keys().hasOnly(['uid', 'by', 'at'])
+        && request.resource.data.by == request.auth.uid
+        && request.resource.data.at == request.time
+        && isNextNumber(no)
+        && getAfter(/databases/$(database)/documents/drivers/$(request.resource.data.uid)).data.driverNo == no;
+    }
+
+    // ---------- நிராகரிப்புகள் ----------
+    match /rejections/{uid} {
+      // படித்தல்: தன் காரணத்தை மட்டும் அந்த ஓட்டுநர்; எல்லாவற்றையும் நிர்வாகி. ஓட்டுநருக்கு எழுத அனுமதி இல்லை.
+      allow get: if isMe(uid) || isAdmin();
+      allow list: if isAdmin();
+
+      // எழுதுதல்: நிர்வாகி, விண்ணப்பத்தை நிராகரிக்கும் அதே தொகுப்பில் மட்டும், அதே காரணங்களுடன்
+      allow create, update: if isAdmin()
+        && request.resource.data.keys().hasOnly(['reasons', 'decidedAt', 'fullName', 'plateDisplay'])
+        && request.resource.data.decidedAt == request.time
+        && rejectedNow(uid, request.resource.data);
+
+      // நீக்குதல்: நிர்வாகி, "முழுமையாக நீக்கு" செய்யும்போது (விண்ணப்பமும் இருக்கக் கூடாது)
+      allow delete: if isAdmin() && !existsAfter(/databases/$(database)/documents/drivers/$(uid));
+
+      // ஒவ்வொரு நிராகரிப்பும் தனி ஆவணம். குறிப்பு (note) இங்கே மட்டும்; ஓட்டுநருக்குத் தெரியாது.
+      match /history/{id} {
+        allow read: if isAdmin();
+        allow create: if isAdmin()
+          && request.resource.data.keys().hasOnly(['fullName', 'phone', 'nic', 'plateDisplay', 'reasons', 'note', 'by', 'decidedAt'])
+          && request.resource.data.by == request.auth.uid
+          && request.resource.data.note is string && request.resource.data.note.size() <= 300
+          && request.resource.data.decidedAt == request.time
+          && rejectedNow(uid, request.resource.data)
+          && request.resource.data.phone == driverAfter(uid).phone
+          && request.resource.data.nic == driverAfter(uid).nic;
+        allow delete: if isAdmin() && !existsAfter(/databases/$(database)/documents/rejections/$(uid));
+      }
+    }
+
+    // தொகுப்பு முடிந்த பிறகு அந்த ஓட்டுநரின் விண்ணப்பம்
+    function driverAfter(uid) {
+      return getAfter(/databases/$(database)/documents/drivers/$(uid)).data;
+    }
+
+    // அந்த விண்ணப்பம் இப்போதுதான் நிராகரிக்கப்படுகிறதா, விவரங்கள் பொருந்துகின்றனவா?
+    function rejectedNow(uid, r) {
+      let d = driverAfter(uid);
+      return d.status == 'rejected' && d.decidedAt == request.time
+        && r.reasons == d.reasons && r.fullName == d.fullName && r.plateDisplay == d.plateDisplay;
     }
 
     // ---------- பூட்டு ஆவணங்கள் ----------
     // மூன்றிலும் ஒரே முறை: "create" மட்டும் உண்டு. ஏற்கனவே உள்ள பூட்டின் மேல் எழுதுவது "update" ஆகிவிடும்,
-    // அதற்கு அனுமதி இல்லை. இப்படித்தான் ஒரே எண் இரண்டாவது முறை தடுக்கப்படுகிறது. நீக்கவும் முடியாது.
+    // அதற்கு அனுமதி இல்லை. இப்படித்தான் ஒரே எண் இரண்டாவது முறை தடுக்கப்படுகிறது.
+    // நீக்குதல் (விடுவித்தல்): நிர்வாகி மட்டும், விண்ணப்பத்துடன் சேர்த்து (canFreeLock).
     //
     // படித்தல்: NIC, வாகனம் இரண்டிலும் "get" மட்டும் (எண்ணை முழுமையாக அறிந்தவர் "இது பதிவில் உள்ளதா?" என்று கேட்கலாம்).
     // "list" இல்லை, அதனால் யாரும் எல்லா எண்களின் பட்டியலைப் பெற முடியாது. பூட்டில் uid தவிர வேறு விவரமும் இல்லை.
@@ -170,20 +317,23 @@ service cloud.firestore {
     // பக்கம் இதைப் படிக்கத் தேவையில்லை (OTP போதும்), அதனால் படிக்க அனுமதி இல்லை.
     match /phones/{phone} {
       allow create: if validLock() && myApplicationAfter().phone == phone;
+      allow delete: if canFreeLock();
     }
 
     // NIC பூட்டு: என் விண்ணப்பத்தின் 12 இலக்க NIC ஆக இருக்க வேண்டும்
     match /nics/{nicKey} {
-      // உள்நுழைந்தவர் ஒரு NIC-ஐ மட்டும் கேட்டுப் பார்க்கலாம் (படி 2)
-      allow get: if signedIn();
+      // OTP மூலம் உள்நுழைந்தவர் ஒரு NIC-ஐ மட்டும் கேட்டுப் பார்க்கலாம் (படி 2)
+      allow get: if isDriver();
       allow create: if validLock() && myApplicationAfter().nicKey == nicKey;
+      allow delete: if canFreeLock();
     }
 
     // வாகனப் பூட்டு: என் விண்ணப்பத்தின் வாகன எண்ணாக இருக்க வேண்டும்
     match /vehicles/{plate} {
-      // உள்நுழைந்தவர் ஒரு வாகன எண்ணை மட்டும் கேட்டுப் பார்க்கலாம் (படி 3)
-      allow get: if signedIn();
+      // OTP மூலம் உள்நுழைந்தவர் ஒரு வாகன எண்ணை மட்டும் கேட்டுப் பார்க்கலாம் (படி 3)
+      allow get: if isDriver();
       allow create: if validLock() && myApplicationAfter().plate == plate;
+      allow delete: if canFreeLock();
     }
 
     // ---------- நிர்வாகிகள் ----------

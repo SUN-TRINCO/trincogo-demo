@@ -16,9 +16,9 @@ service firebase.storage {
 
     // ---------- பொதுவான கேள்விகள் ----------
 
-    // இந்த uid இவருடையதா?
+    // இந்த uid இவருடையதா? தொலைபேசி OTP மூலம் உள்நுழைந்தவர் மட்டும்; மின்னஞ்சல் கணக்கால் படம் அனுப்ப முடியாது.
     function isMe(uid) {
-      return request.auth != null && request.auth.uid == uid;
+      return request.auth != null && 'phone_number' in request.auth.token && request.auth.uid == uid;
     }
 
     // இவர் நிர்வாகியா? (Firestore-இல் admins/{uid} ஆவணம் இருந்தால் நிர்வாகி)
@@ -32,10 +32,10 @@ service firebase.storage {
       return firestore.exists(/databases/(default)/documents/drivers/$(uid));
     }
 
-    // அனுமதிக்கப்பட்ட 8 பெயர்கள் மட்டும்
+    // அனுமதிக்கப்பட்ட 9 பெயர்கள் மட்டும்
     function validName(item) {
       return item in ['selfie.jpg', 'nic_front.jpg', 'nic_back.jpg', 'licence_front.jpg',
-                      'licence_back.jpg', 'cr.jpg', 'revenue_licence.jpg', 'insurance.jpg'];
+                      'licence_back.jpg', 'cr.jpg', 'revenue_licence.jpg', 'insurance.jpg', 'vehicle_front.jpg'];
     }
 
     // JPEG அல்லது PNG படம் மட்டும், காலியாக இல்லாதது, 2 MB-க்குக் குறைவு
@@ -57,6 +57,15 @@ service firebase.storage {
 
       // நீக்குதல்: தன் படத்தை மட்டும், விண்ணப்பம் அனுப்பும் முன் மட்டும்
       allow delete: if isMe(uid) && validName(item) && !alreadySent(uid);
+
+      // நிர்வாகி நீக்கலாம்: முடிவுக்குப் பின் ஆவணப் படங்கள், பாதியில் விட்டவர்களின் படங்கள், சோதனை விண்ணப்பங்கள்.
+      // ஆனால் நிர்வாகியாலும் புதிய படம் சேர்க்கவோ மாற்றவோ முடியாது.
+      allow delete: if isAdmin();
+    }
+
+    // கோப்புறைகளின் பட்டியல் ("பாதியில் விட்டவர்கள்" பகுதிக்கு): நிர்வாகி மட்டும்
+    match /driver_docs/{all=**} {
+      allow list: if isAdmin();
     }
 
     // ---------- மற்ற எல்லாம் ----------

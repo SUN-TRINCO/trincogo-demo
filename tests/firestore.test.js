@@ -19,7 +19,7 @@ after(() => env?.cleanup());
 
 const A = { uid: 'driverA', phone: '+94770000001', nic: '901234567V', nicKey: '199012304567', plate: 'ABC1234' };
 const B = { uid: 'driverB', phone: '+94770000002', nic: '197812345678', nicKey: '197812345678', plate: '2034567' };
-const ITEMS = ['selfie', 'nic_front', 'nic_back', 'licence_front', 'licence_back', 'cr', 'revenue_licence', 'insurance'];
+const ITEMS = ['selfie', 'nic_front', 'nic_back', 'licence_front', 'licence_back', 'cr', 'revenue_licence', 'insurance', 'vehicle_front'];
 const days = (n) => Timestamp.fromMillis(Date.now() + n * 86400000);
 
 const dbOf = (p) => env.authenticatedContext(p.uid, { phone_number: p.phone }).firestore();
@@ -30,7 +30,7 @@ function application(p, over = {}) {
   return {
     phone: p.phone, fullName: 'Test Driver', nic: p.nic, nicKey: p.nicKey, plate: p.plate, plateDisplay: p.plate,
     licenceExpiry: days(100), revenueExpiry: days(200), insuranceExpiry: days(300),
-    consentVersion: 1, docs: ITEMS, status: 'pending', createdAt: serverTimestamp(), ...over
+    consentVersion: 2, docs: ITEMS, status: 'pending', createdAt: serverTimestamp(), ...over
   };
 }
 // register.html செய்வது போலவே: 4 ஆவணங்கள் ஒரே தொகுப்பில். skip: விட வேண்டிய ஆவணங்கள்
@@ -175,8 +175,8 @@ test('தவறான தரவு: ஒவ்வொரு புலமும் 
     'காட்டும் எண் வேறு': { plateDisplay: 'XYZ-9999' }, 'காட்டும் எண் நீளம்': { plateDisplay: 'EP   ABC  -  1234' },
     'காலாவதி: சாரதி': { licenceExpiry: days(-1) }, 'காலாவதி: வருமானம்': { revenueExpiry: days(-1) }, 'காலாவதி: காப்புறுதி': { insuranceExpiry: days(-1) },
     'திகதி எழுத்தாக': { licenceExpiry: '2030-01-01' }, 'திகதி மிகத் தொலைவு': { licenceExpiry: days(20000) },
-    'சம்மதம் 0': { consentVersion: 0 }, 'சம்மதம் எழுத்தாக': { consentVersion: '1' },
-    'படங்கள் 7': { docs: ITEMS.slice(1) }, 'படங்கள் வேறு பெயர்': { docs: [...ITEMS.slice(1), 'virus'] },
+    'சம்மதம் 0': { consentVersion: 0 }, 'பழைய சம்மதம் 1': { consentVersion: 1 }, 'சம்மதம் எழுத்தாக': { consentVersion: '2' },
+    'படங்கள் 8 (முகம் இல்லை)': { docs: ITEMS.slice(1) }, 'படங்கள் 8 (வாகனம் இல்லை)': { docs: ITEMS.slice(0, -1) }, 'படங்கள் வேறு பெயர்': { docs: [...ITEMS.slice(1), 'virus'] },
     'பொய் நேரம்': { createdAt: days(-5) }, 'கூடுதல் புலம்': { isAdmin: true }
   };
   for (const [name, over] of Object.entries(bad)) {
@@ -197,32 +197,185 @@ async function assert(p, name) { try { await p; } catch (e) { throw new Error(na
 test('உள்நுழையாதவர்: எல்லாம் மறுப்பு', async () => {
   await assertSucceeds(apply(A));
   const db = env.unauthenticatedContext().firestore();
-  for (const path of ['drivers/' + A.uid, 'phones/' + A.phone, 'nics/' + A.nicKey, 'vehicles/' + A.plate, 'admins/boss', 'anything/x']) {
+  for (const path of ['drivers/' + A.uid, 'phones/' + A.phone, 'nics/' + A.nicKey, 'vehicles/' + A.plate, 'admins/boss', 'counters/drivers', 'numbers/TG0001', 'rejections/' + A.uid, 'anything/x']) {
     await assertFails(getDoc(doc(db, path)));
     await assertFails(setDoc(doc(db, path), { uid: A.uid }));
     await assertFails(deleteDoc(doc(db, path)));
   }
-  for (const c of ['drivers', 'phones', 'nics', 'vehicles', 'admins']) await assertFails(getDocs(collection(db, c)));
+  for (const c of ['drivers', 'phones', 'nics', 'vehicles', 'admins', 'numbers', 'rejections']) await assertFails(getDocs(collection(db, c)));
   await assertFails(apply(B, { db }));
 });
 
-test('நிர்வாகி: எல்லா விண்ணப்பங்களையும் பார்க்க, ஏற்க, நிராகரிக்க முடியும்', async () => {
-  await assertSucceeds(apply(A)); await assertSucceeds(apply(B)); await makeAdmin();
-  const db = adminDb();
+// ===== நிர்வாகியின் முடிவுகள் (admin.html செய்வது போலவே) =====
+const tg = (n) => 'TG' + String(n).padStart(4, '0');
+const admin = async () => { await makeAdmin(); return adminDb(); };
+const force = (path, data) => env.withSecurityRulesDisabled((c) => setDoc(doc(c.firestore(), path), data, { merge: true }));
+// skip: விட வேண்டிய ஆவணங்கள். n: கொடுக்கும் எண்
+function approve(db, uid, n, { skip = [], driver = {}, number = {}, last = n, no = tg(n) } = {}) {
+  const b = writeBatch(db);
+  if (!skip.includes('counter')) b.set(doc(db, 'counters/drivers'), { last });
+  if (!skip.includes('number')) b.set(doc(db, 'numbers', no), { uid, by: 'boss', at: serverTimestamp(), ...number });
+  if (!skip.includes('driver')) b.update(doc(db, 'drivers', uid), { status: 'approved', driverNo: no, decidedAt: serverTimestamp(), ...driver });
+  return b.commit();
+}
+function reject(db, p, { skip = [], driver = {}, latest = {}, entry = {}, id = 'h1', reasons = ['photo', 'expired'] } = {}) {
+  const b = writeBatch(db), decidedAt = serverTimestamp();
+  if (!skip.includes('driver')) b.update(doc(db, 'drivers', p.uid), { status: 'rejected', reasons, decidedAt, ...driver });
+  if (!skip.includes('latest')) b.set(doc(db, 'rejections', p.uid), { reasons, decidedAt, fullName: 'Test Driver', plateDisplay: p.plate, ...latest });
+  if (!skip.includes('entry')) b.set(doc(db, 'rejections', p.uid, 'history', id), { fullName: 'Test Driver', phone: p.phone, nic: p.nic, plateDisplay: p.plate, reasons, note: 'ரகசியக் குறிப்பு', by: 'boss', decidedAt, ...entry });
+  return b.commit();
+}
+function remove(db, p, { skip = [], rejections = false, history = [] } = {}) {
+  const b = writeBatch(db);
+  for (const x of ['drivers/' + p.uid, 'phones/' + p.phone, 'nics/' + p.nicKey, 'vehicles/' + p.plate]) if (!skip.includes(x.split('/')[0])) b.delete(doc(db, x));
+  if (rejections) b.delete(doc(db, 'rejections', p.uid));
+  history.forEach((h) => b.delete(doc(db, 'rejections', p.uid, 'history', h)));
+  return b.commit();
+}
+
+test('நிர்வாகி: எல்லா விண்ணப்பங்களையும் பார்க்கலாம், ஏற்றால் TG0001, TG0002 என்று வரிசையாக', async () => {
+  await assertSucceeds(apply(A)); await assertSucceeds(apply(B)); const db = await admin();
   const all = await assertSucceeds(getDocs(collection(db, 'drivers')));
   if (all.size !== 2) throw new Error('2 விண்ணப்பங்கள் வர வேண்டும்');
-  await assertSucceeds(getDoc(doc(db, 'drivers', A.uid)));
-  await assertSucceeds(updateDoc(doc(db, 'drivers', A.uid), { status: 'approved' }));
-  await assertSucceeds(updateDoc(doc(db, 'drivers', B.uid), { status: 'rejected' }));
+  await assertSucceeds(approve(db, A.uid, 1));
+  await assertSucceeds(approve(db, B.uid, 2));
+  const mine = (await assertSucceeds(getDoc(doc(dbOf(A), 'drivers', A.uid)))).data();      // ஓட்டுநருக்குத் தன் எண் தெரியும்
+  if (mine.driverNo !== 'TG0001' || mine.status !== 'approved') throw new Error('TG0001 வர வேண்டும்');
 });
 
-test('நிர்வாகி: status தவிர வேறெதையும் மாற்ற முடியாது, நீக்கவும் முடியாது', async () => {
-  await assertSucceeds(apply(A)); await makeAdmin();
-  const d = doc(adminDb(), 'drivers', A.uid);
-  await assertFails(updateDoc(d, { status: 'superstar' }));
-  await assertFails(updateDoc(d, { status: 'approved', fullName: 'Changed' }));
-  await assertFails(updateDoc(d, { note: 'x' }));
-  await assertFails(deleteDoc(d));
+test('ஓட்டுநர் எண்: ஒரே எண் இருவருக்கு, தாண்டிய எண், பழைய எண், தவறான வடிவம் எல்லாம் மறுப்பு', async () => {
+  await assertSucceeds(apply(A)); await assertSucceeds(apply(B)); const db = await admin();
+  await assertFails(approve(db, A.uid, 0)); await assertFails(approve(db, A.uid, 2));
+  for (const no of ['TG1', 'TG01', 'tg0001', 'TG00001', 'VIP']) await assert(assertFails(approve(db, A.uid, 1, { no })), no);
+  await assertFails(approve(db, A.uid, 1, { driver: { driverNo: 'TG0002' } }));
+  await assertSucceeds(approve(db, A.uid, 1));
+  await assertFails(approve(db, B.uid, 1)); await assertFails(approve(db, B.uid, 3));
+  await assertFails(approve(db, B.uid, 1, { skip: ['counter', 'number'] }));               // A-இன் எண்ணை B-க்கு மட்டும் எழுதுதல்
+  await assertFails(approve(db, A.uid, 2));                                                // ஏற்கனவே ஏற்றவருக்கு இரண்டாவது எண்
+  await assertSucceeds(approve(db, B.uid, 2));
+});
+
+test('ஓட்டுநர் எண்: ஒரே தொகுப்பில் இருவருக்கும் ஒரே எண் கொடுக்க முடியாது', async () => {
+  await assertSucceeds(apply(A)); await assertSucceeds(apply(B)); const db = await admin(), b = writeBatch(db);
+  b.set(doc(db, 'counters/drivers'), { last: 1 });
+  b.set(doc(db, 'numbers/TG0001'), { uid: A.uid, by: 'boss', at: serverTimestamp() });
+  for (const u of [A.uid, B.uid]) b.update(doc(db, 'drivers', u), { status: 'approved', driverNo: 'TG0001', decidedAt: serverTimestamp() });
+  await assertFails(b.commit());
+});
+
+test('ஓட்டுநர் எண்: எண்ணி, numbers, விண்ணப்பம் மூன்றும் சேர்ந்தே; ஒன்று விடுபட்டாலும் மறுப்பு', async () => {
+  await assertSucceeds(apply(A)); const db = await admin();
+  for (const skip of [['counter'], ['number'], ['driver'], ['counter', 'number'], ['number', 'driver'], ['counter', 'driver']]) await assert(assertFails(approve(db, A.uid, 1, { skip })), skip.join());
+  await assertFails(approve(db, A.uid, 1, { number: { uid: B.uid } }));
+  await assertFails(approve(db, A.uid, 1, { number: { by: 'someone' } }));
+  await assertFails(approve(db, A.uid, 1, { number: { at: days(-1) } }));
+  await assertFails(approve(db, A.uid, 1, { driver: { decidedAt: days(-1) } }));
+  await assertFails(approve(db, A.uid, 1, { driver: { fullName: 'Changed' } }));
+});
+
+test('ஓட்டுநர் எண்: நீக்கப்பட்ட ஓட்டுநரின் எண் மீண்டும் வராது; எண்ணியைக் குறைக்க, எண்களை நீக்க முடியாது', async () => {
+  await assertSucceeds(apply(A)); await assertSucceeds(apply(B)); const db = await admin();
+  await assertSucceeds(approve(db, A.uid, 1));
+  await assertSucceeds(remove(db, A));
+  await assertFails(deleteDoc(doc(db, 'numbers/TG0001'))); await assertFails(updateDoc(doc(db, 'numbers/TG0001'), { uid: B.uid }));
+  await assertFails(deleteDoc(doc(db, 'counters/drivers')));
+  for (const last of [0, 1, 2, -5, 100, '2']) await assert(assertFails(setDoc(doc(db, 'counters/drivers'), { last })), 'last ' + last);
+  await assertFails(approve(db, B.uid, 1));
+  await assertSucceeds(approve(db, B.uid, 2));
+  await assertSucceeds(apply(A)); await assertSucceeds(approve(db, A.uid, 3));              // நீக்கப்பட்டவர் மீண்டும் வந்தால் புதிய எண்
+});
+
+test('ஓட்டுநர் எண்: 9→10, 99→100, 999→1000, 9999→10000 வடிவம் சரி', async () => {
+  const db = await admin();
+  for (const last of [9, 99, 999, 9998, 9999]) {
+    await env.withSecurityRulesDisabled(async (c) => { await setDoc(doc(c.firestore(), 'counters/drivers'), { last }); });
+    await assertSucceeds(apply(A)); await assert(assertSucceeds(approve(db, A.uid, last + 1)), tg(last + 1)); await assertSucceeds(remove(db, A));
+  }
+});
+
+test('ஓட்டுநர் எண்: நிர்வாகி தவிர யாராலும் கொடுக்கவோ பார்க்கவோ முடியாது', async () => {
+  await assertSucceeds(apply(A)); await force('counters/drivers', { last: 4 }); await force('numbers/TG0004', { uid: 'x' });
+  for (const db of [dbOf(A), dbOf(B), adminDb() /* admins-இல் இல்லாத மின்னஞ்சல் */, env.unauthenticatedContext().firestore()]) {
+    await assertFails(approve(db, A.uid, 5));
+    await assertFails(updateDoc(doc(db, 'drivers', A.uid), { driverNo: 'TG0005' }));
+    await assertFails(setDoc(doc(db, 'counters/drivers'), { last: 5 })); await assertFails(getDoc(doc(db, 'counters/drivers')));
+    await assertFails(setDoc(doc(db, 'numbers/TG0005'), { uid: A.uid })); await assertFails(getDoc(doc(db, 'numbers/TG0004'))); await assertFails(getDocs(collection(db, 'numbers')));
+  }
+  await assertFails(apply(B, { over: { driverNo: 'TG0005' } }));                            // விண்ணப்பத்திலேயே எண் போட்டு அனுப்புதல்
+});
+
+test('நிர்வாகி: 9 படங்கள் இல்லாத பழைய விண்ணப்பத்தை ஏற்க முடியாது, நீக்கலாம்', async () => {
+  await assertSucceeds(apply(A)); await force('drivers/' + A.uid, { docs: ITEMS.slice(0, 8), consentVersion: 1 }); const db = await admin();
+  await assertFails(approve(db, A.uid, 1));
+  await assertSucceeds(remove(db, A));
+});
+
+test('நிர்வாகி: விண்ணப்பத்தின் விவரங்களை மாற்ற முடியாது; photosDeleted குறிப்பு ஏற்ற பிறகு மட்டும்', async () => {
+  await assertSucceeds(apply(A)); const db = await admin(), d = doc(db, 'drivers', A.uid);
+  for (const x of [{ status: 'superstar' }, { status: 'approved' }, { status: 'rejected' }, { note: 'x' }, { fullName: 'Changed' }, { photosDeleted: true }]) await assert(assertFails(updateDoc(d, x)), JSON.stringify(x));
+  await assertSucceeds(approve(db, A.uid, 1));
+  await assertFails(updateDoc(d, { photosDeleted: false })); await assertFails(updateDoc(d, { photosDeleted: true, nic: 'x' })); await assertFails(updateDoc(d, { driverNo: 'TG0009' }));
+  await assertFails(updateDoc(d, { status: 'pending' })); await assertFails(reject(db, A));  // ஏற்றதை மாற்ற முடியாது
+  await assertFails(updateDoc(doc(dbOf(A), 'drivers', A.uid), { photosDeleted: true }));
+  await assertSucceeds(updateDoc(d, { photosDeleted: true }));
+});
+
+test('நிராகரிப்பு: காரணம் கட்டாயம், பட்டியலில் உள்ளவை மட்டும், வரலாற்றுடன் சேர்ந்தே', async () => {
+  await assertSucceeds(apply(A)); const db = await admin();
+  for (const reasons of [[], ['bad'], ['photo', 'bad'], 'photo', null, Array(7).fill('photo')]) await assert(assertFails(reject(db, A, { reasons })), JSON.stringify(reasons));
+  for (const skip of [['driver'], ['latest'], ['driver', 'latest'], ['driver', 'entry']]) await assert(assertFails(reject(db, A, { skip })), skip.join());
+  await assertFails(reject(db, A, { latest: { reasons: ['other'] } })); await assertFails(reject(db, A, { latest: { note: 'x' } }));
+  for (const entry of [{ note: 'x'.repeat(301) }, { by: 'other' }, { nic: 'x' }, { phone: 'x' }, { extra: 1 }, { fullName: 'x' }]) await assert(assertFails(reject(db, A, { entry })), JSON.stringify(entry).slice(0, 40));
+  await assertSucceeds(reject(db, A));
+  await assertFails(reject(db, A, { id: 'h2' }));                                           // இரண்டாவது முறை
+  await assertFails(approve(db, A.uid, 1));
+});
+
+test('நிராகரிப்பு: காரணத்தை அந்த ஓட்டுநர் மட்டும் படிக்கலாம்; குறிப்பும் வரலாறும் நிர்வாகிக்கு மட்டும்', async () => {
+  await assertSucceeds(apply(A)); const db = await admin(); await assertSucceeds(reject(db, A));
+  const s = (await assertSucceeds(getDoc(doc(dbOf(A), 'rejections', A.uid)))).data();
+  if (s.reasons.join() !== 'photo,expired' || 'note' in s) throw new Error('காரணம் மட்டும் வர வேண்டும்');
+  if ('note' in (await getDoc(doc(dbOf(A), 'drivers', A.uid))).data()) throw new Error('குறிப்பு ஓட்டுநருக்குத் தெரியக் கூடாது');
+  await assertSucceeds(getDoc(doc(dbOf(B), 'rejections', B.uid)));                           // இன்னும் இல்லாதது: அனுமதி, காலி
+  for (const x of [dbOf(A), dbOf(B), env.unauthenticatedContext().firestore()]) {
+    await assertFails(getDocs(collection(x, 'rejections'))); await assertFails(getDocs(collection(x, 'rejections', A.uid, 'history'))); await assertFails(getDoc(doc(x, 'rejections', A.uid, 'history', 'h1')));
+    await assertFails(setDoc(doc(x, 'rejections', A.uid), { reasons: ['other'] })); await assertFails(deleteDoc(doc(x, 'rejections', A.uid))); await assertFails(deleteDoc(doc(x, 'rejections', A.uid, 'history', 'h1')));
+  }
+  await assertFails(getDoc(doc(dbOf(B), 'rejections', A.uid)));
+  if ((await assertSucceeds(getDocs(collection(db, 'rejections', A.uid, 'history')))).size !== 1) throw new Error('வரலாறு 1');
+  await assertFails(updateDoc(doc(db, 'rejections', A.uid, 'history', 'h1'), { note: 'மாற்றம்' }));
+  await assertFails(deleteDoc(doc(db, 'rejections', A.uid, 'history', 'h1')));
+});
+
+test('நிராகரித்து விடுவித்த பிறகு: அதே ஓட்டுநர் அதே எண்களுடன் மீண்டும் விண்ணப்பிக்கலாம்; வரலாறு சேர்கிறது', async () => {
+  await assertSucceeds(apply(A)); const db = await admin();
+  await assertSucceeds(reject(db, A)); await assertFails(apply(A));                          // விடுவிக்கும் முன் முடியாது
+  await assertSucceeds(remove(db, A)); await assertSucceeds(apply(A));
+  await assertSucceeds(reject(db, A, { id: 'h2', reasons: ['plate'] })); await assertSucceeds(remove(db, A));
+  if ((await getDocs(collection(db, 'rejections', A.uid, 'history'))).size !== 2) throw new Error('வரலாறு 2');
+  await assertSucceeds(apply({ ...B, plate: A.plate }));                                     // விடுவித்த வாகனத்தை வேறொருவரும் பதியலாம்
+});
+
+test('விடுவித்தல்: பூட்டை மட்டும், விண்ணப்பத்தை மட்டும், மற்றவர் பூட்டை நீக்க முடியாது', async () => {
+  await assertSucceeds(apply(A)); await assertSucceeds(apply(B)); const db = await admin();
+  for (const skip of [['drivers'], ['phones'], ['nics'], ['vehicles'], ['phones', 'nics', 'vehicles']]) await assert(assertFails(remove(db, A, { skip })), skip.join());
+  await assertFails(remove(db, { ...A, plate: B.plate }));
+  for (const x of [dbOf(A), dbOf(B), env.unauthenticatedContext().firestore()]) await assertFails(remove(x, A));
+  await assertSucceeds(remove(db, A));
+  await assertSucceeds(getDoc(doc(db, 'drivers', B.uid)));
+});
+
+test('முழு நீக்கம்: விண்ணப்பம், பூட்டுகள், நிராகரிப்பு வரலாறு எல்லாம் ஒரே தொகுப்பில்', async () => {
+  await assertSucceeds(apply(A)); const db = await admin();
+  await assertSucceeds(reject(db, A)); await assertFails(remove(db, A, { skip: ['drivers', 'phones', 'nics', 'vehicles'], rejections: true, history: ['h1'] }));
+  await assertSucceeds(remove(db, A, { rejections: true, history: ['h1'] }));
+  if ((await getDocs(collection(db, 'rejections'))).size) throw new Error('rejections காலியாக வேண்டும்');
+});
+
+test('மின்னஞ்சல் கணக்கு (OTP இல்லை): NIC, வாகனப் பூட்டுகளைக் கேட்கவோ தன் விண்ணப்பம் போடவோ முடியாது', async () => {
+  await assertSucceeds(apply(A)); const db = env.authenticatedContext('mailer', { email: 'x@example.com' }).firestore();
+  for (const path of ['nics/' + A.nicKey, 'vehicles/' + A.plate, 'drivers/mailer', 'rejections/mailer']) await assertFails(getDoc(doc(db, path)));
+  await assertFails(apply({ ...B, uid: 'mailer' }, { db }));
 });
 
 test('admins: யாரும் தன்னை நிர்வாகியாக்க முடியாது', async () => {

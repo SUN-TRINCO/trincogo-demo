@@ -22,7 +22,7 @@ const wipe = () => env.withSecurityRulesDisabled(async (c) => {
   await clear(ref(c.storage()));
 });
 
-const ITEMS = ['selfie', 'nic_front', 'nic_back', 'licence_front', 'licence_back', 'cr', 'revenue_licence', 'insurance'];
+const ITEMS = ['selfie', 'nic_front', 'nic_back', 'licence_front', 'licence_back', 'cr', 'revenue_licence', 'insurance', 'vehicle_front'];
 const MB = 1024 * 1024;
 const me = () => env.authenticatedContext('driverA', { phone_number: '+94770000001' }).storage();
 const other = () => env.authenticatedContext('driverB', { phone_number: '+94770000002' }).storage();
@@ -34,7 +34,7 @@ const SELFIE = 'driver_docs/driverA/selfie.jpg';
 const putDoc = (path) => env.withSecurityRulesDisabled((c) => setDoc(doc(c.firestore(), path), { ok: true }));
 async function each(name, p) { try { await p; } catch (e) { throw new Error(name + ': ' + e.message); } }
 
-test('ஓட்டுநர்: 8 படங்களும் அனுமதி; அனுப்பும் முன் மாற்றலாம், நீக்கலாம்', async () => {
+test('ஓட்டுநர்: 9 படங்களும் அனுமதி; அனுப்பும் முன் மாற்றலாம், நீக்கலாம்', async () => {
   for (const k of ITEMS) await each(k, assertSucceeds(put(me(), `driver_docs/driverA/${k}.jpg`)));
   await assertSucceeds(put(me(), SELFIE, { size: 2000 }));
   await assertSucceeds(deleteObject(ref(me(), SELFIE)));
@@ -53,8 +53,8 @@ test('அளவு: 2 MB-க்குக் குறைவு மட்டு�
   await assertFails(put(me(), SELFIE, { size: 0 }));
 });
 
-test('பெயர்: 8 பெயர்கள் தவிர வேறெதுவும் மறுப்பு', async () => {
-  for (const n of ['virus.jpg', 'selfie', 'selfie.png', 'SELFIE.jpg', 'selfie.jpg.exe', 'sub/selfie.jpg']) await each(n, assertFails(put(me(), 'driver_docs/driverA/' + n)));
+test('பெயர்: 9 பெயர்கள் தவிர வேறெதுவும் மறுப்பு', async () => {
+  for (const n of ['virus.jpg', 'selfie', 'selfie.png', 'SELFIE.jpg', 'selfie.jpg.exe', 'vehicle_front', 'vehicle_back.jpg', 'sub/selfie.jpg']) await each(n, assertFails(put(me(), 'driver_docs/driverA/' + n)));
 });
 
 test('மற்றவர் இடம்: எழுத, மாற்ற, நீக்க முடியாது', async () => {
@@ -88,10 +88,25 @@ test('பார்த்தல்: நிர்வாகி மட்டும�
   if (l.items.length !== 1) throw new Error('1 படம் வர வேண்டும்; வந்தவை: ' + l.items.map((x) => x.fullPath).join());
 });
 
-test('நிர்வாகி: ஓட்டுநர் படங்களை மாற்றவோ நீக்கவோ முடியாது', async () => {
-  await assertSucceeds(put(me(), SELFIE)); await putDoc('admins/boss');
-  await assertFails(put(boss(), SELFIE));
+test('நிர்வாகி: படங்களை நீக்கலாம், ஆனால் சேர்க்கவோ மாற்றவோ முடியாது; admins-இல் இல்லாதவருக்கு எதுவும் இல்லை', async () => {
+  await assertSucceeds(put(me(), SELFIE)); await putDoc('drivers/driverA');
   await assertFails(deleteObject(ref(boss(), SELFIE)));
+  await putDoc('admins/boss');
+  await assertFails(put(boss(), SELFIE)); await assertFails(put(boss(), 'driver_docs/driverA/cr.jpg')); await assertFails(put(boss(), 'driver_docs/boss/selfie.jpg'));
+  await assertSucceeds(deleteObject(ref(boss(), SELFIE)));
+});
+
+test('கோப்புறைகளின் பட்டியல்: நிர்வாகி மட்டும்', async () => {
+  await assertSucceeds(put(me(), SELFIE)); await assertSucceeds(put(other(), 'driver_docs/driverB/cr.jpg'));
+  for (const [n, st] of [['ஓட்டுநர்', me()], ['உள்நுழையாதவர்', nobody()], ['admins-இல் இல்லாதவர்', boss()]]) await each(n, assertFails(listAll(ref(st, 'driver_docs'))));
+  await putDoc('admins/boss');
+  const l = await assertSucceeds(listAll(ref(boss(), 'driver_docs')));
+  if (l.prefixes.map((p) => p.name).sort().join() !== 'driverA,driverB') throw new Error('2 கோப்புறைகள் வர வேண்டும்');
+  await assertFails(listAll(ref(boss(), '')));
+});
+
+test('மின்னஞ்சல் கணக்கு (OTP இல்லை): தன் இடத்திலும் படம் அனுப்ப முடியாது', async () => {
+  await assertFails(put(boss(), 'driver_docs/boss/selfie.jpg'));
 });
 
 test('உள்நுழையாதவர்: எழுத, நீக்க முடியாது', async () => {

@@ -1,0 +1,670 @@
+<!DOCTYPE html>
+<html lang="ta">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#00a651">
+<meta name="robots" content="noindex, nofollow">
+<title>TRINCOGO</title>
+<style>
+  /* எழுத்துருக்கள்: index.html, ottunar.html போலவே */
+  @font-face { font-family: "TG Sinhala"; font-weight: 400; size-adjust: 91%;
+    src: local("Nirmala UI"), local("NirmalaUI"); unicode-range: U+0D80-0DFF; }
+  @font-face { font-family: "TG Sinhala"; font-weight: 700; size-adjust: 84%;
+    src: local("Nirmala UI Bold"), local("NirmalaUI-Bold"); unicode-range: U+0D80-0DFF; }
+  @font-face { font-family: "TG Sinhala Old"; font-weight: 400; size-adjust: 110%;
+    src: local("Iskoola Pota"), local("IskoolaPota"); unicode-range: U+0D80-0DFF; }
+  @font-face { font-family: "TG Sinhala Old"; font-weight: 700; size-adjust: 110%;
+    src: local("Iskoola Pota Bold"), local("IskoolaPota-Bold"); unicode-range: U+0D80-0DFF; }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  [hidden] { display: none !important; }
+  html { font-size: 17px; }
+  body {
+    font-family: "Segoe UI", Roboto, "TG Sinhala", "Nirmala UI", "Noto Sans Tamil", "Noto Sans Sinhala",
+                 Latha, "TG Sinhala Old", system-ui, sans-serif;
+    background: #eef7f1; color: #111a15; overflow: hidden;
+  }
+  button, input, textarea { font: inherit; }
+  button { cursor: pointer; border: none; touch-action: manipulation; }
+  a { color: #00703a; }
+
+  /* தலைப்பு மேலே, பொத்தான்கள் கீழே நிலையாக; நடுப்பகுதி மட்டும் உருளும் */
+  .app { position: fixed; inset: 0; margin: 0 auto; width: 100%; max-width: 480px; height: 100vh; height: 100dvh; background: #fff; display: flex; flex-direction: column; }
+  header { flex: none; background: #00a651; color: #fff; padding: 8px 14px; display: flex; justify-content: space-between; align-items: center; gap: 8px; }
+  header h1 { font-size: 1.25rem; line-height: 1.2; }
+  header p { font-size: .75rem; font-weight: 600; line-height: 1.3; }
+  .lang { display: flex; flex: none; background: rgba(0,0,0,.18); border-radius: 999px; padding: 3px; }
+  .lang button { font-size: .9rem; font-weight: 700; color: #fff; background: transparent; border-radius: 999px; min-width: 44px; min-height: 40px; padding: 2px 8px; }
+  .lang button[aria-pressed="true"] { background: #fff; color: #00703a; }
+  .content { flex: 1; min-height: 0; overflow-y: auto; padding: 12px 14px; }
+  .screen { display: flex; flex-direction: column; gap: 12px; }
+  h2 { font-size: 1.2rem; line-height: 1.3; overflow-wrap: anywhere; }
+  h3 { font-size: .95rem; line-height: 1.3; }
+  .hint { font-size: .85rem; color: #4b5a52; line-height: 1.4; }
+  .err { color: #b42318; font-size: .9rem; font-weight: 700; line-height: 1.35; }
+  .err:empty { display: none; }
+  #err { flex: none; margin: 4px 14px 8px; }
+  .warn { background: #fff4d6; border: 2px solid #e0a800; color: #5c3d00; border-radius: 12px; padding: 10px 12px; font-size: .9rem; font-weight: 700; line-height: 1.4; }
+
+  .field { display: flex; flex-direction: column; gap: 4px; }
+  .field > label { font-weight: 700; line-height: 1.3; overflow-wrap: anywhere; }
+  input[type=email], input[type=password], input[type=text], textarea { font-size: 1.1rem; width: 100%; min-height: 54px; padding: 8px 14px; color: #111a15; background: #fff; border: 2px solid #8fb59f; border-radius: 14px; }
+  #email, #password { text-transform: none; }
+  textarea { resize: none; font-size: 1rem; }
+  input:focus-visible, textarea:focus-visible, button:focus-visible, a:focus-visible { outline: 3px solid #ffb400; outline-offset: 2px; }
+  .primary, .secondary, .danger, .link { width: 100%; border-radius: 16px; padding: 6px 12px; font-weight: 800; line-height: 1.25; min-height: 56px; }
+  .primary { background: #00843f; color: #fff; font-size: 1.1rem; }
+  .secondary { background: #fff; color: #00703a; border: 2px solid #00a651; }
+  .danger { background: #c0301c; color: #fff; font-size: 1.1rem; }
+  .primary:disabled, .danger:disabled { background: #d5dbd8; color: #55615b; cursor: default; }
+  .link { min-height: 48px; background: none; color: #00703a; font-size: .9rem; font-weight: 700; text-decoration: underline; }
+  .link.remove { color: #b42318; }
+
+  /* பட்டியல் */
+  .tabs { display: grid; grid-template-columns: 1.4fr 1fr; gap: 8px; }
+  .tabs button { min-width: 0; min-height: 50px; padding: 5px 4px; border-radius: 14px; border: 2px solid #c3d9cc; background: #fff; color: #111a15; font-size: .72rem; font-weight: 700; line-height: 1.2; display: flex; align-items: center; flex-direction: column-reverse; justify-content: center; gap: 3px; text-align: center; }
+  .tabs button span { max-width: 100%; }
+  .tabs button[aria-pressed="true"] { border-color: #00843f; background: #00843f; color: #fff; }
+  .tabs b { flex: none; font-size: .9rem; min-width: 28px; padding: 2px 7px; border-radius: 999px; background: #e3ece7; color: #00703a; text-align: center; }
+  .cards { display: flex; flex-direction: column; gap: 8px; }
+  .card { width: 100%; padding: 10px 12px; border: 2px solid #c3d9cc; border-radius: 14px; background: #fff; color: #111a15; text-align: left; line-height: 1.35; display: flex; flex-direction: column; gap: 3px; }
+  .card strong { font-size: 1.05rem; overflow-wrap: anywhere; }
+  .card .line { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 2px 10px; font-size: .9rem; font-weight: 600; }
+  .card .line span:last-child { color: #4b5a52; }
+  .tag { align-self: flex-start; padding: 2px 9px; border-radius: 8px; font-size: .8rem; font-weight: 700; line-height: 1.35; }
+  .red { background: #fde4e0; color: #8f1d0f; }
+  .yellow { background: #fff0c2; color: #5c3d00; }
+  .green { background: #dcf4e6; color: #00582d; }
+
+  /* ஒரு விண்ணப்பம் */
+  .driver-no { font-size: 2.9rem; line-height: 1.1; font-weight: 800; color: #00703a; letter-spacing: .04em; text-align: center; padding: 10px; border: 3px solid #00a651; border-radius: 16px; background: #f2fbf5; }
+  .rows { border-top: 1px solid #d7eadf; }
+  .row { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 2px 10px; padding: 8px 0; border-bottom: 1px solid #d7eadf; line-height: 1.3; }
+  .row .k { font-size: .85rem; font-weight: 600; color: #4b5a52; }
+  .row .v { font-weight: 700; overflow-wrap: anywhere; text-align: right; margin-left: auto; }
+  .row .v.red, .row .v.yellow { padding: 2px 9px; border-radius: 8px; }
+  .grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; }
+  .tile { min-width: 0; padding: 4px; border: 2px solid #c3d9cc; border-radius: 12px; background: #fff; color: #111a15; font-size: .75rem; font-weight: 700; line-height: 1.2; display: flex; flex-direction: column; align-items: center; gap: 4px; }
+  .tile img, .tile .none { width: 100%; height: 84px; object-fit: cover; border-radius: 8px; background: #e3ece7; }
+  .tile .none { display: flex; align-items: center; justify-content: center; font-size: .85rem; color: #55615b; }
+  .past { border: 2px solid #f0c4bc; border-radius: 12px; padding: 8px 12px; font-size: .9rem; line-height: 1.4; display: flex; flex-direction: column; gap: 4px; overflow-wrap: anywhere; }
+  .past ul { padding-left: 18px; font-weight: 700; }
+
+  nav { flex: none; display: flex; gap: 10px; padding: 8px 14px 10px; border-top: 1px solid #d7eadf; background: #fff; }
+  nav .danger { flex: 1; } nav .primary { flex: 1.2; }
+  nav button { display: flex; align-items: center; justify-content: center; gap: 10px; }
+  .i-yes { flex: none; width: 10px; height: 18px; margin-top: -5px; border: solid currentColor; border-width: 0 4px 4px 0; transform: rotate(45deg); }
+  .i-no { flex: none; position: relative; width: 18px; height: 18px; }
+  .i-no::before, .i-no::after { content: ""; position: absolute; left: 7px; top: -1px; width: 4px; height: 20px; background: currentColor; transform: rotate(45deg); }
+  .i-no::after { transform: rotate(-45deg); }
+  .i-back { display: inline-block; width: 10px; height: 10px; margin-right: 8px; border: solid currentColor; border-width: 3px 3px 0 0; transform: rotate(-135deg); }
+  .back { align-self: flex-start; width: auto; text-decoration: none; padding: 0 10px 0 4px; }
+
+  dialog { border: 0; color: inherit; }
+  dialog::backdrop { background: rgba(0,0,0,.6); }
+  #ask { position: fixed; inset: auto 0 0 0; margin: 0 auto; width: 100%; max-width: 480px; max-height: 96vh; max-height: 96dvh; overflow-y: auto; border-radius: 20px 20px 0 0; padding: 14px 14px 0; }
+  #ask form { display: flex; flex-direction: column; gap: 10px; }
+  #ask-text { line-height: 1.45; overflow-wrap: anywhere; }
+  .reasons { display: flex; flex-direction: column; gap: 6px; }
+  .reasons label { display: flex; align-items: center; gap: 10px; min-height: 44px; padding: 4px 10px; border: 2px solid #c3d9cc; border-radius: 12px; font-size: .88rem; font-weight: 600; line-height: 1.25; cursor: pointer; }
+  .reasons label:has(input:checked) { border-color: #c0301c; background: #fff3f1; }
+  .reasons input { flex: none; width: 24px; height: 24px; accent-color: #c0301c; }
+  .two { position: sticky; bottom: 0; background: #fff; padding: 6px 0 14px; }          /* சிறிய திரையிலும் பொத்தான்கள் எப்போதும் தெரியும் */
+  .two div { display: flex; gap: 10px; }
+
+  #view { position: fixed; inset: 0; width: 100%; height: 100%; max-width: none; max-height: none; background: #000; color: #fff; padding: 0; }
+  #view[open] { display: flex; flex-direction: column; }
+  #view-box { flex: 1; min-height: 0; overflow: auto; display: flex; }
+  #view-img { margin: auto; max-width: 100%; max-height: 100%; cursor: zoom-in; }
+  #view-img.big { max-width: none; max-height: none; width: 250%; cursor: zoom-out; }
+  #view p { flex: none; padding: 8px 12px 0; text-align: center; font-weight: 700; }
+  .view-nav { flex: none; display: flex; gap: 8px; padding: 8px 12px 12px; }
+  .view-nav button { flex: 1; min-height: 54px; border-radius: 14px; background: #fff; color: #111a15; font-size: .95rem; font-weight: 800; }
+</style>
+</head>
+<body>
+<div class="app">
+  <header>
+    <div><h1>TRINCOGO</h1><p data-i18n="title"></p></div>
+    <div class="lang" role="group" aria-label="Language">
+      <button type="button" data-lang="ta" aria-label="தமிழ்" aria-pressed="true">த</button>
+      <button type="button" data-lang="si" aria-label="සිංහල" aria-pressed="false">සි</button>
+      <button type="button" data-lang="en" aria-label="English" aria-pressed="false">EN</button>
+    </div>
+  </header>
+  <main class="content" id="content">
+    <section class="screen" data-s="loading"><p class="hint" role="status" data-i18n="loading"></p></section>
+
+    <section class="screen" data-s="problem" hidden>
+      <p class="warn" role="alert" id="problem-text"></p>
+      <button type="button" class="primary" id="retry" data-i18n="tryAgain"></button>
+    </section>
+
+    <section class="screen" data-s="login" hidden>
+      <form class="screen" id="login" novalidate>
+        <h2 data-i18n="loginTitle"></h2>
+        <div class="field"><label for="email" data-i18n="email"></label><input id="email" type="email" autocomplete="username" autocapitalize="none" spellcheck="false" maxlength="120"></div>
+        <div class="field"><label for="password" data-i18n="password"></label><input id="password" type="password" autocomplete="current-password" maxlength="200"></div>
+        <button class="primary" id="login-go"></button>
+      </form>
+    </section>
+
+    <section class="screen" data-s="denied" hidden>
+      <p class="warn" role="alert" data-i18n="denied"></p>
+      <button type="button" class="secondary logout" data-i18n="logout"></button>
+    </section>
+
+    <section class="screen" data-s="list" hidden>
+      <div class="tabs" id="tabs"></div>
+      <p class="hint" id="list-hint"></p>
+      <div class="cards" id="cards"></div>
+      <button type="button" class="secondary" id="reload" data-i18n="reload"></button>
+      <button type="button" class="link logout" data-i18n="logout"></button>
+    </section>
+
+    <section class="screen" data-s="detail" hidden>
+      <button type="button" class="link back" id="back"><i class="i-back"></i><span data-i18n="back"></span></button>
+      <p class="driver-no" id="driver-no"></p>
+      <h2 id="d-name"></h2>
+      <span class="tag" id="d-status"></span>
+      <div id="unfinished" class="screen"><p class="warn" data-i18n="unfinished"></p>
+        <button type="button" class="primary" id="finish"></button></div>
+      <div class="rows" id="rows"></div>
+      <div class="screen" id="photos-part"><h3 data-i18n="photos"></h3><p class="warn" id="photos-note" role="status"></p><div class="grid" id="grid"></div></div>
+      <div class="screen" id="past-part"><h3 data-i18n="past"></h3><div class="cards" id="past"></div></div>
+      <button type="button" class="link remove" id="remove" data-i18n="remove"></button>
+    </section>
+  </main>
+  <p class="err" id="err" role="alert"></p>
+  <nav id="nav" hidden>
+    <button type="button" class="danger" id="reject"><i class="i-no"></i><span data-i18n="reject"></span></button>
+    <button type="button" class="primary" id="approve"><i class="i-yes"></i><span data-i18n="approve"></span></button>
+  </nav>
+</div>
+
+<!-- உறுதிப்படுத்தல்: ஏற்க, நிராகரிக்க, நீக்க -->
+<dialog id="ask" aria-labelledby="ask-title"><form method="dialog" id="ask-form">
+  <h2 id="ask-title"></h2>
+  <p id="ask-text"></p>
+  <div class="reasons" id="reasons"></div>
+  <div class="field" id="note-box"><label for="note" data-i18n="note"></label><textarea id="note" maxlength="300" rows="2"></textarea></div>
+  <div class="field" id="typed-box"><label for="typed" id="typed-label"></label><input id="typed" type="text" autocomplete="off" autocapitalize="characters" spellcheck="false" maxlength="20"></div>
+  <div class="two"><p class="err" id="ask-err" role="alert"></p><div><button type="button" class="secondary" id="ask-no" data-i18n="cancel"></button><button type="submit" class="primary" id="ask-yes"></button></div></div>
+</form></dialog>
+
+<!-- படத்தைப் பெரிதாகப் பார்க்க -->
+<dialog id="view" aria-labelledby="view-title">
+  <p id="view-title"></p>
+  <div id="view-box"><img id="view-img" alt="" referrerpolicy="no-referrer"></div>
+  <div class="view-nav"><button type="button" id="view-prev" data-i18n="prev"></button><button type="button" id="view-close" data-i18n="close"></button><button type="button" id="view-next" data-i18n="nextPhoto"></button></div>
+</dialog>
+
+<!-- இந்தப் பக்கத்தில் தனிப்பட்ட விவரங்கள் இருப்பதால் GoatCounter போன்ற வெளி ஸ்கிரிப்ட் எதையும் சேர்க்க வேண்டாம். -->
+<script src="trincogo-config.js"></script>
+<script type="module">
+/* ===== மொழிபெயர்ப்புகள் (நிராகரிப்புக் காரணங்கள் trincogo-config.js-இல்) ===== */
+const STRINGS = {
+  ta: {
+    title: 'நிர்வாகம்', loading: 'ஏற்றுகிறது...', wait: 'காத்திருங்கள்...', tryAgain: 'மீண்டும் முயற்சி', back: 'பட்டியல்', cancel: 'வேண்டாம்', close: 'மூடு', prev: 'முந்தையது', nextPhoto: 'அடுத்தது',
+    loginTitle: 'நிர்வாகி உள்நுழைவு', email: 'மின்னஞ்சல்', password: 'கடவுச்சொல்', login: 'உள்நுழை', logout: 'வெளியேறு', denied: 'அனுமதி இல்லை',
+    pending: 'பரிசீலனையில்', approved: 'ஏற்கப்பட்டவை', rejected: 'நிராகரிக்கப்பட்டவை', abandoned: 'பாதியில் விட்டவர்கள்', reload: 'பட்டியலைப் புதுப்பி', empty: 'எதுவும் இல்லை.',
+    abandonedHint: 'படங்கள் மட்டும் அனுப்பி, விண்ணப்பிக்காதவர்கள். கடைசிப் படம் அனுப்பி 7 நாளுக்குப் பிறகு நீக்கலாம்.',
+    nPhotos: '{n} படங்கள்', lastPhoto: 'கடைசிப் படம்: {d}', waitDays: 'இன்னும் {n} நாளில் நீக்கலாம்', deletePhotos: 'படங்களை நீக்கு', deletePhotosAsk: 'இவருடைய {n} படங்களும் நிரந்தரமாக நீக்கப்படும்.',
+    sPending: 'பரிசீலனையில் உள்ளது', sApproved: 'ஏற்கப்பட்டது', sRejected: 'நிராகரிக்கப்பட்டது', again: 'மீண்டும் விண்ணப்பித்தவர்',
+    phone: 'தொலைபேசி', nic: 'NIC', vehicle: 'வாகன எண்', licenceExpiry: 'சாரதி அனுமதி முடிவு', revenueExpiry: 'வருமான அனுமதி முடிவு', insuranceExpiry: 'காப்புறுதி முடிவு', applied: 'விண்ணப்பித்தது', decided: 'முடிவு எடுத்தது',
+    expired: 'காலாவதி', daysLeft: '{n} நாள் உள்ளது', dateExpired: 'ஓர் ஆவணம் காலாவதி', dateSoon: 'ஓர் ஆவணம் விரைவில் முடிகிறது',
+    photos: 'படங்கள் (தொட்டால் பெரிதாகும்)', photosLoading: 'படங்களை ஏற்றுகிறது...', noPhoto: 'இல்லை', missing: '{n} படங்கள் இல்லை. இந்த விண்ணப்பத்தை ஏற்க முடியாது.',
+    selfie: 'முகம்', nic_front: 'அடையாள அட்டை: முன்', nic_back: 'அடையாள அட்டை: பின்', licence_front: 'சாரதி அனுமதி: முன்', licence_back: 'சாரதி அனுமதி: பின்', cr: 'வாகனப் பதிவு (CR)', revenue_licence: 'வருமான அனுமதி', insurance: 'காப்புறுதி', vehicle_front: 'வாகனம்: முன்',
+    past: 'நிராகரிப்பு வரலாறு', note: 'குறிப்பு (விரும்பினால்; ஓட்டுநருக்குத் தெரியாது)', noteShort: 'குறிப்பு: {x}',
+    approve: 'ஏற்கு', reject: 'நிராகரி', approveTitle: 'இவரை ஏற்கலாமா?', approveText: '{name}, {plate}. இவருக்கு ஓட்டுநர் எண் கொடுக்கப்படும். முகம், வாகனம் தவிர மற்ற 7 படங்களும் நீக்கப்படும். இதை மாற்ற முடியாது.',
+    approveWarn: 'கவனம்: ஓர் ஆவணம் காலாவதியாகிவிட்டது!', rejectTitle: 'நிராகரிக்கக் காரணம்', rejectText: '{name}, {plate}. 9 படங்களும் நீக்கப்படும். அவர் மீண்டும் விண்ணப்பிக்கலாம்.',
+    unfinished: 'முடிக்கப்படவில்லை: படங்களை நீக்கும் வேலை பாதியில் நின்றுள்ளது.', finish: 'மீண்டும் முயன்று முடி', unfinishedTag: 'முடிக்கப்படவில்லை',
+    remove: 'முழுமையாக நீக்கு', removeTitle: 'முழுமையாக நீக்கலாமா?', removeText: '{name}, {plate}. விண்ணப்பம், படங்கள், பூட்டுகள், வரலாறு எல்லாம் நிரந்தரமாக நீங்கும்.', removeNumber: '{no} எண் வேறு யாருக்கும் மீண்டும் கொடுக்கப்படாது.', typePlate: 'உறுதிப்படுத்த, வாகன எண்ணை எழுதுங்கள்: {plate}', yesRemove: 'நீக்கு',
+    eLogin: 'மின்னஞ்சல் அல்லது கடவுச்சொல் தவறு.', eMany: 'அதிக முயற்சிகள். சிறிது நேரம் கழித்து முயலுங்கள்.', eNet: 'இணைய இணைப்பு இல்லை. சரிபார்த்து மீண்டும் முயலுங்கள்.', eOther: 'ஏதோ தவறு. மீண்டும் முயலுங்கள்.',
+    eReason: 'ஒரு காரணத்தையாவது தெரிவு செய்யுங்கள்.', ePlate: 'வாகன எண் பொருந்தவில்லை.', eChanged: 'இது இடையில் மாறிவிட்டது. இப்போதைய நிலையைப் பாருங்கள்.'
+  },
+  si: {
+    title: 'පරිපාලනය', loading: 'පූරණය වෙමින්...', wait: 'රැඳී සිටින්න...', tryAgain: 'නැවත උත්සාහ කරන්න', back: 'ලැයිස්තුව', cancel: 'එපා', close: 'වසන්න', prev: 'පෙර', nextPhoto: 'ඊළඟ',
+    loginTitle: 'පරිපාලක පිවිසුම', email: 'විද්‍යුත් තැපෑල', password: 'මුරපදය', login: 'පිවිසෙන්න', logout: 'ඉවත් වන්න', denied: 'අවසර නැත',
+    pending: 'සමාලෝචනයේ', approved: 'අනුමත කළ', rejected: 'ප්‍රතික්ෂේප කළ', abandoned: 'අතරමඟ නැවැත්වූ', reload: 'ලැයිස්තුව අලුත් කරන්න', empty: 'කිසිවක් නැත.',
+    abandonedHint: 'ඡායාරූප පමණක් යවා අයදුම් නොකළ අය. අවසන් ඡායාරූපයෙන් දින 7කට පසු මකා දැමිය හැක.',
+    nPhotos: 'ඡායාරූප {n}', lastPhoto: 'අවසන් ඡායාරූපය: {d}', waitDays: 'තව දින {n}කින් මැකිය හැක', deletePhotos: 'ඡායාරූප මකන්න', deletePhotosAsk: 'මොහුගේ ඡායාරූප {n} ස්ථිරවම මකා දමනු ලැබේ.',
+    sPending: 'සමාලෝචනය වෙමින් පවතී', sApproved: 'අනුමත කර ඇත', sRejected: 'ප්‍රතික්ෂේප කර ඇත', again: 'නැවත අයදුම් කළ අයෙකි',
+    phone: 'දුරකථනය', nic: 'NIC', vehicle: 'වාහන අංකය', licenceExpiry: 'රියදුරු බලපත්‍රය අවසන්', revenueExpiry: 'ආදායම් බලපත්‍රය අවසන්', insuranceExpiry: 'රක්ෂණය අවසන්', applied: 'අයදුම් කළ දිනය', decided: 'තීරණය ගත් දිනය',
+    expired: 'කල් ඉකුත්', daysLeft: 'තව දින {n}', dateExpired: 'ලේඛනයක් කල් ඉකුත් වී ඇත', dateSoon: 'ලේඛනයක් ළඟදී අවසන් වේ',
+    photos: 'ඡායාරූප (ස්පර්ශ කර විශාල කරන්න)', photosLoading: 'ඡායාරූප පූරණය වෙමින්...', noPhoto: 'නැත', missing: 'ඡායාරූප {n}ක් නැත. මෙම අයදුම්පත අනුමත කළ නොහැක.',
+    selfie: 'මුහුණ', nic_front: 'හැඳුනුම්පත: ඉදිරිපස', nic_back: 'හැඳුනුම්පත: පසුපස', licence_front: 'රියදුරු බලපත්‍රය: ඉදිරිපස', licence_back: 'රියදුරු බලපත්‍රය: පසුපස', cr: 'වාහන ලියාපදිංචිය (CR)', revenue_licence: 'ආදායම් බලපත්‍රය', insurance: 'රක්ෂණ සහතිකය', vehicle_front: 'වාහනය: ඉදිරිපස',
+    past: 'ප්‍රතික්ෂේප කිරීම් ඉතිහාසය', note: 'සටහන (අවශ්‍ය නම්; රියදුරුට නොපෙනේ)', noteShort: 'සටහන: {x}',
+    approve: 'අනුමත කරන්න', reject: 'ප්‍රතික්ෂේප', approveTitle: 'මොහු අනුමත කරන්නද?', approveText: '{name}, {plate}. මොහුට රියදුරු අංකයක් ලැබේ. මුහුණ සහ වාහනය හැර අනෙක් ඡායාරූප 7 මකා දමනු ලැබේ. මෙය වෙනස් කළ නොහැක.',
+    approveWarn: 'අවධානය: ලේඛනයක් කල් ඉකුත් වී ඇත!', rejectTitle: 'ප්‍රතික්ෂේප කිරීමට හේතුව', rejectText: '{name}, {plate}. ඡායාරූප 9ම මකා දමනු ලැබේ. ඔහුට නැවත අයදුම් කළ හැක.',
+    unfinished: 'අවසන් වී නැත: ඡායාරූප මැකීම අතරමඟ නැවතී ඇත.', finish: 'නැවත උත්සාහ කර අවසන් කරන්න', unfinishedTag: 'අවසන් වී නැත',
+    remove: 'සම්පූර්ණයෙන් මකන්න', removeTitle: 'සම්පූර්ණයෙන් මකන්නද?', removeText: '{name}, {plate}. අයදුම්පත, ඡායාරූප, අගුලු, ඉතිහාසය සියල්ල ස්ථිරවම මැකේ.', removeNumber: '{no} අංකය වෙන කිසිවෙකුට නැවත නොදෙයි.', typePlate: 'තහවුරු කිරීමට වාහන අංකය ලියන්න: {plate}', yesRemove: 'මකන්න',
+    eLogin: 'විද්‍යුත් තැපෑල හෝ මුරපදය වැරදියි.', eMany: 'උත්සාහයන් වැඩියි. ටික වේලාවකින් නැවත උත්සාහ කරන්න.', eNet: 'අන්තර්ජාල සම්බන්ධතාවක් නැත. පරීක්ෂා කර නැවත උත්සාහ කරන්න.', eOther: 'යම් දෝෂයක් සිදු විය. නැවත උත්සාහ කරන්න.',
+    eReason: 'අවම වශයෙන් එක් හේතුවක් තෝරන්න.', ePlate: 'වාහන අංකය නොගැළපේ.', eChanged: 'මෙය අතරතුර වෙනස් වී ඇත. දැන් ඇති තත්ත්වය බලන්න.'
+  },
+  en: {
+    title: 'Administration', loading: 'Loading...', wait: 'Please wait...', tryAgain: 'Try again', back: 'List', cancel: 'Cancel', close: 'Close', prev: 'Previous', nextPhoto: 'Next',
+    loginTitle: 'Administrator login', email: 'Email', password: 'Password', login: 'Log in', logout: 'Log out', denied: 'No permission',
+    pending: 'Pending', approved: 'Approved', rejected: 'Rejected', abandoned: 'Not finished', reload: 'Refresh the list', empty: 'Nothing here.',
+    abandonedHint: 'They sent photos but never applied. Photos can be deleted 7 days after the last one was sent.',
+    nPhotos: '{n} photos', lastPhoto: 'Last photo: {d}', waitDays: 'Can be deleted in {n} days', deletePhotos: 'Delete photos', deletePhotosAsk: 'All {n} photos of this person will be deleted permanently.',
+    sPending: 'Waiting for a decision', sApproved: 'Approved', sRejected: 'Rejected', again: 'Applied again',
+    phone: 'Phone', nic: 'NIC', vehicle: 'Vehicle number', licenceExpiry: 'Driving licence ends', revenueExpiry: 'Revenue licence ends', insuranceExpiry: 'Insurance ends', applied: 'Applied on', decided: 'Decided on',
+    expired: 'expired', daysLeft: '{n} days left', dateExpired: 'A document has expired', dateSoon: 'A document expires soon',
+    photos: 'Photos (tap to enlarge)', photosLoading: 'Loading photos...', noPhoto: 'None', missing: '{n} photos are missing. This application cannot be approved.',
+    selfie: 'Face', nic_front: 'NIC: front', nic_back: 'NIC: back', licence_front: 'Driving licence: front', licence_back: 'Driving licence: back', cr: 'Vehicle CR book', revenue_licence: 'Revenue licence', insurance: 'Insurance certificate', vehicle_front: 'Vehicle: front',
+    past: 'Rejection history', note: 'Note (optional; the driver cannot see it)', noteShort: 'Note: {x}',
+    approve: 'Approve', reject: 'Reject', approveTitle: 'Approve this driver?', approveText: '{name}, {plate}. A driver number will be given. All photos except the face and the vehicle (7) will be deleted. This cannot be undone.',
+    approveWarn: 'Attention: a document has expired!', rejectTitle: 'Reason for rejection', rejectText: '{name}, {plate}. All 9 photos will be deleted. The driver can apply again.',
+    unfinished: 'Not finished: deleting the photos stopped halfway.', finish: 'Try again and finish', unfinishedTag: 'Not finished',
+    remove: 'Delete completely', removeTitle: 'Delete completely?', removeText: '{name}, {plate}. The application, photos, locks and history will be deleted permanently.', removeNumber: 'The number {no} will never be given to anyone else.', typePlate: 'To confirm, type the vehicle number: {plate}', yesRemove: 'Delete',
+    eLogin: 'Wrong email or password.', eMany: 'Too many attempts. Please try again later.', eNet: 'No internet connection. Check it and try again.', eOther: 'Something went wrong. Please try again.',
+    eReason: 'Choose at least one reason.', ePlate: 'The vehicle number does not match.', eChanged: 'This has changed in the meantime. Look at the current state.'
+  }
+};
+const ITEMS = ['selfie', 'nic_front', 'nic_back', 'licence_front', 'licence_back', 'cr', 'revenue_licence', 'insurance', 'vehicle_front'];
+const KEEP = ['selfie', 'vehicle_front'];        // ஏற்ற பிறகும் வைக்கப்படும் படங்கள்
+const DATES = ['licenceExpiry', 'revenueExpiry', 'insuranceExpiry'];
+const TABS = ['pending', 'approved', 'rejected', 'abandoned'];
+const DAY = 86400000, SOON_DAYS = 30;
+const ABANDONED_DAYS = 7;                        // register.html-இல் PHOTO_DAYS (6) இதைவிடக் குறைவாக இருக்க வேண்டும்
+
+const $ = (id) => document.getElementById(id);
+const all = (s) => [...document.querySelectorAll(s)];
+// பெயர் போன்ற தரவு எப்போதும் textContent ஆக மட்டும்; innerHTML இல்லை (யாராவது பெயரில் HTML எழுதினாலும் ஓடாது)
+const el = (tag, cls, text) => { const e = document.createElement(tag); if (cls) e.className = cls; if (text !== undefined) e.textContent = text; return e; };
+const LANG_KEY = 'trincogo.lang';
+let lang = 'ta';
+try { const l = localStorage.getItem(LANG_KEY); if (STRINGS[l]) lang = l; } catch (e) {}
+const t = (k, v) => STRINGS[lang][k].replace(/\{(\w+)\}/g, (_, n) => v[n]);
+
+/* ===== நிலை ===== */
+let fb = null, user = null, cur = 'loading', tab = 'pending', busy = false, errText = null, problemKey = 'eOther';
+let drivers = new Map(), rejections = new Map(), abandoned = null;      // uid -> தரவு
+let open = null;          // திறந்துள்ள விண்ணப்பம்: { uid, d, r, files, urls, loaded, past }
+let ask = null, viewing = null;
+
+const ms = (x) => x && x.toMillis ? x.toMillis() : 0;
+const day = (n) => new Date(n + 330 * 60000).toISOString().slice(0, 10);                          // இலங்கைத் திகதி
+const date = (x) => ms(x) ? day(ms(x)) : '-';
+const daysLeft = (x) => Math.floor((ms(x) - Date.now()) / DAY);
+const dateState = (x) => ms(x) < Date.now() ? 'red' : daysLeft(x) <= SOON_DAYS ? 'yellow' : '';
+const worst = (d) => { const s = DATES.map((k) => dateState(d[k])); return s.includes('red') ? 'red' : s.includes('yellow') ? 'yellow' : ''; };
+const unfinished = (d) => d.status === 'rejected' || (d.status === 'approved' && !d.photosDeleted);
+const plain = (s) => String(s).toUpperCase().replace(/[\s-]/g, '');
+
+function errKey(e) {
+  const c = (e && e.code) || '';
+  if (c === 'changed') return 'eChanged';
+  if (!navigator.onLine || /network-request-failed|unavailable|deadline|retry-limit-exceeded|unknown/.test(c)) return 'eNet';
+  if (/too-many-requests|quota-exceeded|resource-exhausted/.test(c)) return 'eMany';
+  if (/invalid-credential|wrong-password|user-not-found|invalid-email|missing-password|user-disabled/.test(c)) return 'eLogin';
+  return 'eOther';
+}
+const changed = () => Object.assign(new Error('changed'), { code: 'changed' });
+// மெதுவான இணையத்தில் முடிவின்றிக் காத்திருக்காமல்
+function limit(p, time = 20000) {
+  let timer;
+  return Promise.race([p, new Promise((_, no) => { timer = setTimeout(() => no({ code: 'unavailable' }), time); })]).finally(() => clearTimeout(timer));
+}
+const at = (...path) => fb.doc(fb.db, ...path);
+const read = (...path) => limit(fb.getDoc(at(...path)));
+const readAll = async (...path) => (await limit(fb.getDocs(fb.collection(fb.db, ...path)))).docs;
+const folder = (uid) => fb.ref(fb.storage, 'driver_docs/' + uid);
+
+/* ===== வரைதல் ===== */
+function setErr(k) { errText = k; $('err').textContent = k ? t(k) : ''; }
+function show(name) {
+  cur = name; all('[data-s]').forEach((s) => { s.hidden = s.dataset.s !== name; });
+  setErr(null); $('content').scrollTop = 0; render();
+}
+function problem(k) { problemKey = k; show('problem'); }
+function render() {
+  document.documentElement.lang = lang;
+  if (typeof applyCaseSetting === 'function') applyCaseSetting(lang);   // UPPERCASE_EN (trincogo-config.js)
+  all('[data-i18n]').forEach((e) => { e.textContent = t(e.dataset.i18n); });
+  all('.lang button').forEach((b) => b.setAttribute('aria-pressed', String(b.dataset.lang === lang)));
+  $('problem-text').textContent = t(problemKey);
+  $('err').textContent = errText ? t(errText) : '';
+  $('login-go').disabled = busy; $('login-go').textContent = t(busy ? 'wait' : 'login');
+  if (cur === 'list') renderList();
+  if (cur === 'detail') renderDetail();
+  $('nav').hidden = !(cur === 'detail' && open.d && open.d.status === 'pending');
+  if (ask) renderAsk();
+  if (viewing) renderView();
+}
+// நிராகரிக்கப்பட்டவர்கள்: விடுவிக்கப்பட்டவர்கள் + விடுவிக்கும் வேலை பாதியில் நின்றவர்கள். மீண்டும் விண்ணப்பித்தவர் "பரிசீலனையில்"-க்குப் போய்விடுவார்.
+function rowsOf(name) {
+  const own = [...drivers].filter(([, d]) => d.status === name).map(([uid, d]) => ({ uid, d }));
+  if (name === 'pending') return own.sort((a, b) => ms(a.d.createdAt) - ms(b.d.createdAt));        // முதலில் வந்தவர் மேலே
+  if (name === 'approved') return own.sort((a, b) => ms(b.d.decidedAt) - ms(a.d.decidedAt));
+  return [...own, ...[...rejections].filter(([uid]) => !drivers.has(uid)).map(([uid, r]) => ({ uid, r }))]
+    .sort((a, b) => ms((b.d || b.r).decidedAt) - ms((a.d || a.r).decidedAt));
+}
+function renderList() {
+  const count = (k) => k === 'abandoned' ? (abandoned ? abandoned.length : '?') : rowsOf(k).length;
+  $('tabs').replaceChildren(...TABS.map((k) => {
+    const b = el('button'); b.type = 'button'; b.dataset.tab = k; b.setAttribute('aria-pressed', String(k === tab));
+    b.append(el('span', '', t(k)), el('b', '', String(count(k)))); b.addEventListener('click', () => { if (!busy) openTab(k); }); return b;
+  }));
+  const list = tab === 'abandoned' ? abandoned : rowsOf(tab);
+  const hint = busy ? t('wait') : !list ? t('loading') : tab === 'abandoned' ? t('abandonedHint') + (list.length ? '' : ' ' + t('empty')) : list.length ? '' : t('empty');
+  $('list-hint').textContent = hint; $('list-hint').hidden = !hint;
+  $('cards').replaceChildren(...(list || []).map(tab === 'abandoned' ? abandonedCard : driverCard));
+}
+function driverCard({ uid, d, r }) {
+  const x = d || r, b = el('button', 'card'), line = el('span', 'line');
+  b.type = 'button'; b.dataset.uid = uid;
+  line.append(el('span', '', x.plateDisplay), el('span', '', date(d && d.status === 'pending' ? d.createdAt : x.decidedAt)));
+  b.append(el('strong', '', (x.driverNo ? x.driverNo + ' · ' : '') + x.fullName), line);
+  if (d && unfinished(d)) b.append(el('span', 'tag yellow', t('unfinishedTag')));
+  if (d && d.status !== 'rejected' && worst(d)) b.append(el('span', 'tag ' + worst(d), t(worst(d) === 'red' ? 'dateExpired' : 'dateSoon')));
+  if (d && d.status === 'pending' && rejections.has(uid)) b.append(el('span', 'tag yellow', t('again')));
+  b.addEventListener('click', () => openDriver(uid)); return b;
+}
+function abandonedCard(a) {
+  const c = el('div', 'card'), line = el('span', 'line'), left = Math.ceil((a.last + ABANDONED_DAYS * DAY - Date.now()) / DAY);
+  c.dataset.uid = a.uid;
+  line.append(el('span', '', t('nPhotos', { n: a.count })), el('span', '', t('lastPhoto', { d: day(a.last) })));
+  c.append(line);
+  if (left > 0) c.append(el('span', 'tag green', t('waitDays', { n: left })));
+  else { const b = el('button', 'link remove', t('deletePhotos')); b.type = 'button'; b.disabled = busy; b.addEventListener('click', () => askAbandoned(a)); c.append(b); }
+  return c;
+}
+function row(k, v, cls, href) {
+  const r = el('div', 'row'), x = el(href ? 'a' : 'span', 'v' + (cls ? ' ' + cls : ''), v);
+  if (href) x.href = href;
+  r.append(el('span', 'k', t(k)), x); return r;
+}
+function renderDetail() {
+  const { d, r, files, urls, loaded, past } = open, x = d || r, st = d ? d.status : 'rejected';
+  $('driver-no').hidden = !x.driverNo; $('driver-no').textContent = x.driverNo || '';
+  $('d-name').textContent = x.fullName;
+  $('d-status').className = 'tag ' + { pending: 'yellow', approved: 'green', rejected: 'red' }[st];
+  $('d-status').textContent = t({ pending: 'sPending', approved: 'sApproved', rejected: 'sRejected' }[st]);
+  $('unfinished').hidden = !(d && unfinished(d));
+  const rows = [];
+  if (d) {
+    rows.push(row('phone', d.phone, '', 'tel:' + d.phone), row('nic', d.nic), row('vehicle', d.plateDisplay));
+    DATES.forEach((k) => {
+      const s = dateState(d[k]);
+      rows.push(row(k, date(d[k]) + (s === 'red' ? ' · ' + t('expired') : s === 'yellow' ? ' · ' + t('daysLeft', { n: daysLeft(d[k]) }) : ''), s));
+    });
+    rows.push(row('applied', date(d.createdAt)));
+    if (d.decidedAt) rows.push(row('decided', date(d.decidedAt)));
+  } else rows.push(row('vehicle', r.plateDisplay), row('decided', date(r.decidedAt)));
+  $('rows').replaceChildren(...rows);
+
+  // படங்கள்: பரிசீலனையில் 9; ஏற்ற பிறகு வைத்துள்ளவை மட்டும்
+  $('photos-part').hidden = st === 'rejected';
+  const want = st === 'pending' ? ITEMS : ITEMS.filter((k) => KEEP.includes(k) || files.includes(k)), lost = ITEMS.filter((k) => !files.includes(k)).length;
+  const note = busy ? t('wait') : !loaded ? t('photosLoading') : st === 'pending' && lost ? t('missing', { n: lost }) : '';
+  $('photos-note').hidden = !note; $('photos-note').textContent = note;
+  $('grid').replaceChildren(...want.map((k) => {
+    const b = el('button', 'tile'); b.type = 'button'; b.dataset.item = k;
+    if (urls[k]) { const i = el('img'); i.alt = ''; i.referrerPolicy = 'no-referrer'; i.src = urls[k]; b.append(i); b.addEventListener('click', () => view(k)); }
+    else { b.append(el('span', 'none', loaded ? t('noPhoto') : '...')); b.disabled = true; }
+    b.append(el('span', '', t(k))); return b;
+  }));
+  $('approve').disabled = busy || !loaded || lost > 0;
+  $('reject').disabled = $('finish').disabled = $('remove').disabled = busy;
+  $('finish').textContent = t(busy ? 'wait' : 'finish');
+
+  $('past-part').hidden = !past.length;
+  $('past').replaceChildren(...past.map((h) => {
+    const c = el('div', 'past'), ul = el('ul');
+    c.append(el('span', '', [date(h.decidedAt), h.fullName, h.plateDisplay, h.nic, h.phone].join(' · ')));
+    (h.reasons || []).forEach((k) => ul.append(el('li', '', REJECT_REASONS[k] ? REJECT_REASONS[k][lang] : k)));
+    c.append(ul); if (h.note) c.append(el('span', '', t('noteShort', { x: h.note })));
+    return c;
+  }));
+}
+
+/* ===== உள்நுழைவு ===== */
+$('login').addEventListener('submit', async (ev) => {
+  ev.preventDefault(); if (busy) return;
+  setErr(null); busy = true; render();
+  let failed = null;
+  try { await limit(fb.signInWithEmailAndPassword(fb.auth, $('email').value.trim(), $('password').value)); }
+  catch (e) { console.warn('login', e.code); failed = errKey(e); }
+  busy = false; $('password').value = ''; render();
+  if (failed) setErr(failed);
+});
+all('.logout').forEach((b) => b.addEventListener('click', () => { if (!busy) fb.signOut(fb.auth); }));
+function onUser(u) {
+  user = u; drivers = new Map(); rejections = new Map(); abandoned = null; open = null; tab = 'pending';
+  all('dialog[open]').forEach((d) => d.close());
+  if (u) load(); else show('login');
+}
+
+/* ===== பட்டியல் ===== */
+// stay: திரையை மாற்றாமல் தரவை மட்டும் புதுப்பி. வெற்றியானால் true.
+async function load(stay) {
+  const me = user;
+  if (!stay) show('loading');
+  try {
+    const [a, b] = await Promise.all([readAll('drivers'), readAll('rejections')]);
+    if (user !== me) return false;
+    drivers = new Map(a.map((x) => [x.id, x.data()])); rejections = new Map(b.map((x) => [x.id, x.data()]));
+  } catch (e) {
+    console.warn('load', e.code); if (user !== me) return false;
+    if (e.code === 'permission-denied') show('denied');        // admins/{uid} இல் இல்லாதவர்
+    else if (!stay) problem(errKey(e));
+    return false;
+  }
+  if (!stay) { show('list'); if (tab === 'abandoned') openTab(tab); }
+  return true;
+}
+$('retry').addEventListener('click', () => { if (fb && user) load(); else location.reload(); });
+$('reload').addEventListener('click', () => { if (!busy) load(); });
+async function openTab(k) {
+  tab = k; setErr(null); abandoned = k === 'abandoned' ? null : abandoned; renderList();
+  if (k !== 'abandoned') return;
+  const me = user;
+  try {
+    const found = [];
+    for (const p of (await limit(fb.listAll(fb.ref(fb.storage, 'driver_docs')), 60000)).prefixes) {
+      if (drivers.has(p.name)) continue;
+      const f = await lastUpload(p.name); if (f.count) found.push({ uid: p.name, ...f });
+    }
+    if (user !== me) return;
+    abandoned = found.sort((a, b) => a.last - b.last);
+  } catch (e) {
+    console.warn('abandoned', e.code); if (user !== me) return;
+    if (cur === 'list') { $('list-hint').hidden = true; setErr(errKey(e)); }
+    return;
+  }
+  if (cur === 'list') renderList();
+}
+async function lastUpload(uid) {
+  const items = (await limit(fb.listAll(folder(uid)))).items, m = await Promise.all(items.map((i) => limit(fb.getMetadata(i))));
+  return { count: items.length, last: Math.max(0, ...m.map((x) => Date.parse(x.updated))) };
+}
+
+/* ===== ஒரு விண்ணப்பம் ===== */
+function setOpen(uid) { open = { uid, d: drivers.get(uid) || null, r: rejections.get(uid) || null, files: [], urls: {}, loaded: false, past: [] }; }
+async function openDriver(uid) {
+  if (busy) return;
+  if (!history.state || !history.state.detail) history.pushState({ detail: 1 }, '');      // கைபேசியின் "பின்" பொத்தான்: பட்டியலுக்கு
+  setOpen(uid); show('detail'); await loadDetail();
+}
+async function loadDetail() {
+  const o = open;
+  try {
+    const [files, past] = await Promise.all([
+      o.d && o.d.status !== 'rejected' ? limit(fb.listAll(folder(o.uid))).then((l) => l.items) : [],
+      o.r ? readAll('rejections', o.uid, 'history') : []]);
+    const urls = await Promise.all(files.map((f) => limit(fb.getDownloadURL(f))));
+    if (open !== o) return;
+    o.files = files.map((f) => f.name.replace('.jpg', '')); o.files.forEach((k, i) => { o.urls[k] = urls[i]; });
+    o.past = past.map((x) => x.data()).sort((a, b) => ms(b.decidedAt) - ms(a.decidedAt));
+    o.loaded = true; render();
+  } catch (e) { console.warn('detail', e.code); if (open === o) setErr(errKey(e)); }
+}
+$('back').addEventListener('click', () => { if (!busy) history.back(); });
+window.addEventListener('popstate', () => {
+  const d = document.querySelector('dialog[open]');
+  if (d || busy) { if (d) d.close(); if (cur === 'detail') history.pushState({ detail: 1 }, ''); return; }
+  if (cur === 'detail') { show('list'); open = null; }
+});
+
+/* ===== முடிவுகள் =====
+   ஒவ்வொரு வேலைக்கும் முன் விண்ணப்பத்தை மீண்டும் படிக்கிறோம்: வேறு நிர்வாகி அதற்குள் முடித்திருக்கலாம். */
+async function fresh(uid, status) {
+  const s = await read('drivers', uid);
+  if (!s.exists() || s.data().status !== status) throw changed();
+  return s.data();
+}
+async function deletePhotos(uid, keep = []) {
+  const items = (await limit(fb.listAll(folder(uid)))).items.filter((i) => !keep.includes(i.name.replace('.jpg', '')));
+  await Promise.all(items.map((i) => limit(fb.deleteObject(i)).catch((e) => { if (e.code !== 'storage/object-not-found') throw e; })));
+}
+const numberText = (n) => 'TG' + String(n).padStart(4, '0');       // firestore.rules-இல் உள்ள numberText போலவே
+
+// ஏற்றல் 1: status, ஓட்டுநர் எண், எண்ணி மூன்றும் ஒரே பரிமாற்றத்தில் (transaction).
+// இரண்டு நிர்வாகிகள் ஒரே நேரத்தில் ஏற்றால், ஒருவருடையது தானாக அடுத்த எண்ணுடன் மீண்டும் முயலும்.
+async function approve(uid) {
+  for (let n = 1; ; n++) {
+    try {
+      await limit(fb.runTransaction(fb.db, async (tx) => {
+        const d = await tx.get(at('drivers', uid)), c = await tx.get(at('counters', 'drivers'));
+        if (!d.exists() || d.data().status !== 'pending') throw changed();
+        const last = (c.exists() ? c.data().last : 0) + 1, no = numberText(last);
+        tx.set(at('counters', 'drivers'), { last });
+        tx.set(at('numbers', no), { uid, by: user.uid, at: fb.serverTimestamp() });
+        tx.update(at('drivers', uid), { status: 'approved', driverNo: no, decidedAt: fb.serverTimestamp() });
+      }), 30000);
+      break;
+    } catch (e) {
+      if (n >= 5 || !/permission-denied|aborted|failed-precondition|already-exists/.test(e.code || '')) throw e;
+      await new Promise((r) => setTimeout(r, 200 * n + Math.random() * 300));
+    }
+  }
+  await finishApproved(uid);
+}
+// ஏற்றல் 2: 7 ஆவணப் படங்களை நீக்கி, முடிந்தது என்று குறி
+async function finishApproved(uid) {
+  await fresh(uid, 'approved');
+  await deletePhotos(uid, KEEP);
+  await limit(fb.updateDoc(at('drivers', uid), { photosDeleted: true }));
+}
+// நிராகரிப்பு 1: முடிவு, காரணம், வரலாறு ஒரே தொகுப்பில்
+async function reject(uid, reasons, note) {
+  const d = await fresh(uid, 'pending'), b = fb.writeBatch(fb.db), decidedAt = fb.serverTimestamp(), same = { reasons, decidedAt, fullName: d.fullName, plateDisplay: d.plateDisplay };
+  b.update(at('drivers', uid), { status: 'rejected', reasons, decidedAt });
+  b.set(at('rejections', uid), same);
+  b.set(fb.doc(fb.collection(fb.db, 'rejections', uid, 'history')), { ...same, phone: d.phone, nic: d.nic, note, by: user.uid });
+  await limit(b.commit());
+  await finishRejected(uid);
+}
+// நிராகரிப்பு 2: 9 படங்களையும் நீக்கி, பிறகு விண்ணப்பத்தையும் பூட்டுகளையும் விடுவி. இந்த வரிசை முக்கியம்:
+// விண்ணப்பம் நீங்கும் வரை ஓட்டுநர் புதிய படம் அனுப்ப முடியாது, அதனால் புதிய படங்கள் தவறுதலாக நீங்காது.
+async function finishRejected(uid) {
+  const d = await fresh(uid, 'rejected');
+  await deletePhotos(uid);
+  const b = fb.writeBatch(fb.db); freeDriver(b, uid, d); await limit(b.commit());
+}
+function freeDriver(b, uid, d) {
+  b.delete(at('drivers', uid)); b.delete(at('phones', d.phone)); b.delete(at('nics', d.nicKey)); b.delete(at('vehicles', d.plate));
+}
+// முழு நீக்கம். கொடுத்த ஓட்டுநர் எண் மட்டும் numbers-இல் இருக்கும், மீண்டும் பயன்படாமல்.
+async function removeAll(uid, hadDriver) {
+  const s = await read('drivers', uid);
+  if (s.exists() !== hadDriver) throw changed();
+  if (hadDriver) await deletePhotos(uid);
+  const past = await readAll('rejections', uid, 'history'), b = fb.writeBatch(fb.db);
+  if (hadDriver) freeDriver(b, uid, s.data());
+  past.forEach((h) => b.delete(h.ref)); b.delete(at('rejections', uid));
+  await limit(b.commit());
+}
+async function removeAbandoned(uid) {
+  if ((await read('drivers', uid)).exists()) throw changed();                                // இதற்குள் விண்ணப்பித்துவிட்டார்
+  if (Date.now() - (await lastUpload(uid)).last < ABANDONED_DAYS * DAY) throw changed();      // இதற்குள் புதிய படம் அனுப்பினார்
+  await deletePhotos(uid);
+}
+// ஒரு வேலையைச் செய்து, முடிந்தாலும் முடியாவிட்டாலும் உண்மையான நிலையை மீண்டும் படித்துக் காட்டு
+async function work(job, uid) {
+  if (!navigator.onLine) { setErr('eNet'); return; }
+  const me = user; setErr(null); busy = true; render();
+  let failed = null;
+  try { await job(); } catch (e) { console.warn('work', e.code || e); failed = errKey(e); }
+  const read = await load(true);
+  busy = false;
+  if (user !== me || cur === 'denied') return;
+  if (cur === 'detail') {
+    if (!read) render();                                                  // புதுப்பிக்க முடியவில்லை: பழைய நிலையுடன் செய்தி மட்டும்
+    else if (drivers.has(uid) || rejections.has(uid)) { setOpen(uid); render(); loadDetail(); }
+    else await new Promise((r) => { window.addEventListener('popstate', r, { once: true }); history.back(); });      // நீக்கப்பட்டது: பட்டியலுக்கு
+  } else openTab(tab);
+  // படங்கள் ஏறும் வரை காத்திராமல் செய்தியை உடனே காட்டு (தாமதமாக வந்தால் வேறு திரையில் தோன்றிவிடும்)
+  if (user === me && (failed || !read)) setErr(failed || 'eNet');
+}
+
+/* ===== உறுதிப்படுத்தும் பெட்டி ===== */
+const info = (o) => { const x = o.d || o.r; return { name: x.fullName, plate: x.plateDisplay, no: x.driverNo }; };
+function openAsk(a) {
+  ask = { err: null, ...a }; $('note').value = ''; $('typed').value = '';
+  $('reasons').replaceChildren(...(a.reasons ? Object.keys(REJECT_REASONS) : []).map((k) => {
+    const l = el('label'), i = el('input'); i.type = 'checkbox'; i.value = k; l.append(i, el('span')); return l;
+  }));
+  renderAsk(); $('ask').showModal(); $('ask').scrollTop = 0;
+}
+function renderAsk() {
+  $('ask-title').textContent = t(ask.title); $('ask-text').textContent = ask.text();
+  all('#reasons label').forEach((l) => { l.lastChild.textContent = REJECT_REASONS[l.firstChild.value][lang]; });
+  $('reasons').hidden = $('note-box').hidden = !ask.reasons; $('typed-box').hidden = !ask.plate;
+  if (ask.plate) $('typed-label').textContent = t('typePlate', { plate: ask.plate });
+  $('ask-yes').textContent = t(ask.yes); $('ask-yes').className = ask.red ? 'danger' : 'primary';
+  $('ask-err').textContent = ask.err ? t(ask.err) : '';
+}
+$('ask-no').addEventListener('click', () => $('ask').close());
+$('ask').addEventListener('close', () => { if (!$('ask').open) ask = null; });       // உடனே மீண்டும் திறந்திருந்தால் தொடாதே
+$('ask').addEventListener('input', () => { if (ask && ask.err) { ask.err = null; renderAsk(); } });
+$('ask-form').addEventListener('submit', (ev) => {
+  ev.preventDefault(); if (!ask || busy) return;
+  const a = ask, reasons = all('#reasons input:checked').map((i) => i.value), note = $('note').value.trim();
+  if (a.reasons && !reasons.length) { a.err = 'eReason'; renderAsk(); return; }
+  if (a.plate && plain($('typed').value) !== plain(a.plate)) { a.err = 'ePlate'; renderAsk(); return; }
+  $('ask').close(); work(() => a.job(reasons, note), a.uid);
+});
+$('approve').addEventListener('click', () => {
+  const o = open;
+  openAsk({ uid: o.uid, title: 'approveTitle', yes: 'approve', text: () => (worst(o.d) === 'red' ? t('approveWarn') + ' ' : '') + t('approveText', info(o)), job: () => approve(o.uid) });
+});
+$('reject').addEventListener('click', () => {
+  const o = open;
+  openAsk({ uid: o.uid, title: 'rejectTitle', yes: 'reject', red: true, reasons: true, text: () => t('rejectText', info(o)), job: (reasons, note) => reject(o.uid, reasons, note) });
+});
+$('finish').addEventListener('click', () => { const { uid, d } = open; work(() => d.status === 'approved' ? finishApproved(uid) : finishRejected(uid), uid); });
+$('remove').addEventListener('click', () => {
+  const o = open;
+  openAsk({ uid: o.uid, title: 'removeTitle', yes: 'yesRemove', red: true, plate: info(o).plate, text: () => t('removeText', info(o)) + (info(o).no ? ' ' + t('removeNumber', info(o)) : ''), job: () => removeAll(o.uid, !!o.d) });
+});
+function askAbandoned(a) {
+  openAsk({ uid: a.uid, title: 'deletePhotos', yes: 'yesRemove', red: true, text: () => t('deletePhotosAsk', { n: a.count }), job: () => removeAbandoned(a.uid) });
+}
+
+/* ===== படத்தைப் பெரிதாகப் பார்க்க: மீண்டும் தொட்டால் இன்னும் பெரிதாகும் ===== */
+function view(k) { viewing = k; $('view-img').className = ''; renderView(); if (!$('view').open) $('view').showModal(); }
+function renderView() { $('view-title').textContent = t(viewing); if ($('view-img').src !== open.urls[viewing]) $('view-img').src = open.urls[viewing]; }
+function step(n) { const have = ITEMS.filter((k) => open.urls[k]); view(have[(have.indexOf(viewing) + n + have.length) % have.length]); }
+$('view-prev').addEventListener('click', () => step(-1));
+$('view-next').addEventListener('click', () => step(1));
+$('view-close').addEventListener('click', () => $('view').close());
+$('view').addEventListener('close', () => { if ($('view').open) return; viewing = null; $('view-img').removeAttribute('src'); });
+$('view-img').addEventListener('click', () => {
+  const b = $('view-box'); $('view-img').classList.toggle('big');
+  b.scrollLeft = (b.scrollWidth - b.clientWidth) / 2; b.scrollTop = (b.scrollHeight - b.clientHeight) / 2;
+});
+
+/* ===== தொடக்கம் ===== */
+all('.lang button').forEach((b) => b.addEventListener('click', () => {
+  lang = b.dataset.lang; try { localStorage.setItem(LANG_KEY, lang); } catch (e) {} render();
+}));
+if (history.state && history.state.detail) history.replaceState(null, '');        // பக்கத்தைப் புதுப்பித்தால் பட்டியலில் தொடங்கும்
+show('loading');
+try { fb = await import('./firebase-init.js?admin'); fb.onAuthStateChanged(fb.auth, onUser); }
+catch (e) { console.warn('load', e); problem('eNet'); }
+</script>
+</body>
+</html>
