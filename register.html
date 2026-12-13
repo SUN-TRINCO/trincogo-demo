@@ -50,7 +50,6 @@
   h2 { font-size: 1.2rem; line-height: 1.3; }
   .recaptcha { text-transform: none !important; margin-top: auto; text-align: center; font-size: 11px; line-height: 1.3; color: #4b5a52; }
   html.kb .recaptcha { display: none; }
-  .recaptcha a { color: #00703a; }
   .grecaptcha-badge { visibility: hidden; }        /* SMS அனுப்பும்போது வரும் சின்னம் "குறியீடு அனுப்பு" பொத்தானை மறைக்கும். மேலே உள்ள வரி இருப்பதால் Google இதை அனுமதிக்கிறது */
   .hint { font-size: .85rem; color: #4b5a52; line-height: 1.4; }
   .err { flex: none; margin: 0 16px 8px; color: #b42318; font-size: .85rem; font-weight: 700; line-height: 1.35; }
@@ -177,7 +176,7 @@
           <input id="phone" type="tel" inputmode="tel" autocomplete="tel" maxlength="20" placeholder="077 123 4567" aria-describedby="err"></div>
         <p class="hint" data-i18n="phoneHint"></p>
         <!-- reCAPTCHA (App Check) சின்னம் மறைந்திருப்பதால் இந்த வரி கட்டாயம்: Google-இன் விதி. வாசகத்தை மாற்ற வேண்டாம். -->
-        <p class="recaptcha" lang="en">This site is protected by reCAPTCHA and the Google <a href="https://policies.google.com/privacy" target="_blank" rel="noopener">Privacy Policy</a> and <a href="https://policies.google.com/terms" target="_blank" rel="noopener">Terms of Service</a> apply.</p>
+        <p class="recaptcha" lang="en">This site is protected by reCAPTCHA.</p>
       </section>
       <section class="screen" data-s="code" hidden>
         <h2 id="code-sent"></h2>
