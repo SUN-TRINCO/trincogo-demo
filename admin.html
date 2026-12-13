@@ -40,6 +40,7 @@
   .screen { display: flex; flex-direction: column; gap: 12px; }
   h2 { font-size: 1.2rem; line-height: 1.3; overflow-wrap: anywhere; }
   h3 { font-size: .95rem; line-height: 1.3; }
+  .recaptcha { text-transform: none !important; text-align: center; font-size: 11px; line-height: 1.3; color: #4b5a52; }
   .hint { font-size: .85rem; color: #4b5a52; line-height: 1.4; }
   .err { color: #b42318; font-size: .9rem; font-weight: 700; line-height: 1.35; }
   .err:empty { display: none; }
@@ -160,6 +161,8 @@
         <div class="field"><label for="email" data-i18n="email"></label><input id="email" type="email" autocomplete="username" autocapitalize="none" spellcheck="false" maxlength="120"></div>
         <div class="field"><label for="password" data-i18n="password"></label><input id="password" type="password" autocomplete="current-password" maxlength="200"></div>
         <button class="primary" id="login-go"></button>
+        <!-- reCAPTCHA (App Check) சின்னம் மறைந்திருப்பதால் இந்த வரி கட்டாயம்: Google-இன் விதி. வாசகத்தை மாற்ற வேண்டாம். -->
+        <p class="recaptcha" lang="en">This site is protected by reCAPTCHA.</p>
       </form>
     </section>
 

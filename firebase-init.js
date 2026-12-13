@@ -29,9 +29,10 @@ const firebaseConfig = {
 };
 
 // App Check: எங்கள் இணையதளத்திலிருந்து வரும் கோரிக்கைகளை மட்டும் Firebase ஏற்க (நிரல்கள் நேரடியாக அனுப்புவதைக் குறைக்க).
-// வெற்றாக இருந்தால் செயல்படாது. Firebase console-இல் App Check அமைத்த பிறகு, அங்கு வரும் reCAPTCHA Enterprise site key-ஐ இங்கே எழுதவும்.
-// site key ரகசியம் அல்ல. console-இல் "Enforce" அழுத்தும் முன் இந்த மாற்றம் push ஆகியிருக்க வேண்டும்.
-const APP_CHECK_KEY = '';
+// இது reCAPTCHA Enterprise site key: ரகசியம் அல்ல, எங்கள் domain-இல் மட்டும் வேலை செய்யும். வெற்றாக ('') இருந்தால் App Check செயல்படாது.
+// இப்போது கண்காணிப்பு மட்டும் (console-இல் "Enforce" அழுத்தவில்லை): அடையாளம் இல்லாத கோரிக்கைகளும் ஏற்கப்படும்.
+const APP_CHECK_KEY = '6LdBY0YuAAAAAM87GlDLugvQ9F8RGYjNaTFuNvxm';
+const APP_CHECK_WAIT = 8000;          // அடையாளத்துக்கு அதிகபட்சக் காத்திருப்பு. பக்கங்களின் 15-20 வினாடி வரம்பைவிடக் குறைவாக இருக்க வேண்டும்
 
 const isLocal = ['localhost', '127.0.0.1'].includes(location.hostname);
 
@@ -41,9 +42,32 @@ const app = initializeApp(isLocal
   ? { apiKey: 'demo-key', projectId: 'demo-trincogo', storageBucket: 'demo-trincogo.appspot.com', appId: 'demo-app' }
   : firebaseConfig, isAdminPage ? 'admin' : undefined);
 
+// App Check எந்தக் காரணத்தால் வேலை செய்யாவிட்டாலும் (தடுக்கப்பட்டது, மெதுவான இணையம்) பக்கம் நிற்கக் கூடாது.
+// நேரம் முடிந்தால் அடையாளம் இல்லாமலே கோரிக்கை போகும்.
+const tooSlow = (time) => new Promise((_, no) => { setTimeout(() => no(new Error('App Check: slow')), time); });
+async function startAppCheck() {
+  const ac = await Promise.race([import('https://www.gstatic.com/firebasejs/13.5.0/firebase-app-check.js'), tooSlow(APP_CHECK_WAIT)]);
+  let running = null, late = false;   // late: ஒருமுறை தாமதமானால், அடுத்த கோரிக்கைகள் ஒவ்வொன்றும் மீண்டும் 8 வினாடி காத்திருக்காது
+  class Provider extends ac.ReCaptchaEnterpriseProvider {
+    async getToken(limited) {
+      if (!running) {
+        const stop = new AbortController();
+        setTimeout(() => stop.abort(), 60000);
+        running = super.getToken(limited, stop.signal);       // பின்னணியில் தொடரும்; தாமதமாக வந்தாலும் அடுத்த கோரிக்கைக்குப் பயன்படும்
+      }
+      const mine = running;
+      mine.catch(() => { if (running === mine) running = null; });
+      try {
+        const token = await Promise.race([mine, tooSlow(late ? 50 : APP_CHECK_WAIT)]);
+        late = false; if (running === mine) running = null;
+        return token;
+      } catch (e) { late = true; throw e; }                   // SDK இதைப் பிடித்து, அடையாளம் இல்லாமல் கோரிக்கையை அனுப்பும்
+    }
+  }
+  ac.initializeAppCheck(app, { provider: new Provider(APP_CHECK_KEY), isTokenAutoRefreshEnabled: true });
+}
 if (APP_CHECK_KEY && !isLocal) {
-  const ac = await import('https://www.gstatic.com/firebasejs/13.5.0/firebase-app-check.js');
-  ac.initializeAppCheck(app, { provider: new ac.ReCaptchaEnterpriseProvider(APP_CHECK_KEY), isTokenAutoRefreshEnabled: true });
+  try { await startAppCheck(); } catch (e) { console.warn('App Check', e.message); }
 }
 
 // ஓட்டுநர்: உள்நுழைவு இந்தக் கைபேசியிலேயே நினைவில் இருக்கும்: OTP ஒருமுறை மட்டும்

@@ -55,6 +55,8 @@
   /* மனிதருக்குத் தெரியாத பெட்டி. தானியங்கி நிரல்கள் மட்டுமே இதை நிரப்பும் (submit-ஐப் பார்க்கவும்). */
   .trap { position: absolute; left: 0; top: 0; width: 1px; height: 1px; overflow: hidden; opacity: 0; pointer-events: none; }
 
+  .recaptcha { text-transform: none !important; margin: 4px 0 -4px; text-align: center; font-size: 11px; line-height: 1.2; color: #4b5a52; }
+  html.kb .recaptcha { display: none; }
   nav { flex: none; padding: 8px 16px 10px; border-top: 1px solid #d7eadf; background: #fff; }
   .primary { width: 100%; min-height: 60px; border-radius: 16px; padding: 4px 12px; background: #00843f; color: #fff; font-size: 1.15rem; font-weight: 800; line-height: 1.25;
     display: flex; align-items: center; justify-content: center; text-align: center; text-decoration: none; }
@@ -78,7 +80,7 @@
   html.tiny .content { padding: 6px 16px; gap: 6px; }
   html.tiny .choice { font-size: .75rem; line-height: 1.25; padding: 4px 8px; }
   html.tiny input[type=text], html.tiny input[type=tel] { min-height: 46px; }
-  @media (max-width: 345px) { html.tiny h2 { font-size: .98rem; } html.tiny .field > input { min-height: 44px; } html.tiny .content { gap: 4px; } html.tiny form .intro, html.tiny .field > label:not(.choice) { font-size: .78rem; } }
+  @media (max-width: 345px) { html.tiny h2 { font-size: .98rem; } html.tiny .field > input { min-height: 44px; } html.tiny .content { gap: 4px; padding-top: 3px; padding-bottom: 3px; } html.tiny .primary { min-height: 50px; } html.tiny form .intro, html.tiny .field > label:not(.choice) { font-size: .78rem; } }
   html.short nav { padding: 6px 16px 8px; }
   html.short .primary { min-height: 54px; }
   /* விசைப்பலகை திறந்திருக்கும்போது: தட்டச்சுப் பெட்டிக்கு இடம் விட, தலைப்பு மறையும் */
@@ -111,7 +113,9 @@
       <div class="trap" aria-hidden="true"><input id="more" name="more" type="text" tabindex="-1" autocomplete="off"></div>
     </div>
     <p class="err" id="err" role="alert"></p>
-    <nav><button class="primary" id="send"></button></nav>
+    <nav><button class="primary" id="send"></button>
+      <!-- reCAPTCHA (App Check) சின்னம் மறைந்திருப்பதால் இந்த வரி கட்டாயம்: Google-இன் விதி. வாசகத்தை மாற்ற வேண்டாம். -->
+      <p class="recaptcha" lang="en">This site is protected by reCAPTCHA.</p></nav>
   </form>
 
   <div id="done" hidden>
