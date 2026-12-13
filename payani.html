@@ -277,6 +277,7 @@
         integrity="sha256-20nQCchB9co0qIjJZRGuk2/Z9VM+kNiyxNV1lvTlZBo=" crossorigin=""></script>
 <!-- கட்டண விலைகள் (FARE), தரகு (COMMISSION), calcFare, பிரபல இடங்கள்: ottunar.html-உடன் பகிரப்படும் கோப்பு -->
 <script src="trincogo-config.js"></script>
+<script>if (typeof PASSENGER_MODE !== 'undefined' && PASSENGER_MODE === 'waitlist') location.replace('waitlist.html');</script>
 <script>
   // =====================================================================
   //  கட்டண விலைகள் trincogo-config.js கோப்பில் உள்ளன (FARE). விலையை மாற்ற அங்கே மட்டும் மாற்றினால் போதும்.

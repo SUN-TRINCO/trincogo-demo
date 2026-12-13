@@ -64,6 +64,20 @@
   .tabs { display: grid; grid-template-columns: 1.4fr 1fr; gap: 8px; }
   .tabs button { min-width: 0; min-height: 50px; padding: 5px 4px; border-radius: 14px; border: 2px solid #c3d9cc; background: #fff; color: #111a15; font-size: .72rem; font-weight: 700; line-height: 1.2; display: flex; align-items: center; flex-direction: column-reverse; justify-content: center; gap: 3px; text-align: center; }
   .tabs button span { max-width: 100%; }
+  .tabs [data-tab=waitlist] { grid-column: 1 / -1; flex-direction: row; gap: 10px; min-height: 46px; font-size: .85rem; }
+  .find { position: relative; }
+  .find input { min-height: 50px; padding-right: 56px; text-transform: none; }
+  #clear { position: absolute; right: 3px; top: 3px; width: 46px; height: 44px; border-radius: 12px; background: none; color: #4b5a52; display: flex; align-items: center; justify-content: center; }
+  .split { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+  .split button { min-width: 0; min-height: 48px; padding: 4px 6px; border-radius: 12px; border: 2px solid #00a651; background: #fff; color: #00703a; font-size: .85rem; font-weight: 700; line-height: 1.2; }
+  .split button[aria-pressed="true"] { background: #eaf8f0; border-width: 3px; color: #00582d; }
+  .find input::placeholder { font-size: .82rem; }
+  .sum { display: flex; align-items: center; justify-content: space-between; gap: 10px; }
+  #csv { flex: 0 1 auto; width: auto; min-height: 48px; font-size: .9rem; }
+  .total { flex: none; font-size: 1.15rem; font-weight: 800; color: #00703a; }
+  .card .link { min-height: 44px; width: auto; padding: 0 6px; }
+  .card a { display: inline-flex; align-items: center; min-height: 44px; font-weight: 700; }
+  .card .line { align-items: center; }
   .tabs button[aria-pressed="true"] { border-color: #00843f; background: #00843f; color: #fff; }
   .tabs b { flex: none; font-size: .9rem; min-width: 28px; padding: 2px 7px; border-radius: 999px; background: #e3ece7; color: #00703a; text-align: center; }
   .cards { display: flex; flex-direction: column; gap: 8px; }
@@ -155,9 +169,17 @@
     </section>
 
     <section class="screen" data-s="list" hidden>
+      <div class="find"><input id="q" type="text" inputmode="search" enterkeyhint="search" autocomplete="off" autocapitalize="none" spellcheck="false" maxlength="60">
+        <button type="button" id="clear" hidden><i class="i-no"></i></button></div>
       <div class="tabs" id="tabs"></div>
+      <div class="screen" id="wait-part" hidden>
+        <div class="sum"><p class="total" id="total"></p><button type="button" class="secondary" id="csv" data-i18n="csv"></button></div>
+        <p class="hint" data-i18n="csvHint"></p>
+        <div class="split" id="split"><button type="button" data-by="people" data-i18n="people"></button><button type="button" data-by="driver" data-i18n="byDriver"></button></div>
+      </div>
       <p class="hint" id="list-hint"></p>
       <div class="cards" id="cards"></div>
+      <button type="button" class="secondary" id="more" hidden></button>
       <button type="button" class="secondary" id="reload" data-i18n="reload"></button>
       <button type="button" class="link logout" data-i18n="logout"></button>
     </section>
@@ -210,6 +232,10 @@ const STRINGS = {
     pending: 'பரிசீலனையில்', approved: 'ஏற்கப்பட்டவை', rejected: 'நிராகரிக்கப்பட்டவை', abandoned: 'பாதியில் விட்டவர்கள்', reload: 'பட்டியலைப் புதுப்பி', empty: 'எதுவும் இல்லை.',
     abandonedHint: 'படங்கள் மட்டும் அனுப்பி, விண்ணப்பிக்காதவர்கள். கடைசிப் படம் அனுப்பி 7 நாளுக்குப் பிறகு நீக்கலாம்.',
     nPhotos: '{n} படங்கள்', lastPhoto: 'கடைசிப் படம்: {d}', waitDays: 'இன்னும் {n} நாளில் நீக்கலாம்', deletePhotos: 'படங்களை நீக்கு', deletePhotosAsk: 'இவருடைய {n} படங்களும் நிரந்தரமாக நீக்கப்படும்.',
+    waitlist: 'காத்திருப்புப் பட்டியல்', search: 'தேடல்', searchHint: 'பெயர், வாகனம், TG, NIC, போன்', clear: 'தேடலை நீக்கு', searching: 'தேடுகிறது...', found: 'கிடைத்தவை: {n}', typeMore: 'இன்னும் ஓர் எழுத்தாவது எழுதுங்கள்.',
+    people: 'பயணிகள்', byDriver: 'ஓட்டுநர் வாரியாக', total: 'மொத்தம்: {n}', withoutNo: 'TG எண் சொல்லாதவர்கள்: {n}', nPeople: '{n} பேர்', unknownNo: 'இந்த எண்ணில் ஓட்டுநர் இல்லை', toldBy: 'சொன்னவர்: {no}', more: 'மேலும் காட்டு ({n})',
+    csv: 'CSV பதிவிறக்கு', csvHint: 'CSV கோப்பில் (Excel-இல் திறக்கும்) பயணிகளின் தொலைபேசி எண்கள் உள்ளன. யாருக்கும் பகிர வேண்டாம்.', cName: 'பெயர்', cDriver: 'ஓட்டுநர் எண்', cDriverName: 'ஓட்டுநர் பெயர்', cDate: 'பதிவு செய்த நாள்',
+    removePerson: 'நீக்கு', removePersonTitle: 'பட்டியலிலிருந்து நீக்கலாமா?', removePersonText: '{name}, {phone}. இந்தப் பதிவு நிரந்தரமாக நீங்கும்.',
     sPending: 'பரிசீலனையில் உள்ளது', sApproved: 'ஏற்கப்பட்டது', sRejected: 'நிராகரிக்கப்பட்டது', again: 'மீண்டும் விண்ணப்பித்தவர்',
     phone: 'தொலைபேசி', nic: 'NIC', vehicle: 'வாகன எண்', licenceExpiry: 'சாரதி அனுமதி முடிவு', revenueExpiry: 'வருமான அனுமதி முடிவு', insuranceExpiry: 'காப்புறுதி முடிவு', applied: 'விண்ணப்பித்தது', decided: 'முடிவு எடுத்தது',
     expired: 'காலாவதி', daysLeft: '{n} நாள் உள்ளது', dateExpired: 'ஓர் ஆவணம் காலாவதி', dateSoon: 'ஓர் ஆவணம் விரைவில் முடிகிறது',
@@ -229,6 +255,10 @@ const STRINGS = {
     pending: 'සමාලෝචනයේ', approved: 'අනුමත කළ', rejected: 'ප්‍රතික්ෂේප කළ', abandoned: 'අතරමඟ නැවැත්වූ', reload: 'ලැයිස්තුව අලුත් කරන්න', empty: 'කිසිවක් නැත.',
     abandonedHint: 'ඡායාරූප පමණක් යවා අයදුම් නොකළ අය. අවසන් ඡායාරූපයෙන් දින 7කට පසු මකා දැමිය හැක.',
     nPhotos: 'ඡායාරූප {n}', lastPhoto: 'අවසන් ඡායාරූපය: {d}', waitDays: 'තව දින {n}කින් මැකිය හැක', deletePhotos: 'ඡායාරූප මකන්න', deletePhotosAsk: 'මොහුගේ ඡායාරූප {n} ස්ථිරවම මකා දමනු ලැබේ.',
+    waitlist: 'පොරොත්තු ලැයිස්තුව', search: 'සෙවීම', searchHint: 'නම, වාහනය, TG, NIC, දුරකථනය', clear: 'සෙවීම ඉවත් කරන්න', searching: 'සොයමින්...', found: 'හමු වූ ගණන: {n}', typeMore: 'තව අකුරක්වත් ලියන්න.',
+    people: 'මගීන්', byDriver: 'රියදුරු අනුව', total: 'මුළු ගණන: {n}', withoutNo: 'TG අංකයක් නොදුන් අය: {n}', nPeople: 'දෙනා {n}', unknownNo: 'මෙම අංකයට රියදුරෙක් නැත', toldBy: 'පැවසූ අය: {no}', more: 'තව පෙන්වන්න ({n})',
+    csv: 'CSV බාගන්න', csvHint: 'CSV ගොනුවේ (Excel) මගීන්ගේ දුරකථන අංක ඇත. කිසිවෙකුට බෙදා නොගන්න.', cName: 'නම', cDriver: 'රියදුරු අංකය', cDriverName: 'රියදුරුගේ නම', cDate: 'ලියාපදිංචි වූ දිනය',
+    removePerson: 'මකන්න', removePersonTitle: 'ලැයිස්තුවෙන් මකන්නද?', removePersonText: '{name}, {phone}. මෙම සටහන ස්ථිරවම මැකේ.',
     sPending: 'සමාලෝචනය වෙමින් පවතී', sApproved: 'අනුමත කර ඇත', sRejected: 'ප්‍රතික්ෂේප කර ඇත', again: 'නැවත අයදුම් කළ අයෙකි',
     phone: 'දුරකථනය', nic: 'NIC', vehicle: 'වාහන අංකය', licenceExpiry: 'රියදුරු බලපත්‍රය අවසන්', revenueExpiry: 'ආදායම් බලපත්‍රය අවසන්', insuranceExpiry: 'රක්ෂණය අවසන්', applied: 'අයදුම් කළ දිනය', decided: 'තීරණය ගත් දිනය',
     expired: 'කල් ඉකුත්', daysLeft: 'තව දින {n}', dateExpired: 'ලේඛනයක් කල් ඉකුත් වී ඇත', dateSoon: 'ලේඛනයක් ළඟදී අවසන් වේ',
@@ -248,6 +278,10 @@ const STRINGS = {
     pending: 'Pending', approved: 'Approved', rejected: 'Rejected', abandoned: 'Not finished', reload: 'Refresh the list', empty: 'Nothing here.',
     abandonedHint: 'They sent photos but never applied. Photos can be deleted 7 days after the last one was sent.',
     nPhotos: '{n} photos', lastPhoto: 'Last photo: {d}', waitDays: 'Can be deleted in {n} days', deletePhotos: 'Delete photos', deletePhotosAsk: 'All {n} photos of this person will be deleted permanently.',
+    waitlist: 'Waiting list', search: 'Search', searchHint: 'Name, vehicle, TG, NIC, phone', clear: 'Clear the search', searching: 'Searching...', found: 'Found: {n}', typeMore: 'Type at least one more letter.',
+    people: 'Passengers', byDriver: 'By driver', total: 'Total: {n}', withoutNo: 'Without a TG number: {n}', nPeople: '{n} people', unknownNo: 'No driver has this number', toldBy: 'Told by: {no}', more: 'Show more ({n})',
+    csv: 'Download CSV', csvHint: 'The CSV file (opens in Excel) contains the phone numbers of passengers. Do not share it.', cName: 'Name', cDriver: 'Driver number', cDriverName: 'Driver name', cDate: 'Registered on',
+    removePerson: 'Delete', removePersonTitle: 'Delete from the list?', removePersonText: '{name}, {phone}. This entry will be deleted permanently.',
     sPending: 'Waiting for a decision', sApproved: 'Approved', sRejected: 'Rejected', again: 'Applied again',
     phone: 'Phone', nic: 'NIC', vehicle: 'Vehicle number', licenceExpiry: 'Driving licence ends', revenueExpiry: 'Revenue licence ends', insuranceExpiry: 'Insurance ends', applied: 'Applied on', decided: 'Decided on',
     expired: 'expired', daysLeft: '{n} days left', dateExpired: 'A document has expired', dateSoon: 'A document expires soon',
@@ -265,7 +299,8 @@ const STRINGS = {
 const ITEMS = ['selfie', 'nic_front', 'nic_back', 'licence_front', 'licence_back', 'cr', 'revenue_licence', 'insurance', 'vehicle_front'];
 const KEEP = ['selfie', 'vehicle_front'];        // ஏற்ற பிறகும் வைக்கப்படும் படங்கள்
 const DATES = ['licenceExpiry', 'revenueExpiry', 'insuranceExpiry'];
-const TABS = ['pending', 'approved', 'rejected', 'abandoned'];
+const TABS = ['pending', 'approved', 'rejected', 'abandoned', 'waitlist'];
+const PAGE = 50;                                 // நீண்ட பட்டியலில் ஒரு முறைக்கு இத்தனை பேர்; "மேலும் காட்டு" அடுத்த 50-ஐக் காட்டும்
 const DAY = 86400000, SOON_DAYS = 30;
 const ABANDONED_DAYS = 7;                        // register.html-இல் PHOTO_DAYS (6) இதைவிடக் குறைவாக இருக்க வேண்டும்
 
@@ -281,6 +316,8 @@ const t = (k, v) => STRINGS[lang][k].replace(/\{(\w+)\}/g, (_, n) => v[n]);
 /* ===== நிலை ===== */
 let fb = null, user = null, cur = 'loading', tab = 'pending', busy = false, errText = null, problemKey = 'eOther';
 let drivers = new Map(), rejections = new Map(), abandoned = null;      // uid -> தரவு
+let waiting = null, waitCount = null, byDriver = false, shown = PAGE;   // காத்திருப்புப் பட்டியல்: [{ phone, name, driverNo, createdAt }]; திறக்கும்போது மட்டும் படிக்கிறோம்
+let query = '', past = new Map(), searching = false;                     // past: நிராகரிக்கப்பட்டவரின் uid -> வரலாறு (தேடும்போது மட்டும்)
 let open = null;          // திறந்துள்ள விண்ணப்பம்: { uid, d, r, files, urls, loaded, past }
 let ask = null, viewing = null;
 
@@ -292,6 +329,7 @@ const dateState = (x) => ms(x) < Date.now() ? 'red' : daysLeft(x) <= SOON_DAYS ?
 const worst = (d) => { const s = DATES.map((k) => dateState(d[k])); return s.includes('red') ? 'red' : s.includes('yellow') ? 'yellow' : ''; };
 const unfinished = (d) => d.status === 'rejected' || (d.status === 'approved' && !d.photosDeleted);
 const plain = (s) => String(s).toUpperCase().replace(/[\s-]/g, '');
+const local = (p) => p.replace(/^\+94(\d\d)(\d{3})(\d{4})$/, '0$1 $2 $3');                         // +94771234567 -> 077 123 4567
 
 function errKey(e) {
   const c = (e && e.code) || '';
@@ -342,21 +380,140 @@ function rowsOf(name) {
     .sort((a, b) => ms((b.d || b.r).decidedAt) - ms((a.d || a.r).decidedAt));
 }
 function renderList() {
-  const count = (k) => k === 'abandoned' ? (abandoned ? abandoned.length : '?') : rowsOf(k).length;
+  const count = (k) => k === 'abandoned' ? (abandoned ? abandoned.length : '?') : k === 'waitlist' ? (waiting ? waiting.length : waitCount === null ? '?' : waitCount) : rowsOf(k).length;
+  const finding = !!query.trim();
+  $('q').placeholder = t('searchHint'); $('q').setAttribute('aria-label', t('search')); $('clear').setAttribute('aria-label', t('clear'));
+  $('clear').hidden = !query; $('tabs').hidden = finding; $('wait-part').hidden = $('more').hidden = true;
   $('tabs').replaceChildren(...TABS.map((k) => {
     const b = el('button'); b.type = 'button'; b.dataset.tab = k; b.setAttribute('aria-pressed', String(k === tab));
     b.append(el('span', '', t(k)), el('b', '', String(count(k)))); b.addEventListener('click', () => { if (!busy) openTab(k); }); return b;
   }));
+  if (finding) { renderFound(); return; }
+  if (tab === 'waitlist') { renderWaiting(); return; }
   const list = tab === 'abandoned' ? abandoned : rowsOf(tab);
   const hint = busy ? t('wait') : !list ? t('loading') : tab === 'abandoned' ? t('abandonedHint') + (list.length ? '' : ' ' + t('empty')) : list.length ? '' : t('empty');
   $('list-hint').textContent = hint; $('list-hint').hidden = !hint;
-  $('cards').replaceChildren(...(list || []).map(tab === 'abandoned' ? abandonedCard : driverCard));
+  $('cards').replaceChildren(...(list || []).map((x) => tab === 'abandoned' ? abandonedCard(x) : driverCard(x)));
 }
-function driverCard({ uid, d, r }) {
+function setHint(text) { $('list-hint').textContent = text; $('list-hint').hidden = !text; }
+// முதல் 'shown' அட்டைகள் மட்டும்; மீதிக்கு "மேலும் காட்டு"
+function setCards(cards) {
+  $('cards').replaceChildren(...cards.slice(0, shown).map((make) => make()));
+  $('more').hidden = cards.length <= shown; $('more').textContent = t('more', { n: cards.length - shown });
+}
+
+/* ===== காத்திருப்புப் பட்டியல் ===== */
+const driverByNo = () => new Map([...drivers.values()].filter((d) => d.driverNo).map((d) => [d.driverNo, d]));
+function renderWaiting() {
+  setHint(busy ? t('wait') : !waiting ? (errText ? '' : t('loading')) : waiting.length ? '' : t('empty'));
+  $('wait-part').hidden = !(waiting && waiting.length);
+  if (!waiting) { $('cards').replaceChildren(); return; }
+  $('csv').disabled = busy; $('total').textContent = t('total', { n: waiting.length });
+  all('#split button').forEach((b) => b.setAttribute('aria-pressed', String((b.dataset.by === 'driver') === byDriver)));
+  if (!byDriver) { setCards(waiting.map((p) => () => personCard(p))); return; }
+  // எந்த ஓட்டுநர் எத்தனை பேரைக் கொண்டுவந்தார்: அதிகம் கொண்டுவந்தவர் மேலே
+  const n = new Map(), known = driverByNo();
+  waiting.forEach((p) => { if (p.driverNo) n.set(p.driverNo, (n.get(p.driverNo) || 0) + 1); });
+  const none = waiting.filter((p) => !p.driverNo).length;
+  if (none) setHint(t('withoutNo', { n: none }));
+  setCards([...n].sort((a, b) => b[1] - a[1] || a[0].localeCompare(b[0])).map(([no, count]) => () => {
+    const b = el('button', 'card'), line = el('span', 'line'), d = known.get(no);
+    b.type = 'button'; b.dataset.no = no;
+    line.append(el('strong', '', no + (d ? ' · ' + d.fullName : '')), el('span', '', t('nPeople', { n: count })));
+    b.append(line); if (!d) b.append(el('span', 'tag yellow', t('unknownNo')));
+    b.addEventListener('click', () => { if (!busy) { $('q').value = no; find(); $('content').scrollTop = 0; } });      // தொட்டால்: அவரும் அவர் கொண்டுவந்தவர்களும்
+    return b;
+  }));
+}
+function personCard(p, tagged) {
+  const c = el('div', 'card'), a = el('a', '', local(p.phone)), line = el('span', 'line'), foot = el('span', 'line'), b = el('button', 'link remove', t('removePerson'));
+  c.dataset.phone = p.phone; a.href = 'tel:' + p.phone; b.type = 'button'; b.disabled = busy;
+  b.addEventListener('click', () => askPerson(p));
+  line.append(a, el('span', '', date(p.createdAt))); foot.append(el('span', '', p.driverNo ? t('toldBy', { no: p.driverNo }) : ''), b);
+  c.append(el('strong', '', p.name)); if (tagged) c.append(el('span', 'tag green', t('waitlist')));
+  c.append(line, foot); return c;
+}
+function askPerson(p) {
+  openAsk({ title: 'removePersonTitle', yes: 'yesRemove', red: true, text: () => t('removePersonText', { name: p.name, phone: local(p.phone) }),
+    job: async () => { await limit(fb.deleteDoc(at('waitlist', p.phone))); if (waiting) waiting = waiting.filter((x) => x.phone !== p.phone); } });
+}
+async function readWaiting() {
+  const me = user, list = (await readAll('waitlist')).map((x) => ({ phone: x.id, ...x.data() })).sort((a, b) => ms(b.createdAt) - ms(a.createdAt));
+  if (user === me) waiting = list;
+}
+
+/* ===== CSV =====
+   BOM (\uFEFF): Excel தமிழ், சிங்களத்தைச் சரியாகக் காட்ட. எண் "077 123 4567" என்று இடைவெளியுடன்: Excel அதை எண்ணாக மாற்றி முதல் 0-ஐ இழக்காது.
+   = + - @ என்று தொடங்கும் பெயர் Excel-இல் கட்டளையாக ஓடாமலிருக்க, முன்னால் ' சேர்க்கிறோம். */
+const csvCell = (x) => { const s = String(x === undefined || x === null ? '' : x).replace(/[\r\n\t]+/g, ' '); return '"' + (/^\s*[=+\-@]/.test(s) ? "'" + s : s).replace(/"/g, '""') + '"'; };
+function csvText() {
+  const known = driverByNo(), rows = [...waiting].reverse().map((p) => [p.name, local(p.phone), p.driverNo, p.driverNo ? (known.get(p.driverNo) || { fullName: t('unknownNo') }).fullName : '', date(p.createdAt)]);
+  return '\uFEFF' + [[t('cName'), t('phone'), t('cDriver'), t('cDriverName'), t('cDate')], ...rows].map((r) => r.map(csvCell).join(',')).join('\r\n') + '\r\n';
+}
+$('csv').addEventListener('click', () => {
+  if (busy || !waiting) return;
+  const a = el('a'), url = URL.createObjectURL(new Blob([csvText()], { type: 'text/csv;charset=utf-8' }));
+  a.href = url; a.download = 'trincogo-waitlist-' + day(Date.now()) + '.csv'; document.body.append(a); a.click(); a.remove();
+  setTimeout(() => URL.revokeObjectURL(url), 60000);
+});
+all('#split button').forEach((b) => b.addEventListener('click', () => { byDriver = b.dataset.by === 'driver'; shown = PAGE; renderList(); }));
+$('more').addEventListener('click', () => { shown += PAGE; renderList(); });
+
+/* ===== தேடல்: பெயர், வாகன எண், TG எண், NIC, தொலைபேசி =====
+   எல்லாத் தாவல்களிலும் ஒரே நேரத்தில் ("பாதியில் விட்டவர்கள்" தவிர: அவர்களிடம் படங்கள் மட்டுமே உள்ளன). எப்படி எழுதினாலும் பொருந்தும்:
+   "abc 1234" = ABC-1234, "tg1" = TG0001, 901234567V = 199012304567, 0771234567 = +94 77 123 4567. */
+const nameText = (s) => String(s || '').normalize('NFC').toLowerCase().replace(/\s+/g, ' ').trim();
+const longNic = (n) => /^\d{9}[VX]$/.test(n) ? '19' + n.slice(0, 5) + '0' + n.slice(5, 9) : n;      // பழைய NIC -> 12 இலக்கம் (register.html-இன் nicKey போலவே)
+function matcher(q) {
+  const name = nameText(q), c = plain(q), digits = q.replace(/\D/g, '');
+  const plate = c.replace(/^(WP|CP|SP|NP|EP|NW|NC|UP|SG)(?=([A-Z]{2,3}\d{4}|\d{6,7})$)/, '');
+  const phones = /^[+\d\s\-().]+$/.test(q) ? [digits, digits.replace(/^(0094|94|0)/, '')].filter((x) => x.length >= 3) : [];
+  const no = c.match(/^(?:TG)?0*([1-9]\d{0,4})$/), tg = no && numberText(no[1]);
+  return (x) => nameText(x.fullName || x.name).includes(name)
+    || (c.length >= 2 && [x.plate, plain(x.plateDisplay || '')].some((p) => p && p.includes(plate)))
+    || !!(x.driverNo && (x.driverNo === tg || (/^TG\d/.test(c) && x.driverNo.startsWith(c))))
+    || (/\d{3}/.test(c) && [x.nic, longNic(x.nic || '')].some((n) => n && (n.includes(c) || n === longNic(c))))
+    || phones.some((p) => (x.phone || '').includes(p));
+}
+function renderFound() {
+  if (query.trim().length < 2) { setHint(t('typeMore')); $('cards').replaceChildren(); return; }
+  const hit = matcher(query.trim()), found = [];
+  ['pending', 'approved', 'rejected'].forEach((k) => rowsOf(k).forEach((x) => {
+    if (hit(x.d || x.r) || (past.get(x.uid) || []).some(hit)) found.push(() => driverCard(x, k));
+  }));
+  (waiting || []).forEach((p) => { if (hit(p)) found.push(() => personCard(p, true)); });
+  setHint(busy ? t('wait') : t('found', { n: found.length }) + (searching ? ' · ' + t('searching') : ''));
+  setCards(found);
+}
+// தேடலுக்குத் தேவையானதை முதல் முறை மட்டும் படி: காத்திருப்புப் பட்டியல், நிராகரிக்கப்பட்டவர்களின் NIC / தொலைபேசி (வரலாற்றில் மட்டும் உள்ளது)
+async function loadForSearch() {
+  if (searching || query.trim().length < 2) return;
+  const me = user, store = past, missing = [...rejections.keys()].filter((uid) => !drivers.has(uid) && !store.has(uid));
+  if (waiting && !missing.length) return;
+  searching = true; renderList();
+  let failed = null;
+  try {
+    await Promise.all([waiting ? null : readWaiting(), ...missing.map(async (uid) => { store.set(uid, (await readAll('rejections', uid, 'history')).map((h) => h.data())); })]);
+  } catch (e) { console.warn('search', e.code); failed = errKey(e); }
+  if (user !== me) return;
+  searching = false;
+  if (cur !== 'list') return;
+  if (failed) setErr(failed);
+  renderList();
+}
+function find() { query = $('q').value; shown = PAGE; setErr(null); renderList(); loadForSearch(); }
+function clearFind() { $('q').value = ''; query = ''; shown = PAGE; setErr(null); if (cur === 'list') openTab(tab); }
+$('q').addEventListener('input', find);
+$('q').addEventListener('keydown', (ev) => { if (ev.key === 'Enter') $('q').blur(); });      // விசைப்பலகையை மூடு, முடிவுகள் தெரிய
+$('clear').addEventListener('click', () => { if (!busy) { clearFind(); $('q').focus(); } });
+
+// kind: தேடலில் மட்டும், எந்தப் பட்டியலைச் சேர்ந்தவர் என்று காட்ட
+function driverCard({ uid, d, r }, kind) {
   const x = d || r, b = el('button', 'card'), line = el('span', 'line');
   b.type = 'button'; b.dataset.uid = uid;
   line.append(el('span', '', x.plateDisplay), el('span', '', date(d && d.status === 'pending' ? d.createdAt : x.decidedAt)));
   b.append(el('strong', '', (x.driverNo ? x.driverNo + ' · ' : '') + x.fullName), line);
+  if (kind) b.append(el('span', 'tag ' + { pending: 'yellow', approved: 'green', rejected: 'red' }[kind], t(kind)));
   if (d && unfinished(d)) b.append(el('span', 'tag yellow', t('unfinishedTag')));
   if (d && d.status !== 'rejected' && worst(d)) b.append(el('span', 'tag ' + worst(d), t(worst(d) === 'red' ? 'dateExpired' : 'dateSoon')));
   if (d && d.status === 'pending' && rejections.has(uid)) b.append(el('span', 'tag yellow', t('again')));
@@ -433,6 +590,7 @@ $('login').addEventListener('submit', async (ev) => {
 all('.logout').forEach((b) => b.addEventListener('click', () => { if (!busy) fb.signOut(fb.auth); }));
 function onUser(u) {
   user = u; drivers = new Map(); rejections = new Map(); abandoned = null; open = null; tab = 'pending';
+  waiting = waitCount = null; byDriver = searching = false; past = new Map(); query = ''; $('q').value = '';
   all('dialog[open]').forEach((d) => d.close());
   if (u) load(); else show('login');
 }
@@ -441,10 +599,13 @@ function onUser(u) {
 // stay: திரையை மாற்றாமல் தரவை மட்டும் புதுப்பி. வெற்றியானால் true.
 async function load(stay) {
   const me = user;
-  if (!stay) show('loading');
+  if (!stay) { show('loading'); waiting = null; }
   try {
-    const [a, b] = await Promise.all([readAll('drivers'), readAll('rejections')]);
+    // காத்திருப்பு: இங்கே எண்ணிக்கை மட்டும் (செலவு குறைவு). அது கிடைக்காவிட்டாலும் ஓட்டுநர் பட்டியல் வர வேண்டும்.
+    const [a, b, n] = await Promise.all([readAll('drivers'), readAll('rejections'),
+      limit(fb.getCount(fb.collection(fb.db, 'waitlist'))).then((s) => s.data().count).catch((e) => { console.warn('count', e.code); return null; })]);
     if (user !== me) return false;
+    waitCount = n; past = new Map();
     drivers = new Map(a.map((x) => [x.id, x.data()])); rejections = new Map(b.map((x) => [x.id, x.data()]));
   } catch (e) {
     console.warn('load', e.code); if (user !== me) return false;
@@ -452,13 +613,20 @@ async function load(stay) {
     else if (!stay) problem(errKey(e));
     return false;
   }
-  if (!stay) { show('list'); if (tab === 'abandoned') openTab(tab); }
+  if (!stay) { show('list'); openTab(tab); }
   return true;
 }
 $('retry').addEventListener('click', () => { if (fb && user) load(); else location.reload(); });
 $('reload').addEventListener('click', () => { if (!busy) load(); });
 async function openTab(k) {
+  if (tab !== k) shown = PAGE;
   tab = k; setErr(null); abandoned = k === 'abandoned' ? null : abandoned; renderList();
+  if (query.trim()) { loadForSearch(); return; }
+  if (k === 'waitlist' && !waiting) {
+    const me = user;
+    try { await readWaiting(); } catch (e) { console.warn('waitlist', e.code); if (user === me && cur === 'list' && tab === k) setErr(errKey(e)); }
+    if (user === me && cur === 'list') renderList();
+  }
   if (k !== 'abandoned') return;
   const me = user;
   try {

@@ -400,3 +400,77 @@ test('தெரியாத ஆவணங்கள்: உள்நுழைந�
     await assertFails(setDoc(doc(db, 'drivers/' + A.uid + '/sub/x'), { a: 1 }));
   }
 });
+
+// ---------- பயணிகள் காத்திருப்புப் பட்டியல் ----------
+const P1 = '+94771234567';
+const guestDb = () => env.unauthenticatedContext().firestore();
+const waiting = (over = {}) => ({ name: 'குமார்', consentVersion: 1, createdAt: serverTimestamp(), ...over });
+const join = (over, phone = P1, db = guestDb()) => setDoc(doc(db, 'waitlist', phone), waiting(over));
+
+test('காத்திருப்பு: உள்நுழையாமலே சேரலாம், TG எண்ணுடனும் இல்லாமலும்', async () => {
+  await assertSucceeds(join());
+  await assertSucceeds(join({ driverNo: 'TG0001', name: 'සුනිල් පෙරේරා' }, '+94701234567'));
+  await assertSucceeds(join({ driverNo: 'TG10000', name: "M.K. O'Neil S/O Siva-Raj" }, '+94781234567'));
+  await assertSucceeds(join({ name: 'அ'.repeat(60) }, '+94751234567'));
+  await assertSucceeds(join({}, '+94761234567', dbOf(A)));      // அதே கைபேசியில் ஓட்டுநராக உள்நுழைந்திருந்தாலும்
+});
+
+test('காத்திருப்பு: ஒரே எண் இரண்டாவது முறை மறுப்பு; முதல் பதிவும் முதல் TG எண்ணும் மாறாது', async () => {
+  await makeAdmin();
+  await assertSucceeds(join({ driverNo: 'TG0001' }));
+  await assertFails(join({ driverNo: 'TG0002', name: 'வேறொருவர்' }));
+  await assertFails(join());
+  await assertFails(updateDoc(doc(guestDb(), 'waitlist', P1), { driverNo: 'TG0002' }));
+  const d = (await getDoc(doc(adminDb(), 'waitlist', P1))).data();
+  if (d.driverNo !== 'TG0001' || d.name !== 'குமார்') throw new Error('changed');
+  if ((await getDocs(collection(adminDb(), 'waitlist'))).size !== 1) throw new Error('count');
+});
+
+test('காத்திருப்பு: தவறான தொலைபேசி வடிவங்கள் மறுப்பு', async () => {
+  for (const p of ['0771234567', '94771234567', '+9477123456', '+947712345678', '+94731234567', '+94112345678', '+919876543210', 'x', '+94771234567 '])
+    await assertFails(join({}, p));
+});
+
+test('காத்திருப்பு: தவறான பெயர்கள் மறுப்பு', async () => {
+  for (const name of ['', 'அ', ' குமார்', 'குமார் ', 'a'.repeat(61), 'Kumar 0771234567', 'http://x', 'a@b', '<b>x</b>', '=SUM', 'a\nb', 5, null, ['ab'], { a: 1 }])
+    await assertFails(join({ name }));
+});
+
+test('காத்திருப்பு: தவறான TG எண், சம்மதம், நேரம், கூடுதல் / குறைந்த புலங்கள் மறுப்பு', async () => {
+  for (const driverNo of ['', 'TG0000', 'TG1', 'tg0001', 'TG00001', 'TG100000', 'XX0001', 1, null]) await assertFails(join({ driverNo }));
+  for (const consentVersion of [0, 1.5, '1', null, true, 1001]) await assertFails(join({ consentVersion }));
+  await assertFails(join({ createdAt: days(-1) }));
+  await assertFails(join({ phone: P1 }));
+  await assertFails(join({ extra: 'x'.repeat(1000) }));
+  for (const k of ['name', 'consentVersion', 'createdAt']) { const d = waiting(); delete d[k]; await assertFails(setDoc(doc(guestDb(), 'waitlist', P1), d)); }
+  await assertFails(setDoc(doc(guestDb(), 'waitlist', P1, 'sub', 'x'), waiting()));
+});
+
+test('காத்திருப்பு: படிக்க, மாற்ற, நீக்க நிர்வாகி மட்டும்', async () => {
+  await assertSucceeds(join({ driverNo: 'TG0001' }));
+  for (const db of [guestDb(), dbOf(A), adminDb()]) {            // adminDb: இன்னும் admins-இல் இல்லை
+    await assertFails(getDoc(doc(db, 'waitlist', P1)));
+    await assertFails(getDoc(doc(db, 'waitlist', '+94770000009')));   // இல்லாத எண்ணுக்கும் பதில் இல்லை
+    await assertFails(getDocs(collection(db, 'waitlist')));
+    await assertFails(updateDoc(doc(db, 'waitlist', P1), { name: 'மாற்றம்' }));
+    await assertFails(deleteDoc(doc(db, 'waitlist', P1)));
+  }
+  await makeAdmin();
+  const mine = doc(adminDb(), 'waitlist', P1);
+  await assertSucceeds(getDocs(collection(adminDb(), 'waitlist')));
+  await assertSucceeds(updateDoc(mine, { name: 'திருத்தம்', driverNo: 'TG0002' }));
+  await assertFails(updateDoc(mine, { name: '' }));
+  await assertFails(updateDoc(mine, { consentVersion: 2 }));
+  await assertFails(updateDoc(mine, { createdAt: serverTimestamp() }));
+  await assertFails(updateDoc(mine, { note: 'x' }));
+  await assertSucceeds(deleteDoc(mine));
+  await assertSucceeds(join());                                  // நீக்கிய பிறகு மீண்டும் சேரலாம்
+});
+
+test('open/waitlist: யாரும் கேட்கலாம், யாரும் எழுத முடியாது', async () => {
+  await makeAdmin();
+  await assertSucceeds(getDoc(doc(guestDb(), 'open/waitlist')));
+  for (const db of [guestDb(), dbOf(A), adminDb()]) await assertFails(setDoc(doc(db, 'open/waitlist'), { a: 1 }));
+  await assertFails(getDoc(doc(guestDb(), 'open/other')));
+  await assertFails(getDocs(collection(guestDb(), 'open')));
+});

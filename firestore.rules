@@ -18,6 +18,9 @@ rules_version = '2';
 //    rejections/{uid}          கடைசி நிராகரிப்பின் காரணம் (அந்த ஓட்டுநர் படிக்கலாம்)
 //    rejections/{uid}/history  எல்லா நிராகரிப்புகளின் வரலாறு (நிர்வாகிக்கு மட்டும்)
 //
+//  பயணிகள்:
+//    waitlist/{தொலைபேசி எண்}   "விரைவில்" காத்திருப்புப் பட்டியல். யாரும் சேர்க்கலாம்; மற்ற எல்லாம் நிர்வாகி மட்டும்.
+//
 //  சொற்கள்:
 //    request.auth            யார் கேட்கிறார் (உள்நுழையாதவருக்கு null)
 //    request.resource.data   எழுத முயலும் புதிய தரவு
@@ -334,6 +337,47 @@ service cloud.firestore {
       allow get: if isDriver();
       allow create: if validLock() && myApplicationAfter().plate == plate;
       allow delete: if canFreeLock();
+    }
+
+    // ---------- பயணிகள் காத்திருப்புப் பட்டியல் (waitlist.html) ----------
+    // தொலைபேசி எண்ணே ஆவணத்தின் பெயர். அதனால் ஒரே எண்ணுக்கு எப்போதும் ஒரே பதிவு.
+    // இரண்டாவது முறை எழுத முயன்றால் அது "update" ஆகிவிடும், மறுக்கப்படும்: முதல் பதிவும் முதல் TG எண்ணும் அப்படியே இருக்கும்.
+
+    // ஒரு பதிவு சரியான வடிவத்தில் உள்ளதா?
+    function validWaiting(phone, d) {
+      return d.keys().hasOnly(['name', 'driverNo', 'consentVersion', 'createdAt'])
+        && d.keys().hasAll(['name', 'consentVersion', 'createdAt'])
+        // இலங்கைக் கைபேசி எண் மட்டும்: +947XXXXXXXX
+        && phone.matches('^[+]947[01245678][0-9]{7}$')
+        // பெயர்: 2 முதல் 60 எழுத்துகள், முன்னும் பின்னும் வெற்றிடம் இல்லை; இலக்கம், @, : போன்றவை இல்லை (விளம்பர இணைப்புகளைத் தடுக்க)
+        && d.name is string && d.name.size() >= 2 && d.name.size() <= 60
+        && d.name.matches('^[^ ].*[^ ]$') && !d.name.matches('.*[0-9<>@:=+*#_].*')
+        // சொன்ன ஓட்டுநரின் எண்: விருப்பம். இருந்தால் TG0001 வடிவம்.
+        // அந்த எண் உண்மையில் உள்ளதா என்று இங்கே சோதிப்பதில்லை; நிர்வாகப் பக்கம் காட்டும்.
+        && (!('driverNo' in d) || (d.driverNo is string && d.driverNo.matches('^TG([0-9]{4}|[1-9][0-9]{4})$') && d.driverNo != 'TG0000'))
+        // சம்மதித்த வாசகத்தின் பதிப்பு எண்: சம்மதம் இல்லாத பதிவு இல்லை
+        && d.consentVersion is int && d.consentVersion >= 1 && d.consentVersion <= 1000;
+    }
+
+    match /waitlist/{phone} {
+      // சேர்த்தல்: யாரும், உள்நுழையாமலும் (OTP இல்லை, SMS செலவு இல்லை)
+      // நேரத்தை வழங்கியே போடும்; பொய் நேரம் போட முடியாது.
+      allow create: if validWaiting(phone, request.resource.data) && request.resource.data.createdAt == request.time;
+
+      // படித்தல், நீக்குதல்: நிர்வாகி மட்டும்
+      allow read, delete: if isAdmin();
+
+      // மாற்றுதல்: நிர்வாகி மட்டும் (பெயர், TG எண் திருத்தம்). சம்மதமும் பதிவு நேரமும் மாறக் கூடாது.
+      allow update: if isAdmin()
+        && validWaiting(phone, request.resource.data)
+        && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['name', 'driverNo']);
+    }
+
+    // "வழி திறந்திருக்கிறதா?" இங்கே எந்த ஆவணமும் தரவும் இல்லை, எழுதவும் முடியாது.
+    // ஒரு பதிவு மறுக்கப்பட்டால் waitlist.html இதைக் கேட்கும்: பதில் வந்தால் காரணம் "அந்த எண் ஏற்கனவே உள்ளது";
+    // இதுவும் மறுக்கப்பட்டால் வேறு கோளாறு (எ.கா. App Check), அப்போது பயணிக்குத் தவறாக "நன்றி" சொல்லாது.
+    match /open/waitlist {
+      allow get: if true;
     }
 
     // ---------- நிர்வாகிகள் ----------

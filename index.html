@@ -89,7 +89,7 @@
 
   <main>
     <p class="welcome" data-i18n="welcome"></p>
-    <a class="big" href="payani.html">
+    <a class="big" id="passenger" href="payani.html">   <!-- trincogo-config.js-இல் PASSENGER_MODE = 'waitlist' என்றால் waitlist.html -->
       <span class="main" data-i18n="passenger"></span>
       <span class="sub" data-i18n="passengerSub"></span>
     </a>
@@ -117,7 +117,7 @@
       subtitle: 'முச்சக்கர வண்டிச் சேவை · திருகோணமலை மாவட்டம்',
       welcome: 'நீங்கள் யார்?',
       passenger: 'பயணி',
-      passengerSub: 'முச்சக்கர வண்டி அழைக்க',
+      passengerSub: 'முச்சக்கர வண்டி அழைக்க', passengerSoon: 'விரைவில் வருகிறது: பதிவு செய்யுங்கள்',
       driver: 'ஓட்டுநர்',
       driverSub: 'பயண அழைப்புகளை ஏற்க',
       register: 'ஓட்டுநராகப் பதிவு செய்யுங்கள்',
@@ -128,7 +128,7 @@
       subtitle: 'ත්‍රීවීලර් සේවාව · ත්‍රිකුණාමලය දිස්ත්‍රික්කය',
       welcome: 'ඔබ කවුද?',
       passenger: 'මගියා',
-      passengerSub: 'ත්‍රීවීලර් එකක් ගන්න',
+      passengerSub: 'ත්‍රීවීලර් එකක් ගන්න', passengerSoon: 'ළඟදීම එයි: ලියාපදිංචි වන්න',
       driver: 'රියදුරු',
       driverSub: 'ගමන් ඉල්ලීම් භාර ගන්න',
       register: 'රියදුරෙකු ලෙස ලියාපදිංචි වන්න',
@@ -139,7 +139,7 @@
       subtitle: 'Three-wheeler service · Trincomalee District',
       welcome: 'Who are you?',
       passenger: 'Passenger',
-      passengerSub: 'Book a three-wheeler',
+      passengerSub: 'Book a three-wheeler', passengerSoon: 'Coming soon: register now',
       driver: 'Driver',
       driverSub: 'Accept ride requests',
       register: 'Register as a driver',
@@ -171,6 +171,11 @@
     });
   }
   if (typeof SHOW_REGISTER_LINK !== 'undefined') document.getElementById('join').hidden = !SHOW_REGISTER_LINK;   // trincogo-config.js
+  if (typeof PASSENGER_MODE !== 'undefined' && PASSENGER_MODE === 'waitlist') {     // trincogo-config.js
+    var pass = document.getElementById('passenger');
+    pass.href = 'waitlist.html';
+    pass.querySelector('.sub').setAttribute('data-i18n', 'passengerSoon');
+  }
   apply();
 })();
 </script>

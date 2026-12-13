@@ -1,0 +1,271 @@
+<!DOCTYPE html>
+<html lang="ta">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#00a651">
+<title>TRINCOGO</title>
+<style>
+  /* எழுத்துருக்கள்: index.html, register.html போலவே */
+  @font-face { font-family: "TG Sinhala"; font-weight: 400; size-adjust: 91%;
+    src: local("Nirmala UI"), local("NirmalaUI"); unicode-range: U+0D80-0DFF; }
+  @font-face { font-family: "TG Sinhala"; font-weight: 700; size-adjust: 84%;
+    src: local("Nirmala UI Bold"), local("NirmalaUI-Bold"); unicode-range: U+0D80-0DFF; }
+  @font-face { font-family: "TG Sinhala Old"; font-weight: 400; size-adjust: 110%;
+    src: local("Iskoola Pota"), local("IskoolaPota"); unicode-range: U+0D80-0DFF; }
+  @font-face { font-family: "TG Sinhala Old"; font-weight: 700; size-adjust: 110%;
+    src: local("Iskoola Pota Bold"), local("IskoolaPota-Bold"); unicode-range: U+0D80-0DFF; }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  [hidden] { display: none !important; }
+  html { font-size: 18px; }
+  html.short { font-size: 16px; }                 /* உயரம் குறைந்த திரை: எல்லாம் சற்றுச் சிறிதாக */
+  body {
+    font-family: "Segoe UI", Roboto, "TG Sinhala", "Nirmala UI", "Noto Sans Tamil", "Noto Sans Sinhala",
+                 Latha, "TG Sinhala Old", system-ui, sans-serif;
+    background: #eef7f1; color: #111a15; overflow: hidden;
+  }
+  button, input { font: inherit; }
+  button { cursor: pointer; border: none; touch-action: manipulation; }
+
+  /* ஒரே திரை: பக்கம் உருளாது. உயரத்தை fitView() அமைக்கிறது. விசைப்பலகை திறந்திருக்கும்போது மட்டும் நடுப்பகுதி தனக்குள் உருளும். */
+  .app { position: fixed; top: 0; left: 0; right: 0; margin: 0 auto; width: 100%; max-width: 480px; height: 100vh; height: 100dvh;
+    background: #fff; display: flex; flex-direction: column; }
+  header { flex: none; background: #00a651; color: #fff; padding: 8px 14px; display: flex; justify-content: space-between; align-items: center; gap: 8px; }
+  header h1 { font-size: 1.25rem; line-height: 1.2; }
+  header p { font-size: .75rem; font-weight: 600; line-height: 1.3; }
+  .lang { display: flex; flex: none; background: rgba(0,0,0,.18); border-radius: 999px; padding: 3px; }
+  .lang button { font-size: .9rem; font-weight: 700; color: #fff; background: transparent; border-radius: 999px; min-width: 44px; min-height: 40px; padding: 2px 8px; }
+  .lang button[aria-pressed="true"] { background: #fff; color: #00703a; }
+
+  form, #done { flex: 1; min-height: 0; display: flex; flex-direction: column; }
+  .content { flex: 1; min-height: 0; overflow-y: auto; padding: 12px 16px; display: flex; flex-direction: column; gap: 12px; }
+  h2 { font-size: 1.2rem; line-height: 1.3; color: #00703a; }
+  .intro { font-size: .9rem; font-weight: 600; line-height: 1.4; color: #3d4742; margin-top: 2px; }
+  .field { display: flex; flex-direction: column; gap: 4px; min-width: 0; }
+  .field > label:not(.choice) { font-weight: 700; font-size: .95rem; line-height: 1.3; }
+  input[type=text], input[type=tel] { font-size: 1.15rem; width: 100%; min-height: 54px; padding: 6px 14px; color: #111a15;
+    background: #fff; border: 2px solid #8fb59f; border-radius: 14px; }
+  input:focus-visible, button:focus-visible, a:focus-visible { outline: 3px solid #ffb400; outline-offset: 2px; }
+  .bad > input, .bad .choice { border-color: #d93a26; }
+  .choice { display: flex; align-items: flex-start; gap: 10px; padding: 8px; cursor: pointer; border: 2px solid #8fb59f; border-radius: 14px; font-size: .8rem; font-weight: 500; line-height: 1.4; }
+  .choice input { width: 26px; height: 26px; flex: none; accent-color: #00a651; }
+  .choice:has(input:checked) { border-color: #00a651; background: #eaf8f0; }
+  .err { flex: none; margin: 0 16px 8px; color: #b42318; font-size: .85rem; font-weight: 700; line-height: 1.35; }
+  .err:empty { display: none; }
+  /* மனிதருக்குத் தெரியாத பெட்டி. தானியங்கி நிரல்கள் மட்டுமே இதை நிரப்பும் (submit-ஐப் பார்க்கவும்). */
+  .trap { position: absolute; left: 0; top: 0; width: 1px; height: 1px; overflow: hidden; opacity: 0; pointer-events: none; }
+
+  nav { flex: none; padding: 8px 16px 10px; border-top: 1px solid #d7eadf; background: #fff; }
+  .primary { width: 100%; min-height: 60px; border-radius: 16px; padding: 4px 12px; background: #00843f; color: #fff; font-size: 1.15rem; font-weight: 800; line-height: 1.25;
+    display: flex; align-items: center; justify-content: center; text-align: center; text-decoration: none; }
+  .primary:disabled { background: #d5dbd8; color: #55615b; cursor: default; }
+
+  #done .content { justify-content: center; }
+  .status { text-align: center; padding: 28px 14px; border-radius: 18px; border: 3px solid #00a651; background: #f2fbf5; display: flex; flex-direction: column; align-items: center; gap: 14px; }
+  .tick { width: 56px; height: 56px; border-radius: 50%; background: #00a651; display: flex; align-items: center; justify-content: center; }
+  .tick::after { content: ""; width: 13px; height: 25px; margin-top: -6px; border: solid #fff; border-width: 0 5px 5px 0; transform: rotate(45deg); }
+
+  form:has(.err:not(:empty)) .head { display: none; }      /* பிழைச் செய்திக்கு இடம் */
+  html.short header { padding: 5px 14px; }
+  html.short .content { padding: 8px 16px; gap: 8px; }
+  html.short .field { gap: 2px; }
+  html.short input[type=text], html.short input[type=tel] { min-height: 48px; }
+  html.short .choice { padding: 6px 8px; line-height: 1.3; }
+  html.short h2 { font-size: 1.1rem; }
+  html.short form .intro { font-size: .85rem; line-height: 1.3; margin: 0; }
+  html.short .field > label:not(.choice) { font-size: .88rem; }
+  html.short .err { margin-bottom: 5px; font-size: .8rem; line-height: 1.25; }
+  html.tiny .content { padding: 6px 16px; gap: 6px; }
+  html.tiny .choice { font-size: .75rem; line-height: 1.25; padding: 4px 8px; }
+  html.tiny input[type=text], html.tiny input[type=tel] { min-height: 46px; }
+  @media (max-width: 345px) { html.tiny h2 { font-size: .98rem; } html.tiny .field > input { min-height: 44px; } html.tiny .content { gap: 4px; } html.tiny form .intro, html.tiny .field > label:not(.choice) { font-size: .78rem; } }
+  html.short nav { padding: 6px 16px 8px; }
+  html.short .primary { min-height: 54px; }
+  /* விசைப்பலகை திறந்திருக்கும்போது: தட்டச்சுப் பெட்டிக்கு இடம் விட, தலைப்பு மறையும் */
+  html.kb header { display: none; }
+  html.kb nav { padding: 5px 16px; }
+  html.kb .primary { min-height: 48px; }
+</style>
+</head>
+<body>
+<div class="app" id="app">
+  <header>
+    <div><h1>TRINCOGO</h1><p data-i18n="title"></p></div>
+    <div class="lang" role="group" aria-label="Language">
+      <button type="button" data-lang="ta" aria-label="தமிழ்" aria-pressed="true">த</button>
+      <button type="button" data-lang="si" aria-label="සිංහල" aria-pressed="false">සි</button>
+      <button type="button" data-lang="en" aria-label="English" aria-pressed="false">EN</button>
+    </div>
+  </header>
+
+  <form id="form" novalidate>
+    <div class="content" id="content">
+      <div class="head"><h2 data-i18n="heading"></h2><p class="intro" data-i18n="intro"></p></div>
+      <div class="field"><label for="name" data-i18n="name"></label>
+        <input id="name" type="text" autocomplete="name" maxlength="60" aria-describedby="err"></div>
+      <div class="field"><label for="phone" data-i18n="phone"></label>
+        <input id="phone" type="tel" inputmode="tel" autocomplete="tel" maxlength="20" placeholder="077 123 4567" aria-describedby="err"></div>
+      <div class="field"><label for="driverNo" data-i18n="driverNo"></label>
+        <input id="driverNo" type="text" autocomplete="off" autocapitalize="characters" spellcheck="false" maxlength="10" placeholder="TG0001" aria-describedby="err"></div>
+      <div class="field"><label class="choice"><input type="checkbox" id="consent" aria-describedby="err"><span data-i18n="consent"></span></label></div>
+      <div class="trap" aria-hidden="true"><input id="more" name="more" type="text" tabindex="-1" autocomplete="off"></div>
+    </div>
+    <p class="err" id="err" role="alert"></p>
+    <nav><button class="primary" id="send"></button></nav>
+  </form>
+
+  <div id="done" hidden>
+    <div class="content"><div class="status"><span class="tick"></span>
+      <h2 id="done-title" tabindex="-1" data-i18n="done"></h2><p class="intro" data-i18n="doneSub"></p></div></div>
+    <nav><a class="primary" href="index.html" data-i18n="home"></a></nav>
+  </div>
+</div>
+
+<!-- இந்தப் பக்கத்தில் தனிப்பட்ட விவரங்கள் இருப்பதால் GoatCounter போன்ற வெளி ஸ்கிரிப்ட் எதையும் சேர்க்க வேண்டாம். -->
+<script src="trincogo-config.js"></script>
+<script type="module">
+/* ===== மொழிபெயர்ப்புகள் (எல்லாம் இங்கே ஒரே இடத்தில்) ===== */
+const STRINGS = {
+  ta: {
+    title: 'பயணிகள் பதிவு', heading: 'TRINCOGO விரைவில் வருகிறது', intro: 'முதலில் அறிவிப்பைப் பெற பதிவு செய்யுங்கள்',
+    name: 'உங்கள் பெயர்', phone: 'கைபேசி எண்', driverNo: 'சொன்ன ஓட்டுநரின் TG எண் (இருந்தால்)',
+    consent: 'நான் சம்மதிக்கிறேன்: என் பெயரும் தொலைபேசி எண்ணும் TRINCOGO தொடங்கும்போது எனக்கு அறிவிக்க மட்டுமே பயன்படுத்தப்படும். வேறு யாருக்கும் கொடுக்கப்படாது. நான் கேட்டால் நீக்கப்படும்.',
+    send: 'பதிவு செய்', wait: 'காத்திருங்கள்...', done: 'நன்றி, பதிவாகிவிட்டது', doneSub: 'TRINCOGO தொடங்கும்போது உங்களுக்கு அறிவிப்போம்.', home: 'முகப்புப் பக்கம்',
+    eName: 'பெயரை எழுத்துகளில் எழுதுங்கள்.', ePhone: 'சரியான இலங்கைக் கைபேசி எண்ணை எழுதுங்கள். உதாரணம்: 077 123 4567',
+    eDriverNo: 'TG எண் தவறு. உதாரணம்: TG0001. தெரியாவிட்டால் வெற்றாக விடுங்கள்.', eConsent: 'சம்மதப் பெட்டியைத் தொடுங்கள்.',
+    eNet: 'இணைய இணைப்பு இல்லை. மீண்டும் முயலுங்கள்.', eOther: 'ஏதோ தவறு நடந்தது. மீண்டும் முயலுங்கள்.'
+  },
+  si: {
+    title: 'මගී ලියාපදිංචිය', heading: 'TRINCOGO ළඟදීම එයි', intro: 'පළමුව දැනුම්දීම ලබා ගැනීමට ලියාපදිංචි වන්න.',
+    name: 'ඔබේ නම', phone: 'ජංගම දුරකථන අංකය', driverNo: 'පැවසූ රියදුරුගේ TG අංකය (ඇත්නම්)',
+    consent: 'මම එකඟ වෙමි: මගේ නම සහ දුරකථන අංකය භාවිත කරන්නේ TRINCOGO ආරම්භ වන විට මට දැනුම් දීමට පමණි. වෙන කිසිවෙකුට ලබා නොදේ. මා ඉල්ලුවහොත් මකා දමනු ලැබේ.',
+    send: 'ලියාපදිංචි වන්න', wait: 'රැඳී සිටින්න...', done: 'ස්තූතියි, ලියාපදිංචිය අවසන්', doneSub: 'TRINCOGO ආරම්භ වන විට අපි ඔබට දැනුම් දෙන්නෙමු.', home: 'මුල් පිටුව',
+    eName: 'ඔබේ නම අකුරින් ඇතුළත් කරන්න.', ePhone: 'නිවැරදි ශ්‍රී ලංකා ජංගම අංකයක් ඇතුළත් කරන්න. උදා: 077 123 4567',
+    eDriverNo: 'TG අංකය වැරදියි. උදා: TG0001. නොදන්නේ නම් හිස්ව තබන්න.', eConsent: 'එකඟතා කොටුව තෝරන්න.',
+    eNet: 'අන්තර්ජාල සම්බන්ධතාවක් නැත. නැවත උත්සාහ කරන්න.', eOther: 'යම් දෝෂයක් සිදු විය. නැවත උත්සාහ කරන්න.'
+  },
+  en: {
+    title: 'Passenger list', heading: 'TRINCOGO is coming soon', intro: 'Register to be the first to know.',
+    name: 'Your name', phone: 'Mobile number', driverNo: 'TG number of the driver who told you (if any)',
+    consent: 'I agree: my name and phone number will be used only to tell me when TRINCOGO starts. They will not be given to anyone else. They will be deleted if I ask.',
+    send: 'Register', wait: 'Please wait...', done: 'Thank you, you are registered', doneSub: 'We will tell you when TRINCOGO starts.', home: 'Home page',
+    eName: 'Enter your name using letters.', ePhone: 'Enter a valid Sri Lankan mobile number. Example: 077 123 4567',
+    eDriverNo: 'Wrong TG number. Example: TG0001. Leave it empty if you do not know it.', eConsent: 'Tick the consent box to continue.',
+    eNet: 'No internet connection. Please try again.', eOther: 'Something went wrong. Please try again.'
+  }
+};
+const CONSENT_VERSION = 1;      // சம்மத வாசகத்தின் பொருளை மாற்றினால் இதைக் கூட்டவும்
+
+const $ = (id) => document.getElementById(id);
+const all = (s) => [...document.querySelectorAll(s)];
+const LANG_KEY = 'trincogo.lang';
+let lang = 'ta', busy = false, errKey = null;
+try { const l = localStorage.getItem(LANG_KEY); if (STRINGS[l]) lang = l; } catch (e) {}
+const t = (k) => STRINGS[lang][k];
+
+/* ===== சீராக்குதல், சரிபார்த்தல். firestore.rules-இலும் இதே கட்டுப்பாடுகள் உள்ளன ===== */
+function normPhone(s) {
+  const m = s.replace(/[\s\-().]/g, '').match(/^(?:\+94|0094|94|0)?(7[01245678]\d{7})$/);
+  return m ? '+94' + m[1] : null;
+}
+// 2–60 எழுத்துகள். இலக்கம், இணைப்பு (://), @ போன்றவை பெயரில் வராது: விளம்பரப் பதிவுகளைக் குறைக்க
+function normName(s) {
+  const n = s.replace(/\s+/g, ' ').trim(), len = [...n].length;
+  return len >= 2 && len <= 60 && !/[0-9<>@:=+*#_]/.test(n) ? n : null;
+}
+// "tg 1", "TG-0001", "1" எல்லாம் TG0001. வெற்று என்றால் ''. தவறு என்றால் null
+function normDriverNo(s) {
+  const n = s.toUpperCase().replace(/[\s-]/g, '');
+  if (!n) return '';
+  const m = n.match(/^(?:TG)?0*([1-9]\d{0,4})$/);
+  return m ? 'TG' + m[1].padStart(4, '0') : null;
+}
+
+/* ===== வரைதல் ===== */
+function render() {
+  document.documentElement.lang = lang;
+  if (typeof applyCaseSetting === 'function') applyCaseSetting(lang);   // UPPERCASE_EN (trincogo-config.js)
+  all('[data-i18n]').forEach((el) => { el.textContent = t(el.dataset.i18n); });
+  all('.lang button').forEach((b) => b.setAttribute('aria-pressed', String(b.dataset.lang === lang)));
+  $('send').textContent = t(busy ? 'wait' : 'send'); $('send').disabled = busy;
+  $('err').textContent = errKey ? t(errKey) : '';
+}
+// errs: [[புலத்தின் id, செய்தி], ...] — எல்லாத் தவறுகளும் சிவப்பாக, செய்தி முதல் தவறுக்கு மட்டும்
+function mark(errs) {
+  all('.field.bad').forEach((f) => f.classList.remove('bad'));
+  errs.forEach(([id]) => $(id).closest('.field').classList.add('bad'));
+  errKey = errs.length ? errs[0][1] : null;
+  render(); fitView();
+}
+function fitView() {
+  const v = window.visualViewport;
+  if (v && v.scale > 1.01) return;                 // பயனர் விரலால் பெரிதாக்கியிருந்தால் தொடாதே
+  const h = v ? v.height : window.innerHeight, root = document.documentElement, a = document.activeElement;
+  $('app').style.height = h + 'px'; $('app').style.top = (v ? v.offsetTop : 0) + 'px';
+  root.classList.toggle('short', h < 660); root.classList.toggle('tiny', h < 600);
+  root.classList.toggle('kb', h < 430);
+  if (a && a.matches('.field > input')) {
+    const f = a.closest('.field').getBoundingClientRect(), c = $('content').getBoundingClientRect();
+    if (f.top < c.top || f.bottom > c.bottom) a.closest('.field').scrollIntoView({ block: 'nearest' });
+  }
+}
+if (window.visualViewport) { visualViewport.addEventListener('resize', fitView); visualViewport.addEventListener('scroll', fitView); }
+window.addEventListener('resize', fitView);
+document.addEventListener('focusin', () => setTimeout(fitView, 50));
+
+/* ===== அனுப்புதல் =====
+   தொலைபேசி எண்ணே ஆவணத்தின் பெயர்: waitlist/+94771234567. அதனால் ஒரே எண்ணுக்கு இரண்டு பதிவுகள் இருக்க முடியாது. */
+const within = (p, ms) => {                        // மெதுவான இணையத்தில் முடிவின்றிக் காத்திருக்காமல்
+  let timer;
+  return Promise.race([p, new Promise((_, no) => { timer = setTimeout(() => no({ code: 'unavailable' }), ms); })]).finally(() => clearTimeout(timer));
+};
+async function save(name, phone, driverNo) {
+  const fb = await within(import('./firebase-init.js'), 20000);
+  const data = { name, consentVersion: CONSENT_VERSION, createdAt: fb.serverTimestamp() };
+  if (driverNo) data.driverNo = driverNo;
+  try { await within(fb.setDoc(fb.doc(fb.db, 'waitlist', phone), data), 20000); }
+  catch (e) {
+    if (e.code !== 'permission-denied') throw e;
+    // மறுப்பு என்றால் அந்த எண் ஏற்கனவே பதிவில் உள்ளது: அதே "நன்றி". ஆனால் விதிகள் deploy ஆகாமலோ App Check தவறாகவோ
+    // இருந்தாலும் மறுப்புதான் வரும். அப்போது பதிவை இழந்துவிட்டு "நன்றி" சொல்லாமலிருக்க, வழி திறந்திருக்கிறதா என்று பார்க்கிறோம்.
+    await within(fb.getDoc(fb.doc(fb.db, 'open', 'waitlist')), 20000);
+  }
+}
+$('form').addEventListener('submit', async (ev) => {
+  ev.preventDefault();
+  if (busy) return;
+  const name = normName($('name').value), phone = normPhone($('phone').value), driverNo = normDriverNo($('driverNo').value);
+  const errs = [];
+  if (!name) errs.push(['name', 'eName']);
+  if (!phone) errs.push(['phone', 'ePhone']);
+  if (driverNo === null) errs.push(['driverNo', 'eDriverNo']);
+  if (!$('consent').checked) errs.push(['consent', 'eConsent']);
+  mark(errs);
+  if (errs.length) return;                         // சம்மதம் இல்லாமல் எதுவும் அனுப்பப்படாது
+  // மறைபெட்டி நிரம்பியிருந்தால் நிரலாக இருக்கலாம்: அனுப்பாதே. உலாவியே தவறாக நிரப்பியிருந்தால், இரண்டாம் முறை அழுத்தும்போது போகும்.
+  if ($('more').value) { $('more').value = ''; errKey = 'eOther'; render(); return; }
+  if (!navigator.onLine) { errKey = 'eNet'; render(); return; }
+  busy = true; render();
+  try {
+    await save(name, phone, driverNo);
+    $('form').reset(); $('form').hidden = true; $('done').hidden = false; $('done-title').focus();
+  } catch (e) {
+    console.warn('waitlist', e.code || e.message);
+    errKey = !navigator.onLine || !e.code || /unavailable|unknown/.test(e.code) ? 'eNet' : 'eOther';      // e.code இல்லை: Firebase கோப்பே ஏறவில்லை
+  }
+  busy = false; render(); fitView();
+});
+
+/* ===== தொடக்கம் ===== */
+all('.lang button').forEach((b) => b.addEventListener('click', () => {
+  lang = b.dataset.lang;
+  try { localStorage.setItem(LANG_KEY, lang); } catch (e) {}
+  render();
+}));
+// ஓட்டுநர் பகிரும் இணைப்பு: waitlist.html?tg=TG0001 என்றால் அவர் எண் தானாக நிரம்பும்
+$('driverNo').value = normDriverNo(new URLSearchParams(location.search).get('tg') || '') || '';
+render(); fitView();
+import('./firebase-init.js').catch(() => {});      // முன்கூட்டியே ஏற்று: "பதிவு செய்" வேகமாக இருக்க
+</script>
+</body>
+</html>
