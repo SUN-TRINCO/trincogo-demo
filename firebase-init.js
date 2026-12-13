@@ -15,7 +15,7 @@ import {
 import { getFirestore, connectFirestoreEmulator } from 'https://www.gstatic.com/firebasejs/13.5.0/firebase-firestore-lite.js';
 import { getStorage, connectStorageEmulator } from 'https://www.gstatic.com/firebasejs/13.5.0/firebase-storage.js';
 
-export { RecaptchaVerifier, signInWithPhoneNumber, signInWithEmailAndPassword, onAuthStateChanged, signOut } from 'https://www.gstatic.com/firebasejs/13.5.0/firebase-auth.js';
+export { RecaptchaVerifier, signInWithPhoneNumber, PhoneAuthProvider, signInWithCredential, signInWithEmailAndPassword, onAuthStateChanged, signOut } from 'https://www.gstatic.com/firebasejs/13.5.0/firebase-auth.js';
 export { doc, getDoc, getDocs, collection, writeBatch, runTransaction, updateDoc, serverTimestamp, Timestamp } from 'https://www.gstatic.com/firebasejs/13.5.0/firebase-firestore-lite.js';
 export { ref, uploadBytesResumable, listAll, getMetadata, getDownloadURL, deleteObject } from 'https://www.gstatic.com/firebasejs/13.5.0/firebase-storage.js';
 

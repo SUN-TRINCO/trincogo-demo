@@ -177,6 +177,7 @@
         <h2 id="code-sent"></h2>
         <div class="field"><label for="code" data-i18n="codeLabel"></label>
           <input id="code" type="text" inputmode="numeric" autocomplete="one-time-code" maxlength="6" aria-describedby="err"></div>
+        <p class="hint" id="sms-hint" data-i18n="smsHint"></p>
         <button type="button" class="secondary" id="resend"></button>
       </section>
 
@@ -264,7 +265,8 @@ const STRINGS = {
     phoneTitle: 'உங்கள் தொலைபேசி எண்', phoneLabel: 'கைபேசி எண்', sendCode: 'குறியீடு அனுப்பு',
     phoneHint: 'SMS மூலம் 6 இலக்கக் குறியீடு வரும். இந்தக் கைபேசியில் ஒருமுறை மட்டும் போதும்.',
     codeSent: '{phone} எண்ணுக்கு SMS அனுப்பினோம்', codeLabel: '6 இலக்கக் குறியீடு', verify: 'உறுதி செய்',
-    resend: 'குறியீட்டை மீண்டும் அனுப்பு', resendIn: 'மீண்டும் அனுப்ப: {s} வினாடி',
+    resend: 'குறியீட்டை மீண்டும் அனுப்பு', resendIn: 'மீண்டும் அனுப்ப: {s} வினாடி', resendLater: 'சிறிது நேரம் கழித்து முயலுங்கள்',
+    smsHint: 'SMS வர 1–2 நிமிடம் ஆகலாம். அது "CloudOTP" என்ற பெயரில் வரும். Messages-இல் OTP / Spam பகுதியையும், Truecaller-ஐயும் பாருங்கள்.',
     whoTitle: 'உங்கள் விவரங்கள்', fullName: 'முழுப் பெயர் (அடையாள அட்டையில் உள்ளபடி)', nic: 'அடையாள அட்டை எண் (NIC)', logout: 'வேறு தொலைபேசி எண்ணைப் பயன்படுத்து',
     vehicleTitle: 'உங்கள் முச்சக்கர வண்டி', vehicle: 'வாகன எண்', vehicleHint: 'உதாரணம்: ABC-1234, 203-4567, 20-1234',
     datesTitle: 'இவை முடியும் திகதி', licenceExpiry: 'சாரதி அனுமதிப் பத்திரம்', revenueExpiry: 'வருமான அனுமதிப் பத்திரம்', insuranceExpiry: 'காப்புறுதி',
@@ -293,7 +295,8 @@ const STRINGS = {
     phoneTitle: 'ඔබේ දුරකථන අංකය', phoneLabel: 'ජංගම දුරකථන අංකය', sendCode: 'කේතය යවන්න',
     phoneHint: 'SMS මගින් ඉලක්කම් 6ක කේතයක් ලැබේ. මෙම දුරකථනයෙන් එක් වරක් පමණක් ප්‍රමාණවත්.',
     codeSent: '{phone} අංකයට SMS එකක් යැව්වා', codeLabel: 'ඉලක්කම් 6ක කේතය', verify: 'තහවුරු කරන්න',
-    resend: 'කේතය නැවත යවන්න', resendIn: 'නැවත යැවීමට: තත්පර {s}',
+    resend: 'කේතය නැවත යවන්න', resendIn: 'නැවත යැවීමට: තත්පර {s}', resendLater: 'ටික වේලාවකින් උත්සාහ කරන්න',
+    smsHint: 'SMS එක එන්න මිනිත්තු 1–2ක් ගත විය හැක. එය "CloudOTP" නමින් පැමිණේ. Messages හි OTP / Spam කොටස සහ Truecaller ද බලන්න.',
     whoTitle: 'ඔබේ විස්තර', fullName: 'සම්පූර්ණ නම (හැඳුනුම්පතේ ඇති පරිදි)', nic: 'හැඳුනුම්පත් අංකය (NIC)', logout: 'වෙනත් දුරකථන අංකයක් භාවිත කරන්න',
     vehicleTitle: 'ඔබේ ත්‍රීවීලරය', vehicle: 'වාහන අංකය', vehicleHint: 'උදා: ABC-1234, 203-4567, 20-1234',
     datesTitle: 'මේවා කල් ඉකුත් වන දිනය', licenceExpiry: 'රියදුරු බලපත්‍රය', revenueExpiry: 'ආදායම් බලපත්‍රය', insuranceExpiry: 'රක්ෂණය',
@@ -322,7 +325,8 @@ const STRINGS = {
     phoneTitle: 'Your phone number', phoneLabel: 'Mobile number', sendCode: 'Send code',
     phoneHint: 'We will send a 6-digit code by SMS. You need it only once on this phone.',
     codeSent: 'We sent an SMS to {phone}', codeLabel: '6-digit code', verify: 'Confirm',
-    resend: 'Send the code again', resendIn: 'Send again in {s} seconds',
+    resend: 'Send the code again', resendIn: 'Send again in {s} seconds', resendLater: 'Please try again later',
+    smsHint: 'The SMS can take 1–2 minutes. It comes from "CloudOTP". Also check the OTP / Spam section in Messages, and Truecaller.',
     whoTitle: 'Your details', fullName: 'Full name (as on your NIC)', nic: 'NIC number', logout: 'Use a different phone number',
     vehicleTitle: 'Your three-wheeler', vehicle: 'Vehicle number', vehicleHint: 'Examples: ABC-1234, 203-4567, 20-1234',
     datesTitle: 'When do these expire?', licenceExpiry: 'Driving licence', revenueExpiry: 'Revenue licence', insuranceExpiry: 'Insurance',
@@ -381,7 +385,7 @@ function normPlate(s) {
 const today = () => new Date(Date.now() + 330 * 60000).toISOString().slice(0, 10);   // இலங்கைத் திகதி
 
 /* ===== நிலை ===== */
-let fb = null, user = null, cur = 'loading', status = null, confirmation = null, sentPhone = '', resendAt = 0, resendTimer = null;
+let fb = null, user = null, cur = 'loading', status = null, sentPhone = '', resendTimer = null;
 let busy = false, errText = null, problemKey = 'eOther', fromReview = false, sheetItem = null;
 let decision = {};              // முடிவு: { driverNo } அல்லது { reasons, again, ... }
 let draft = {};                 // பாதியில் நின்ற விவரங்கள்: கேமரா திறக்கும்போது பக்கம் மூடினாலும் இழக்காது
@@ -429,7 +433,7 @@ function errKey(e) {
   const c = (e && e.code) || '';
   if (!navigator.onLine || /network-request-failed|unavailable|retry-limit-exceeded|unknown/.test(c)) return 'eNet';
   if (/invalid-verification-code|missing-verification-code/.test(c)) return 'eCodeWrong';
-  if (/code-expired|session-expired/.test(c)) return 'eCodeOld';
+  if (/code-expired|session-expired|verification-id/.test(c)) return 'eCodeOld';
   if (/too-many-requests|quota-exceeded/.test(c)) return 'eMany';
   if (/invalid-phone-number/.test(c)) return 'ePhone';
   return 'eOther';
@@ -478,10 +482,10 @@ function renderErr() {
   $('consent-box').hidden = !$('wa-send').hidden;          // சம்மதம் ஏற்கனவே கொடுத்தாயிற்று; பொத்தானுக்கு இடம்
 }
 function renderResend() {
-  const left = Math.ceil((resendAt - Date.now()) / 1000), b = $('resend');
-  b.disabled = busy || left > 0;
-  b.textContent = left > 0 ? t('resendIn', { s: left }) : t('resend');
-  if (left <= 0) clearInterval(resendTimer);
+  const r = smsOf(sentPhone), left = Math.ceil((r.next - Date.now()) / 1000), full = r.times.length >= SMS_MAX, b = $('resend');
+  b.disabled = busy || full || left > 0;
+  b.textContent = full ? t('resendLater') : left > 0 ? t('resendIn', { s: left }) : t('resend');
+  if (full || left <= 0) clearInterval(resendTimer);
 }
 function renderReview() {
   const rows = [['rName', draft.fullName, 'who'], ['rPhone', user.phoneNumber, null], ['rNic', draft.nic, 'who'], ['rVehicle', draft.vehicle, 'vehicle'],
@@ -530,7 +534,7 @@ function goBack() {
   const to = backTo();
   if (cur === 'phone') { location.href = 'index.html'; return; }
   if (!to) return;
-  if (to === 'phone') { confirmation = null; show('phone'); } else go(to);
+  if (to === 'phone') show('phone'); else go(to);
 }
 $('back').addEventListener('click', goBack);
 window.addEventListener('popstate', () => {
@@ -584,9 +588,36 @@ async function checkLock() {
   goNext();
 }
 
-/* ===== படி 1: OTP ===== */
+/* ===== படி 1: OTP =====
+   ஒவ்வொரு SMS-க்கும் கட்டணம் உண்டு: இரண்டுக்கும் இடையே 90 வினாடி, ஓர் எண்ணுக்கு ஒரு மணி நேரத்தில் 3 மட்டும்.
+   பக்கத்தைப் புதுப்பித்தாலும் கணக்கு தொடர, இந்தக் கைபேசியில் மட்டும் சேமிக்கிறோம்; 1 மணி நேரத்தில் நீங்கிவிடும்.
+   எண் -> { times: [அனுப்பிய நேரங்கள்], next: அடுத்து எப்போது அனுப்பலாம், id: கடைசிக் குறியீட்டின் அடையாளம் } */
+const SMS_KEY = 'trincogo.sms', SMS_WAIT = 90000, SMS_MAX = 3, SMS_WINDOW = 3600000, SMS_LIFE = 300000;
+let smsMemory = {};                                 // localStorage இல்லாவிட்டால்
+function smsAll() {
+  let all = smsMemory;
+  try { all = JSON.parse(localStorage.getItem(SMS_KEY)) || {}; } catch (e) {}
+  for (const p in all) {
+    all[p].times = all[p].times.filter((x) => Math.abs(Date.now() - x) < SMS_WINDOW);
+    if (!all[p].times.length) delete all[p];
+  }
+  return all;
+}
+const smsOf = (phone) => smsAll()[phone] || { times: [], next: 0, id: null };
+function saveSms(phone, r) {
+  const all = smsAll(); all[phone] = r; smsMemory = all;
+  try { localStorage.setItem(SMS_KEY, JSON.stringify(all)); } catch (e) {}
+}
+function showCode() {
+  clearInterval(resendTimer); resendTimer = setInterval(renderResend, 1000);
+  $('code').value = ''; show('code'); $('code').focus();
+}
 async function sendCode() {
   mark([]);
+  const r = smsOf(sentPhone), now = Date.now(), last = r.times[r.times.length - 1], full = r.times.length >= SMS_MAX;
+  // சற்றுமுன் அனுப்பிய குறியீடு இன்னும் வரக்கூடும்: புதிய SMS இல்லாமல் குறியீடு திரைக்கே
+  if (r.id && (now < r.next || (full && now - last < SMS_LIFE))) { showCode(); return; }
+  if (full) { setErr('eMany'); return; }
   if (!navigator.onLine) { setErr('eNet'); return; }
   setBusy(true);
   // ஒவ்வொரு முறையும் புதிய reCAPTCHA (பழையது ஒருமுறைக்கு மட்டுமே செல்லும்)
@@ -596,14 +627,13 @@ async function sendCode() {
   try {
     fb.auth.languageCode = lang;
     cap = new fb.RecaptchaVerifier(fb.auth, box, { size: 'invisible' });
-    confirmation = await fb.signInWithPhoneNumber(fb.auth, sentPhone, cap);
-    resendAt = Date.now() + 60000;
-    clearInterval(resendTimer); resendTimer = setInterval(renderResend, 1000);
+    const c = await fb.signInWithPhoneNumber(fb.auth, sentPhone, cap);
+    saveSms(sentPhone, { times: [...smsOf(sentPhone).times, Date.now()], next: Date.now() + SMS_WAIT, id: c.verificationId });
   } catch (e) { console.warn('OTP send', e.code); failed = errKey(e); }
   try { if (cap) cap.clear(); } catch (e) {}
   busy = false;
   if (failed) { setErr(failed); return; }
-  $('code').value = ''; show('code'); $('code').focus();
+  showCode();
 }
 $('resend').addEventListener('click', () => { if (!busy) sendCode(); });
 $('code').addEventListener('input', () => { $('code').value = $('code').value.replace(/\D/g, ''); });
@@ -612,7 +642,11 @@ async function verifyCode() {
   if (!/^\d{6}$/.test(c)) { mark([['code', 'eCode6']]); return; }
   mark([]); setBusy(true);
   let failed = null;
-  try { await confirmation.confirm(c); }           // வெற்றியானால் onAuthStateChanged தொடரும்
+  const phone = sentPhone;
+  try {
+    await fb.signInWithCredential(fb.auth, fb.PhoneAuthProvider.credential(smsOf(phone).id || '', c));      // வெற்றியானால் onAuthStateChanged தொடரும்
+    saveSms(phone, { ...smsOf(phone), next: 0, id: null });        // இந்தக் குறியீடு முடிந்தது; எண்ணிக்கை மட்டும் தொடரும்
+  }
   catch (e) { console.warn('OTP verify', e.code); failed = errKey(e); }
   busy = false;
   if (failed) mark([['code', failed]]); else render();
@@ -654,7 +688,6 @@ function onUser(u) {
     if (old.task) old.task.cancel();
   });
   draft = {}; $('form').reset(); $('rows').replaceChildren();
-  confirmation = null;
   show('phone');
 }
 all('.logout').forEach((b) => b.addEventListener('click', () => {
