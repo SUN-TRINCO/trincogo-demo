@@ -35,10 +35,10 @@ var SHOW_REGISTER_LINK = false;
 var PASSENGER_MODE = 'demo';
 
 // ---------- ஓட்டுநர் உதவி: WhatsApp எண் ----------
-//  register.html-இல் "தொடர்புகொள்ளுங்கள்" என்று வரும் இடங்களில் WhatsApp பொத்தான்.
+//  register.html-இல் "WhatsApp-இல் கேளுங்கள்" என்று வரும் இடங்களில் WhatsApp பொத்தான்.
 //  வெற்றாக ('') இருந்தால் பொத்தான் தெரியாது. உதாரணம்: '0771234567' அல்லது '94771234567'.
 //  கவனம்: இந்த எண் எல்லோருக்கும் தெரியும்.
-var WHATSAPP_NUMBER = '';
+var WHATSAPP_NUMBER = '94707635924';
 
 // ---------- விண்ணப்பத்தை நிராகரிக்கும் காரணங்கள் ----------
 //  admin.html-இல் நிர்வாகி தெரிவு செய்வார்; register.html-இல் ஓட்டுநர் தன் மொழியில் படிப்பார்.
@@ -49,7 +49,7 @@ var REJECT_REASONS = {
   expired:  { ta: 'ஓர் ஆவணம் காலாவதியாகிவிட்டது', si: 'ලේඛනයක් කල් ඉකුත් වී ඇත', en: 'A document has expired' },
   plate:    { ta: 'வாகன எண் தெரியவில்லை அல்லது தவறு', si: 'වාහන අංකය නොපෙනේ හෝ වැරදියි', en: 'The vehicle number is not visible or is wrong' },
   document: { ta: 'தவறான ஆவணத்தின் படம்', si: 'වැරදි ලේඛනයක ඡායාරූපයකි', en: 'A photo shows the wrong document' },
-  other:    { ta: 'வேறு காரணம். TRINCOGO-வைத் தொடர்புகொள்ளுங்கள்', si: 'වෙනත් හේතුවක්. TRINCOGO අමතන්න', en: 'Another reason. Please contact TRINCOGO' }
+  other:    { ta: 'வேறு காரணம். WhatsApp-இல் கேளுங்கள்', si: 'වෙනත් හේතුවක්. WhatsApp හරහා අසන්න', en: 'Another reason. Ask on WhatsApp' }
 };
 
 // ---------- ஆங்கிலத்தில் பெரிய எழுத்துகள் (சோதனை) ----------
