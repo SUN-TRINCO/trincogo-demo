@@ -51,6 +51,10 @@
   .field > label { font-weight: 700; line-height: 1.3; overflow-wrap: anywhere; }
   input[type=email], input[type=password], input[type=text], textarea { font-size: 1.1rem; width: 100%; min-height: 54px; padding: 8px 14px; color: #111a15; background: #fff; border: 2px solid #8fb59f; border-radius: 14px; }
   #email, #password { text-transform: none; }
+  .pw { position: relative; }
+  .pw input { padding-right: 62px; }
+  .pw input::-ms-reveal { display: none; }          /* Edge தானாகக் காட்டும் இரண்டாவது கண் சின்னம் வேண்டாம் */
+  #eye { position: absolute; right: 3px; top: 3px; width: 54px; height: calc(100% - 6px); border-radius: 12px; background: #fff; color: #00703a; display: flex; align-items: center; justify-content: center; }
   textarea { resize: none; font-size: 1rem; }
   input:focus-visible, textarea:focus-visible, button:focus-visible, a:focus-visible { outline: 3px solid #ffb400; outline-offset: 2px; }
   .primary, .secondary, .danger, .link { width: 100%; border-radius: 16px; padding: 6px 12px; font-weight: 800; line-height: 1.25; min-height: 56px; }
@@ -159,7 +163,8 @@
       <form class="screen" id="login" novalidate>
         <h2 data-i18n="loginTitle"></h2>
         <div class="field"><label for="email" data-i18n="email"></label><input id="email" type="email" autocomplete="username" autocapitalize="none" spellcheck="false" maxlength="120"></div>
-        <div class="field"><label for="password" data-i18n="password"></label><input id="password" type="password" autocomplete="current-password" maxlength="200"></div>
+        <div class="field"><label for="password" data-i18n="password"></label><div class="pw"><input id="password" type="password" autocomplete="current-password" autocapitalize="none" autocorrect="off" spellcheck="false" maxlength="200">
+          <button type="button" id="eye"><svg viewBox="0 0 24 24" width="28" height="28" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/><path id="eye-off" d="M4 3l16 18"/></svg></button></div></div>
         <button class="primary" id="login-go"></button>
         <!-- reCAPTCHA (App Check) சின்னம் மறைந்திருப்பதால் இந்த வரி கட்டாயம்: Google-இன் விதி. வாசகத்தை மாற்ற வேண்டாம். -->
         <p class="recaptcha" lang="en">This site is protected by reCAPTCHA.</p>
@@ -231,7 +236,7 @@
 const STRINGS = {
   ta: {
     title: 'நிர்வாகம்', loading: 'ஏற்றுகிறது...', wait: 'காத்திருங்கள்...', tryAgain: 'மீண்டும் முயற்சி', back: 'பட்டியல்', cancel: 'வேண்டாம்', close: 'மூடு', prev: 'முந்தையது', nextPhoto: 'அடுத்தது',
-    loginTitle: 'நிர்வாகி உள்நுழைவு', email: 'மின்னஞ்சல்', password: 'கடவுச்சொல்', login: 'உள்நுழை', logout: 'வெளியேறு', denied: 'அனுமதி இல்லை',
+    loginTitle: 'நிர்வாகி உள்நுழைவு', email: 'மின்னஞ்சல்', password: 'கடவுச்சொல்', showPw: 'கடவுச்சொல்லைக் காட்டு', hidePw: 'கடவுச்சொல்லை மறை', login: 'உள்நுழை', logout: 'வெளியேறு', denied: 'அனுமதி இல்லை',
     pending: 'பரிசீலனையில்', approved: 'ஏற்கப்பட்டவை', rejected: 'நிராகரிக்கப்பட்டவை', abandoned: 'பாதியில் விட்டவர்கள்', reload: 'பட்டியலைப் புதுப்பி', empty: 'எதுவும் இல்லை.',
     abandonedHint: 'படங்கள் மட்டும் அனுப்பி, விண்ணப்பிக்காதவர்கள். கடைசிப் படம் அனுப்பி 7 நாளுக்குப் பிறகு நீக்கலாம்.',
     nPhotos: '{n} படங்கள்', lastPhoto: 'கடைசிப் படம்: {d}', waitDays: 'இன்னும் {n} நாளில் நீக்கலாம்', deletePhotos: 'படங்களை நீக்கு', deletePhotosAsk: 'இவருடைய {n} படங்களும் நிரந்தரமாக நீக்கப்படும்.',
@@ -254,7 +259,7 @@ const STRINGS = {
   },
   si: {
     title: 'පරිපාලනය', loading: 'පූරණය වෙමින්...', wait: 'රැඳී සිටින්න...', tryAgain: 'නැවත උත්සාහ කරන්න', back: 'ලැයිස්තුව', cancel: 'එපා', close: 'වසන්න', prev: 'පෙර', nextPhoto: 'ඊළඟ',
-    loginTitle: 'පරිපාලක පිවිසුම', email: 'විද්‍යුත් තැපෑල', password: 'මුරපදය', login: 'පිවිසෙන්න', logout: 'ඉවත් වන්න', denied: 'අවසර නැත',
+    loginTitle: 'පරිපාලක පිවිසුම', email: 'විද්‍යුත් තැපෑල', password: 'මුරපදය', showPw: 'මුරපදය පෙන්වන්න', hidePw: 'මුරපදය සඟවන්න', login: 'පිවිසෙන්න', logout: 'ඉවත් වන්න', denied: 'අවසර නැත',
     pending: 'සමාලෝචනයේ', approved: 'අනුමත කළ', rejected: 'ප්‍රතික්ෂේප කළ', abandoned: 'අතරමඟ නැවැත්වූ', reload: 'ලැයිස්තුව අලුත් කරන්න', empty: 'කිසිවක් නැත.',
     abandonedHint: 'ඡායාරූප පමණක් යවා අයදුම් නොකළ අය. අවසන් ඡායාරූපයෙන් දින 7කට පසු මකා දැමිය හැක.',
     nPhotos: 'ඡායාරූප {n}', lastPhoto: 'අවසන් ඡායාරූපය: {d}', waitDays: 'තව දින {n}කින් මැකිය හැක', deletePhotos: 'ඡායාරූප මකන්න', deletePhotosAsk: 'මොහුගේ ඡායාරූප {n} ස්ථිරවම මකා දමනු ලැබේ.',
@@ -277,7 +282,7 @@ const STRINGS = {
   },
   en: {
     title: 'Administration', loading: 'Loading...', wait: 'Please wait...', tryAgain: 'Try again', back: 'List', cancel: 'Cancel', close: 'Close', prev: 'Previous', nextPhoto: 'Next',
-    loginTitle: 'Administrator login', email: 'Email', password: 'Password', login: 'Log in', logout: 'Log out', denied: 'No permission',
+    loginTitle: 'Administrator login', email: 'Email', password: 'Password', showPw: 'Show password', hidePw: 'Hide password', login: 'Log in', logout: 'Log out', denied: 'No permission',
     pending: 'Pending', approved: 'Approved', rejected: 'Rejected', abandoned: 'Not finished', reload: 'Refresh the list', empty: 'Nothing here.',
     abandonedHint: 'They sent photos but never applied. Photos can be deleted 7 days after the last one was sent.',
     nPhotos: '{n} photos', lastPhoto: 'Last photo: {d}', waitDays: 'Can be deleted in {n} days', deletePhotos: 'Delete photos', deletePhotosAsk: 'All {n} photos of this person will be deleted permanently.',
@@ -367,6 +372,7 @@ function render() {
   all('.lang button').forEach((b) => b.setAttribute('aria-pressed', String(b.dataset.lang === lang)));
   $('problem-text').textContent = t(problemKey);
   $('err').textContent = errText ? t(errText) : '';
+  renderEye();
   $('login-go').disabled = busy; $('login-go').textContent = t(busy ? 'wait' : 'login');
   if (cur === 'list') renderList();
   if (cur === 'detail') renderDetail();
@@ -581,8 +587,19 @@ function renderDetail() {
 }
 
 /* ===== உள்நுழைவு ===== */
+// கண் சின்னம்: பெட்டியின் வகையை மட்டும் மாற்றுகிறது; கடவுச்சொல் எங்கும் சேமிக்கப்படுவதோ எழுதப்படுவதோ இல்லை.
+// கோடு போட்ட கண் = இப்போது மறைந்துள்ளது.
+function renderEye() {
+  const seen = $('password').type === 'text';
+  $('eye').setAttribute('aria-label', t(seen ? 'hidePw' : 'showPw')); $('eye-off').style.display = seen ? 'none' : '';
+}
+function showPassword(on) { $('password').type = on ? 'text' : 'password'; renderEye(); }
+$('eye').addEventListener('mousedown', (ev) => ev.preventDefault());              // தட்டும்போது விசைப்பலகை மூடாமலிருக்க
+$('eye').addEventListener('click', () => showPassword($('password').type === 'password'));
+window.addEventListener('pagehide', () => showPassword(false));                   // பக்கத்தை விட்டுப் போனாலும், புதுப்பித்தாலும்
 $('login').addEventListener('submit', async (ev) => {
   ev.preventDefault(); if (busy) return;
+  showPassword(false);                              // அனுப்பும் முன்பே மறை: உலாவியும் இதைக் கடவுச்சொல்லாகவே கையாளும்
   setErr(null); busy = true; render();
   let failed = null;
   try { await limit(fb.signInWithEmailAndPassword(fb.auth, $('email').value.trim(), $('password').value)); }
@@ -598,7 +615,7 @@ function outTries() { try { return +sessionStorage.getItem(OUT_KEY) || 0; } catc
 function setOut(n) { try { if (n) sessionStorage.setItem(OUT_KEY, n); else sessionStorage.removeItem(OUT_KEY); } catch (e) {} }
 async function leave() {
   leaving = true; setOut(outTries() + 1); show('loading');
-  $('cards').replaceChildren(); $('login').reset(); $('q').value = '';
+  $('cards').replaceChildren(); $('login').reset(); showPassword(false); $('q').value = '';
   // பதில் வராவிட்டாலும் 2 வினாடிக்கு மேல் காத்திருக்காது
   await Promise.race([fb.signOut(fb.auth).catch((e) => console.warn('logout', e.code)), new Promise((r) => setTimeout(r, 2000))]);
   if (navigator.onLine) { location.reload(); return; }
@@ -608,7 +625,7 @@ all('.logout').forEach((b) => b.addEventListener('click', () => { if (!busy && !
 function onUser(u) {
   if (leaving) return;                              // பக்கம் மீண்டும் ஏறப் போகிறது
   if (u && outTries() && outTries() < 3) { leave(); return; }        // ஏற்றிய பிறகும் வெளியேறுதல் முடியவில்லை: மீண்டும் முயல்
-  setOut(0);
+  setOut(0); showPassword(false);
   user = u; drivers = new Map(); rejections = new Map(); abandoned = null; open = null; tab = 'pending';
   waiting = waitCount = null; byDriver = searching = false; past = new Map(); query = ''; $('q').value = '';
   all('dialog[open]').forEach((d) => d.close());
