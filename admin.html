@@ -590,8 +590,25 @@ $('login').addEventListener('submit', async (ev) => {
   busy = false; $('password').value = ''; render();
   if (failed) setErr(failed);
 });
-all('.logout').forEach((b) => b.addEventListener('click', () => { if (!busy) fb.signOut(fb.auth); }));
+/* வெளியேறுதல்: register.html போலவே. Firebase-இன் அறிவிப்பை நம்பாமல் பக்கத்தையே மீண்டும் ஏற்றுகிறோம்;
+   அதனால் ஓட்டுநர், பயணி விவரங்கள் எதுவும் திரையிலோ நினைவிலோ எஞ்சாது. */
+let leaving = false;
+const OUT_KEY = 'trincogo.admin.out';               // எத்தனை முறை முயன்றோம் (இந்தத் தாவலில் மட்டும்)
+function outTries() { try { return +sessionStorage.getItem(OUT_KEY) || 0; } catch (e) { return 0; } }
+function setOut(n) { try { if (n) sessionStorage.setItem(OUT_KEY, n); else sessionStorage.removeItem(OUT_KEY); } catch (e) {} }
+async function leave() {
+  leaving = true; setOut(outTries() + 1); show('loading');
+  $('cards').replaceChildren(); $('login').reset(); $('q').value = '';
+  // பதில் வராவிட்டாலும் 2 வினாடிக்கு மேல் காத்திருக்காது
+  await Promise.race([fb.signOut(fb.auth).catch((e) => console.warn('logout', e.code)), new Promise((r) => setTimeout(r, 2000))]);
+  if (navigator.onLine) { location.reload(); return; }
+  leaving = false; onUser(null);                    // இணையம் இல்லை: ஏற்ற முடியாது, திரையை மட்டும் மாற்று
+}
+all('.logout').forEach((b) => b.addEventListener('click', () => { if (!busy && !leaving) { setOut(0); leave(); } }));
 function onUser(u) {
+  if (leaving) return;                              // பக்கம் மீண்டும் ஏறப் போகிறது
+  if (u && outTries() && outTries() < 3) { leave(); return; }        // ஏற்றிய பிறகும் வெளியேறுதல் முடியவில்லை: மீண்டும் முயல்
+  setOut(0);
   user = u; drivers = new Map(); rejections = new Map(); abandoned = null; open = null; tab = 'pending';
   waiting = waitCount = null; byDriver = searching = false; past = new Map(); query = ''; $('q').value = '';
   all('dialog[open]').forEach((d) => d.close());

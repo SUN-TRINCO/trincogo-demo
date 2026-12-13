@@ -50,6 +50,8 @@
   h2 { font-size: 1.2rem; line-height: 1.3; }
   .recaptcha { text-transform: none !important; margin-top: auto; text-align: center; font-size: 11px; line-height: 1.3; color: #4b5a52; }
   html.kb .recaptcha { display: none; }
+  .recaptcha a { color: #00703a; }
+  .grecaptcha-badge { visibility: hidden; }        /* SMS அனுப்பும்போது வரும் சின்னம் "குறியீடு அனுப்பு" பொத்தானை மறைக்கும். மேலே உள்ள வரி இருப்பதால் Google இதை அனுமதிக்கிறது */
   .hint { font-size: .85rem; color: #4b5a52; line-height: 1.4; }
   .err { flex: none; margin: 0 16px 8px; color: #b42318; font-size: .85rem; font-weight: 700; line-height: 1.35; }
   .err:empty { display: none; }
@@ -175,7 +177,7 @@
           <input id="phone" type="tel" inputmode="tel" autocomplete="tel" maxlength="20" placeholder="077 123 4567" aria-describedby="err"></div>
         <p class="hint" data-i18n="phoneHint"></p>
         <!-- reCAPTCHA (App Check) சின்னம் மறைந்திருப்பதால் இந்த வரி கட்டாயம்: Google-இன் விதி. வாசகத்தை மாற்ற வேண்டாம். -->
-        <p class="recaptcha" lang="en">This site is protected by reCAPTCHA.</p>
+        <p class="recaptcha" lang="en">This site is protected by reCAPTCHA and the Google <a href="https://policies.google.com/privacy" target="_blank" rel="noopener">Privacy Policy</a> and <a href="https://policies.google.com/terms" target="_blank" rel="noopener">Terms of Service</a> apply.</p>
       </section>
       <section class="screen" data-s="code" hidden>
         <h2 id="code-sent"></h2>
@@ -287,6 +289,7 @@ const STRINGS = {
     approved: 'உங்கள் விண்ணப்பம் ஏற்கப்பட்டது', approvedSub: 'TRINCOGO-க்கு வரவேற்கிறோம்!', rejected: 'உங்கள் விண்ணப்பம் ஏற்கப்படவில்லை', rejectedSub: 'இவற்றைச் சரிசெய்து மீண்டும் விண்ணப்பிக்கலாம்.', rejectedWait: 'சிறிது நேரத்தில் மீண்டும் விண்ணப்பிக்கலாம்.',
     driverNo: 'உங்கள் ஓட்டுநர் எண்', applyAgain: 'மீண்டும் விண்ணப்பி', whatsapp: 'WhatsApp-இல் கேளுங்கள்', refresh: 'நிலையை மீண்டும் பார்',
     ePhone: 'சரியான இலங்கைக் கைபேசி எண்ணை எழுதுங்கள். உதாரணம்: 077 123 4567', eCode6: '6 இலக்கக் குறியீட்டை எழுதுங்கள்.', eCodeWrong: 'குறியீடு தவறு. SMS-ஐப் பார்த்து மீண்டும் எழுதுங்கள்.', eCodeOld: 'குறியீட்டின் நேரம் முடிந்தது. புதிய குறியீடு பெறுங்கள்.',
+    eSms: 'இந்த எண்ணுக்கு SMS அனுப்ப முடியவில்லை. எண்ணைச் சரிபாருங்கள். எண் சரியென்றால், சிறிது நேரம் கழித்து முயலுங்கள்.',
     eMany: 'பல முறை முயன்றுவிட்டீர்கள். சிறிது நேரம் கழித்து முயலுங்கள்.', eNet: 'இணைய இணைப்பு இல்லை. மீண்டும் முயலுங்கள்.', eOther: 'ஏதோ தவறு நடந்தது. மீண்டும் முயலுங்கள்.',
     eName: 'உங்கள் முழுப் பெயரை எழுதுங்கள்.', eNic: 'NIC எண் தவறு. 9 இலக்கம் + V அல்லது X, அல்லது 12 இலக்கம்.', eVehicle: 'வாகன எண் தவறு. உதாரணத்தைப் பாருங்கள்.', eDate: 'திகதியைத் தெரிவு செய்யுங்கள்.', eExpired: 'காலாவதியாகிவிட்டது. புதுப்பித்த பிறகு பதிவு செய்யுங்கள்.',
     eConsent: 'சம்மதப் பெட்டியைத் தொடுங்கள்.',
@@ -317,6 +320,7 @@ const STRINGS = {
     approved: 'ඔබේ අයදුම්පත අනුමත විය', approvedSub: 'TRINCOGO වෙත සාදරයෙන් පිළිගනිමු!', rejected: 'ඔබේ අයදුම්පත අනුමත වූයේ නැත', rejectedSub: 'මේවා නිවැරදි කර නැවත අයදුම් කළ හැක.', rejectedWait: 'ටික වේලාවකින් නැවත අයදුම් කළ හැක.',
     driverNo: 'ඔබේ රියදුරු අංකය', applyAgain: 'නැවත අයදුම් කරන්න', whatsapp: 'WhatsApp හරහා අසන්න', refresh: 'තත්ත්වය නැවත බලන්න',
     ePhone: 'නිවැරදි ශ්‍රී ලංකා ජංගම අංකයක් ඇතුළත් කරන්න. උදා: 077 123 4567', eCode6: 'ඉලක්කම් 6ක කේතය ඇතුළත් කරන්න.', eCodeWrong: 'කේතය වැරදියි. SMS එක බලා නැවත ඇතුළත් කරන්න.', eCodeOld: 'කේතය කල් ඉකුත් වී ඇත. නව කේතයක් ලබා ගන්න.',
+    eSms: 'මෙම අංකයට SMS යැවිය නොහැකි විය. අංකය පරීක්ෂා කරන්න. අංකය නිවැරදි නම්, ටික වේලාවකින් උත්සාහ කරන්න.',
     eMany: 'උත්සාහයන් වැඩියි. ටික වේලාවකින් නැවත උත්සාහ කරන්න.', eNet: 'අන්තර්ජාල සම්බන්ධතාවක් නැත. පරීක්ෂා කර නැවත උත්සාහ කරන්න.', eOther: 'යම් දෝෂයක් සිදු විය. නැවත උත්සාහ කරන්න.',
     eName: 'ඔබේ සම්පූර්ණ නම ඇතුළත් කරන්න.', eNic: 'NIC අංකය වැරදියි. ඉලක්කම් 9ක් + V හෝ X, නැතහොත් ඉලක්කම් 12ක්.', eVehicle: 'වාහන අංකය වැරදියි. උදාහරණය බලන්න.', eDate: 'දිනය තෝරන්න.', eExpired: 'කල් ඉකුත් වී ඇත. අලුත් කළ පසු ලියාපදිංචි වන්න.',
     eConsent: 'ඉදිරියට යාමට එකඟතා කොටුව තෝරන්න.',
@@ -347,6 +351,7 @@ const STRINGS = {
     approved: 'Your application is approved', approvedSub: 'Welcome to TRINCOGO!', rejected: 'Your application was not approved', rejectedSub: 'Fix these and apply again.', rejectedWait: 'You can apply again in a little while.',
     driverNo: 'Your driver number', applyAgain: 'Apply again', whatsapp: 'Ask on WhatsApp', refresh: 'Check status again',
     ePhone: 'Enter a valid Sri Lankan mobile number. Example: 077 123 4567', eCode6: 'Enter the 6-digit code.', eCodeWrong: 'Wrong code. Check the SMS and try again.', eCodeOld: 'The code has expired. Please get a new one.',
+    eSms: 'We could not send an SMS to this number. Check the number. If it is correct, try again later.',
     eMany: 'Too many attempts. Please try again later.', eNet: 'No internet connection. Check it and try again.', eOther: 'Something went wrong. Please try again.',
     eName: 'Enter your full name.', eNic: 'Wrong NIC number. Use 9 digits + V or X, or 12 digits.', eVehicle: 'Wrong vehicle number. See the examples.', eDate: 'Choose the date.', eExpired: 'This has expired. Renew it before registering.',
     eConsent: 'Tick the consent box to continue.',
@@ -441,6 +446,15 @@ function errKey(e) {
   if (/too-many-requests|quota-exceeded/.test(c)) return 'eMany';
   if (/invalid-phone-number/.test(c)) return 'ePhone';
   return 'eOther';
+}
+
+// SMS அனுப்பும்போது வரும் பிழை. Firebase-இன் பல பிழைகளுக்கு (எ.கா. error-code:-39: அந்த எண்ணுக்கு SMS போகவில்லை; quota: எங்கள் நாள் வரம்பு)
+// ஓட்டுநர் செய்யக்கூடியது ஒன்றுதான்: எண்ணைச் சரிபார்ப்பது, பிறகு முயல்வது. அதனால் மற்ற எல்லாவற்றுக்கும் eSms.
+function smsErrKey(e) {
+  const c = (e && e.code) || '';
+  if (/(invalid|missing)-phone-number/.test(c)) return 'ePhone';
+  const k = errKey(e);
+  return k === 'eNet' || (k === 'eMany' && !/quota/.test(c)) ? k : 'eSms';
 }
 
 /* ===== வரைதல் ===== */
@@ -633,7 +647,7 @@ async function sendCode() {
     cap = new fb.RecaptchaVerifier(fb.auth, box, { size: 'invisible' });
     const c = await fb.signInWithPhoneNumber(fb.auth, sentPhone, cap);
     saveSms(sentPhone, { times: [...smsOf(sentPhone).times, Date.now()], next: Date.now() + SMS_WAIT, id: c.verificationId });
-  } catch (e) { console.warn('OTP send', e.code); failed = errKey(e); }
+  } catch (e) { console.warn('OTP send', e.code); failed = smsErrKey(e); }
   try { if (cap) cap.clear(); } catch (e) {}
   busy = false;
   if (failed) { setErr(failed); return; }
@@ -684,6 +698,9 @@ async function route() {
   go(ORDER.includes(draft.step) ? draft.step : 'who');
 }
 function onUser(u) {
+  if (leaving) return;                              // வெளியேறிக்கொண்டிருக்கிறது: பக்கம் மீண்டும் ஏறப் போகிறது
+  if (u && outTries() && outTries() < 3) { leave(); return; }        // ஏற்றிய பிறகும் வெளியேறுதல் முடியவில்லை: மீண்டும் முயல்
+  setOut(0);
   if (u && user && u.uid === user.uid) return;
   user = u; status = null; fromReview = false;
   if (u) { route(); return; }
@@ -694,9 +711,24 @@ function onUser(u) {
   draft = {}; $('form').reset(); $('rows').replaceChildren();
   show('phone');
 }
+/* ===== வெளியேறுதல் ("வேறு தொலைபேசி எண்ணைப் பயன்படுத்து") =====
+   Firebase-இன் onAuthStateChanged-ஐ நம்பியிருப்பதில்லை: Samsung Internet-இல் வெளியேறிய பிறகும் திரை மாறவில்லை.
+   அதனால் எல்லா உலாவிகளிலும் பக்கத்தையே மீண்டும் ஏற்றுகிறோம்; அது படி 1-இல் தொடங்கும். */
+let leaving = false;
+const OUT_KEY = 'trincogo.out';                     // எத்தனை முறை முயன்றோம் (இந்தத் தாவலில் மட்டும்)
+function outTries() { try { return +sessionStorage.getItem(OUT_KEY) || 0; } catch (e) { return 0; } }
+function setOut(n) { try { if (n) sessionStorage.setItem(OUT_KEY, n); else sessionStorage.removeItem(OUT_KEY); } catch (e) {} }
+async function leave() {
+  leaving = true; setOut(outTries() + 1); show('loading');
+  // பதில் வராவிட்டாலும் 2 வினாடிக்கு மேல் காத்திருக்காது
+  await Promise.race([fb.signOut(fb.auth).catch((e) => console.warn('logout', e.code)), new Promise((r) => setTimeout(r, 2000))]);
+  $('form').reset(); $('rows').replaceChildren();   // மீண்டும் ஏற்றும்போது உலாவி பழைய விவரங்களைப் பெட்டிகளில் நிரப்பாமலிருக்க
+  if (navigator.onLine) { location.reload(); return; }
+  leaving = false; onUser(null);                    // இணையம் இல்லை: ஏற்ற முடியாது, திரையை மட்டும் மாற்று
+}
 all('.logout').forEach((b) => b.addEventListener('click', () => {
-  if (busy) return;
-  dropDraft(); fb.signOut(fb.auth);
+  if (busy || leaving) return;
+  dropDraft(); setOut(0); leave();
 }));
 $('refresh').addEventListener('click', route);
 $('again-apply').addEventListener('click', () => {
