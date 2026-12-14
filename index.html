@@ -4,7 +4,7 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="theme-color" content="#00a651">
-<title>TRINCOGO</title>
+<title>EASTERNGO</title>
 <style>
   /* எழுத்துருக்கள்: payani.html, ottunar.html போலவே (சிங்கள எழுத்தளவு தமிழுக்குச் சமமாக) */
   @font-face { font-family: "TG Sinhala"; font-weight: 400; size-adjust: 91%;
@@ -77,7 +77,7 @@
 <div class="app">
   <header>
     <div class="header-top">
-      <h1>TRINCOGO</h1>
+      <h1>EASTERNGO</h1>
       <div class="lang" role="group" aria-label="Language">
         <button type="button" data-lang="ta" aria-label="தமிழ்" aria-pressed="true">த</button>
         <button type="button" data-lang="si" aria-label="සිංහල" aria-pressed="false">සි</button>
@@ -106,7 +106,7 @@
   </footer>
 </div>
 
-<script src="trincogo-config.js"></script>
+<script src="trincogo-config.js?v=2"></script>
 <script>
 (function () {
   'use strict';
@@ -114,7 +114,7 @@
   /* ===== மொழிபெயர்ப்புகள் (எல்லாம் இங்கே ஒரே இடத்தில்) ===== */
   var STRINGS = {
     ta: {
-      subtitle: 'முச்சக்கர வண்டிச் சேவை · திருகோணமலை மாவட்டம்',
+      subtitle: 'முச்சக்கர வண்டிச் சேவை · {city} மாவட்டம்',
       welcome: 'நீங்கள் யார்?',
       passenger: 'பயணி',
       passengerSub: 'முச்சக்கர வண்டி அழைக்க', passengerSoon: 'விரைவில் வருகிறது: பதிவு செய்யுங்கள்',
@@ -125,7 +125,7 @@
       demoSub: 'இது சோதனைக்கானது. உண்மையான பயணங்களோ பணப் பரிமாற்றங்களோ இல்லை.'
     },
     si: {
-      subtitle: 'ත්‍රීවීලර් සේවාව · ත්‍රිකුණාමලය දිස්ත්‍රික්කය',
+      subtitle: 'ත්‍රීවීලර් සේවාව · {city} දිස්ත්‍රික්කය',
       welcome: 'ඔබ කවුද?',
       passenger: 'මගියා',
       passengerSub: 'ත්‍රීවීලර් එකක් ගන්න', passengerSoon: 'ළඟදීම එයි: ලියාපදිංචි වන්න',
@@ -136,7 +136,7 @@
       demoSub: 'මෙය පරීක්ෂණය සඳහා පමණි. සැබෑ ගමන් හෝ ගෙවීම් නොමැත.'
     },
     en: {
-      subtitle: 'Three-wheeler service · Trincomalee District',
+      subtitle: 'Three-wheeler service · {city} District',
       welcome: 'Who are you?',
       passenger: 'Passenger',
       passengerSub: 'Book a three-wheeler', passengerSoon: 'Coming soon: register now',
@@ -147,6 +147,7 @@
       demoSub: 'This is for testing. There are no real rides or payments.'
     }
   };
+  if (typeof fillNames === 'function') fillNames(STRINGS);      // {brand}, {city}: trincogo-config.js
 
   var LANG_KEY = 'trincogo.lang';   // payani.html, ottunar.html-உடன் அதே மொழித் தேர்வு
   var lang = 'ta';
@@ -191,7 +192,7 @@
     window.goatcounter = {
       no_events: true,                                   // சொடுக்குகள் கணக்கிடப்படாது
       path: function () { return location.pathname; },   // பாதை மட்டும்
-      title: function () { return 'TRINCOGO'; }          // நிலையான தலைப்பு
+      title: function () { return BRAND_NAME; }          // நிலையான தலைப்பு
     };
     var s = document.createElement('script');
     s.async = true;

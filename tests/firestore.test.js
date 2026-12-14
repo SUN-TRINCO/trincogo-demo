@@ -201,7 +201,7 @@ async function assert(p, name) { try { await p; } catch (e) { throw new Error(na
 test('உள்நுழையாதவர்: எல்லாம் மறுப்பு', async () => {
   await assertSucceeds(apply(A));
   const db = env.unauthenticatedContext().firestore();
-  for (const path of ['drivers/' + A.uid, 'phones/' + A.phone, 'nics/' + A.nicKey, 'vehicles/' + A.plate, 'admins/boss', 'counters/drivers', 'numbers/TG0001', 'rejections/' + A.uid, 'anything/x']) {
+  for (const path of ['drivers/' + A.uid, 'phones/' + A.phone, 'nics/' + A.nicKey, 'vehicles/' + A.plate, 'admins/boss', 'counters/drivers', 'numbers/1001', 'rejections/' + A.uid, 'anything/x']) {
     await assertFails(getDoc(doc(db, path)));
     await assertFails(setDoc(doc(db, path), { uid: A.uid }));
     await assertFails(deleteDoc(doc(db, path)));
@@ -211,11 +211,11 @@ test('உள்நுழையாதவர்: எல்லாம் மறு�
 });
 
 // ===== நிர்வாகியின் முடிவுகள் (admin.html செய்வது போலவே) =====
-const tg = (n) => 'TG' + String(n).padStart(4, '0');
+
 const admin = async () => { await makeAdmin(); return adminDb(); };
 const force = (path, data) => env.withSecurityRulesDisabled((c) => setDoc(doc(c.firestore(), path), data, { merge: true }));
 // skip: விட வேண்டிய ஆவணங்கள். n: கொடுக்கும் எண்
-function approve(db, uid, n, { skip = [], driver = {}, number = {}, last = n, no = tg(n) } = {}) {
+function approve(db, uid, n, { skip = [], driver = {}, number = {}, last = n, no = String(n) } = {}) {
   const b = writeBatch(db);
   if (!skip.includes('counter')) b.set(doc(db, 'counters/drivers'), { last });
   if (!skip.includes('number')) b.set(doc(db, 'numbers', no), { uid, by: 'boss', at: serverTimestamp(), ...number });
@@ -237,88 +237,102 @@ function remove(db, p, { skip = [], rejections = false, history = [] } = {}) {
   return b.commit();
 }
 
-test('நிர்வாகி: எல்லா விண்ணப்பங்களையும் பார்க்கலாம், ஏற்றால் TG0001, TG0002 என்று வரிசையாக', async () => {
+test('நிர்வாகி: எல்லா விண்ணப்பங்களையும் பார்க்கலாம், ஏற்றால் 1001, 1002 என்று வரிசையாக', async () => {
   await assertSucceeds(apply(A)); await assertSucceeds(apply(B)); const db = await admin();
   const all = await assertSucceeds(getDocs(collection(db, 'drivers')));
   if (all.size !== 2) throw new Error('2 விண்ணப்பங்கள் வர வேண்டும்');
-  await assertSucceeds(approve(db, A.uid, 1));
-  await assertSucceeds(approve(db, B.uid, 2));
+  await assertSucceeds(approve(db, A.uid, 1001));
+  await assertSucceeds(approve(db, B.uid, 1002));
   const mine = (await assertSucceeds(getDoc(doc(dbOf(A), 'drivers', A.uid)))).data();      // ஓட்டுநருக்குத் தன் எண் தெரியும்
-  if (mine.driverNo !== 'TG0001' || mine.status !== 'approved') throw new Error('TG0001 வர வேண்டும்');
+  if (mine.driverNo !== '1001' || mine.status !== 'approved') throw new Error('1001 வர வேண்டும்');
 });
 
 test('ஓட்டுநர் எண்: ஒரே எண் இருவருக்கு, தாண்டிய எண், பழைய எண், தவறான வடிவம் எல்லாம் மறுப்பு', async () => {
   await assertSucceeds(apply(A)); await assertSucceeds(apply(B)); const db = await admin();
-  await assertFails(approve(db, A.uid, 0)); await assertFails(approve(db, A.uid, 2));
-  for (const no of ['TG1', 'TG01', 'tg0001', 'TG00001', 'VIP']) await assert(assertFails(approve(db, A.uid, 1, { no })), no);
-  await assertFails(approve(db, A.uid, 1, { driver: { driverNo: 'TG0002' } }));
-  await assertSucceeds(approve(db, A.uid, 1));
-  await assertFails(approve(db, B.uid, 1)); await assertFails(approve(db, B.uid, 3));
-  await assertFails(approve(db, B.uid, 1, { skip: ['counter', 'number'] }));               // A-இன் எண்ணை B-க்கு மட்டும் எழுதுதல்
-  await assertFails(approve(db, A.uid, 2));                                                // ஏற்கனவே ஏற்றவருக்கு இரண்டாவது எண்
-  await assertSucceeds(approve(db, B.uid, 2));
+  for (const n of [0, 1, 2, 999, 1000, 1002, 10000]) await assert(assertFails(approve(db, A.uid, n)), 'முதல் எண் ' + n);
+  for (const no of ['1', '0001', '01001', 'TG1001', 'TG0001', '1001 ', 'VIP']) await assert(assertFails(approve(db, A.uid, 1001, { no })), no);
+  await assertFails(approve(db, A.uid, 1001, { driver: { driverNo: '1002' } }));
+  await assertSucceeds(approve(db, A.uid, 1001));
+  await assertFails(approve(db, B.uid, 1001)); await assertFails(approve(db, B.uid, 1003));
+  await assertFails(approve(db, B.uid, 1001, { skip: ['counter', 'number'] }));               // A-இன் எண்ணை B-க்கு மட்டும் எழுதுதல்
+  await assertFails(approve(db, A.uid, 1002));                                                // ஏற்கனவே ஏற்றவருக்கு இரண்டாவது எண்
+  await assertSucceeds(approve(db, B.uid, 1002));
 });
 
 test('ஓட்டுநர் எண்: ஒரே தொகுப்பில் இருவருக்கும் ஒரே எண் கொடுக்க முடியாது', async () => {
   await assertSucceeds(apply(A)); await assertSucceeds(apply(B)); const db = await admin(), b = writeBatch(db);
-  b.set(doc(db, 'counters/drivers'), { last: 1 });
-  b.set(doc(db, 'numbers/TG0001'), { uid: A.uid, by: 'boss', at: serverTimestamp() });
-  for (const u of [A.uid, B.uid]) b.update(doc(db, 'drivers', u), { status: 'approved', driverNo: 'TG0001', decidedAt: serverTimestamp() });
+  b.set(doc(db, 'counters/drivers'), { last: 1001 });
+  b.set(doc(db, 'numbers/1001'), { uid: A.uid, by: 'boss', at: serverTimestamp() });
+  for (const u of [A.uid, B.uid]) b.update(doc(db, 'drivers', u), { status: 'approved', driverNo: '1001', decidedAt: serverTimestamp() });
   await assertFails(b.commit());
 });
 
 test('ஓட்டுநர் எண்: எண்ணி, numbers, விண்ணப்பம் மூன்றும் சேர்ந்தே; ஒன்று விடுபட்டாலும் மறுப்பு', async () => {
   await assertSucceeds(apply(A)); const db = await admin();
-  for (const skip of [['counter'], ['number'], ['driver'], ['counter', 'number'], ['number', 'driver'], ['counter', 'driver']]) await assert(assertFails(approve(db, A.uid, 1, { skip })), skip.join());
-  await assertFails(approve(db, A.uid, 1, { number: { uid: B.uid } }));
-  await assertFails(approve(db, A.uid, 1, { number: { by: 'someone' } }));
-  await assertFails(approve(db, A.uid, 1, { number: { at: days(-1) } }));
-  await assertFails(approve(db, A.uid, 1, { driver: { decidedAt: days(-1) } }));
-  await assertFails(approve(db, A.uid, 1, { driver: { fullName: 'Changed' } }));
+  for (const skip of [['counter'], ['number'], ['driver'], ['counter', 'number'], ['number', 'driver'], ['counter', 'driver']]) await assert(assertFails(approve(db, A.uid, 1001, { skip })), skip.join());
+  await assertFails(approve(db, A.uid, 1001, { number: { uid: B.uid } }));
+  await assertFails(approve(db, A.uid, 1001, { number: { by: 'someone' } }));
+  await assertFails(approve(db, A.uid, 1001, { number: { at: days(-1) } }));
+  await assertFails(approve(db, A.uid, 1001, { driver: { decidedAt: days(-1) } }));
+  await assertFails(approve(db, A.uid, 1001, { driver: { fullName: 'Changed' } }));
 });
 
 test('ஓட்டுநர் எண்: நீக்கப்பட்ட ஓட்டுநரின் எண் மீண்டும் வராது; எண்ணியைக் குறைக்க, எண்களை நீக்க முடியாது', async () => {
   await assertSucceeds(apply(A)); await assertSucceeds(apply(B)); const db = await admin();
-  await assertSucceeds(approve(db, A.uid, 1));
+  await assertSucceeds(approve(db, A.uid, 1001));
   await assertSucceeds(remove(db, A));
-  await assertFails(deleteDoc(doc(db, 'numbers/TG0001'))); await assertFails(updateDoc(doc(db, 'numbers/TG0001'), { uid: B.uid }));
+  await assertFails(deleteDoc(doc(db, 'numbers/1001'))); await assertFails(updateDoc(doc(db, 'numbers/1001'), { uid: B.uid }));
   await assertFails(deleteDoc(doc(db, 'counters/drivers')));
-  for (const last of [0, 1, 2, -5, 100, '2']) await assert(assertFails(setDoc(doc(db, 'counters/drivers'), { last })), 'last ' + last);
-  await assertFails(approve(db, B.uid, 1));
-  await assertSucceeds(approve(db, B.uid, 2));
-  await assertSucceeds(apply(A)); await assertSucceeds(approve(db, A.uid, 3));              // நீக்கப்பட்டவர் மீண்டும் வந்தால் புதிய எண்
+  for (const last of [0, 1, 2, 1000, 1001, 1002, -5, 1100, '1002']) await assert(assertFails(setDoc(doc(db, 'counters/drivers'), { last })), 'last ' + last);
+  await assertFails(approve(db, B.uid, 1001));
+  await assertSucceeds(approve(db, B.uid, 1002));
+  await assertSucceeds(apply(A)); await assertSucceeds(approve(db, A.uid, 1003));              // நீக்கப்பட்டவர் மீண்டும் வந்தால் புதிய எண்
 });
 
-test('ஓட்டுநர் எண்: 9→10, 99→100, 999→1000, 9999→10000 வடிவம் சரி', async () => {
+test('ஓட்டுநர் எண்: 9999-க்குப் பிறகும் தொடரும்: 10000, 10001 ... 100000, 1000000', async () => {
   const db = await admin();
-  for (const last of [9, 99, 999, 9998, 9999]) {
-    await env.withSecurityRulesDisabled(async (c) => { await setDoc(doc(c.firestore(), 'counters/drivers'), { last }); });
-    await assertSucceeds(apply(A)); await assert(assertSucceeds(approve(db, A.uid, last + 1)), tg(last + 1)); await assertSucceeds(remove(db, A));
+  for (const last of [1009, 1099, 1999, 9998, 99999, 999999]) {
+    await force('counters/drivers', { last });
+    for (const n of [last + 1, last + 2]) {                                               // 9999, 10000 ... 100000, 100001 ...
+      await assertSucceeds(apply(A));
+      await assert(assertFails(approve(db, A.uid, n, { no: '0' + n })), '0' + n);
+      await assert(assertSucceeds(approve(db, A.uid, n)), String(n)); await assertSucceeds(remove(db, A));
+    }
   }
+  await force('counters/drivers', { last: 9999 });
+  await assertSucceeds(apply(A));
+  for (const n of [1000, 1001, 9999, 10001]) await assert(assertFails(approve(db, A.uid, n)), 'அடுத்தது 10000 மட்டும்: ' + n);
+});
+
+test('ஓட்டுநர் எண்: பழைய சோதனை எண்ணி (1, 2, 3 ...) இருந்தாலும் முதல் எண் 1001', async () => {
+  await assertSucceeds(apply(A)); await assertSucceeds(apply(B)); const db = await admin();
+  await force('counters/drivers', { last: 3 });
+  for (const n of [4, 1000, 1002]) await assert(assertFails(approve(db, A.uid, n)), String(n));
+  await assertSucceeds(approve(db, A.uid, 1001)); await assertSucceeds(approve(db, B.uid, 1002));
 });
 
 test('ஓட்டுநர் எண்: நிர்வாகி தவிர யாராலும் கொடுக்கவோ பார்க்கவோ முடியாது', async () => {
-  await assertSucceeds(apply(A)); await force('counters/drivers', { last: 4 }); await force('numbers/TG0004', { uid: 'x' });
+  await assertSucceeds(apply(A)); await force('counters/drivers', { last: 1004 }); await force('numbers/1004', { uid: 'x' });
   for (const db of [dbOf(A), dbOf(B), adminDb() /* admins-இல் இல்லாத மின்னஞ்சல் */, env.unauthenticatedContext().firestore()]) {
-    await assertFails(approve(db, A.uid, 5));
-    await assertFails(updateDoc(doc(db, 'drivers', A.uid), { driverNo: 'TG0005' }));
-    await assertFails(setDoc(doc(db, 'counters/drivers'), { last: 5 })); await assertFails(getDoc(doc(db, 'counters/drivers')));
-    await assertFails(setDoc(doc(db, 'numbers/TG0005'), { uid: A.uid })); await assertFails(getDoc(doc(db, 'numbers/TG0004'))); await assertFails(getDocs(collection(db, 'numbers')));
+    await assertFails(approve(db, A.uid, 1005));
+    await assertFails(updateDoc(doc(db, 'drivers', A.uid), { driverNo: '1005' }));
+    await assertFails(setDoc(doc(db, 'counters/drivers'), { last: 1005 })); await assertFails(getDoc(doc(db, 'counters/drivers')));
+    await assertFails(setDoc(doc(db, 'numbers/1005'), { uid: A.uid })); await assertFails(getDoc(doc(db, 'numbers/1004'))); await assertFails(getDocs(collection(db, 'numbers')));
   }
-  await assertFails(apply(B, { over: { driverNo: 'TG0005' } }));                            // விண்ணப்பத்திலேயே எண் போட்டு அனுப்புதல்
+  await assertFails(apply(B, { over: { driverNo: '1005' } }));                            // விண்ணப்பத்திலேயே எண் போட்டு அனுப்புதல்
 });
 
 test('நிர்வாகி: 9 படங்கள் இல்லாத பழைய விண்ணப்பத்தை ஏற்க முடியாது, நீக்கலாம்', async () => {
   await assertSucceeds(apply(A)); await force('drivers/' + A.uid, { docs: ITEMS.slice(0, 8), consentVersion: 1 }); const db = await admin();
-  await assertFails(approve(db, A.uid, 1));
+  await assertFails(approve(db, A.uid, 1001));
   await assertSucceeds(remove(db, A));
 });
 
 test('நிர்வாகி: விண்ணப்பத்தின் விவரங்களை மாற்ற முடியாது; photosDeleted குறிப்பு ஏற்ற பிறகு மட்டும்', async () => {
   await assertSucceeds(apply(A)); const db = await admin(), d = doc(db, 'drivers', A.uid);
   for (const x of [{ status: 'superstar' }, { status: 'approved' }, { status: 'rejected' }, { note: 'x' }, { fullName: 'Changed' }, { photosDeleted: true }]) await assert(assertFails(updateDoc(d, x)), JSON.stringify(x));
-  await assertSucceeds(approve(db, A.uid, 1));
-  await assertFails(updateDoc(d, { photosDeleted: false })); await assertFails(updateDoc(d, { photosDeleted: true, nic: 'x' })); await assertFails(updateDoc(d, { driverNo: 'TG0009' }));
+  await assertSucceeds(approve(db, A.uid, 1001));
+  await assertFails(updateDoc(d, { photosDeleted: false })); await assertFails(updateDoc(d, { photosDeleted: true, nic: 'x' })); await assertFails(updateDoc(d, { driverNo: '1009' }));
   await assertFails(updateDoc(d, { status: 'pending' })); await assertFails(reject(db, A));  // ஏற்றதை மாற்ற முடியாது
   await assertFails(updateDoc(doc(dbOf(A), 'drivers', A.uid), { photosDeleted: true }));
   await assertSucceeds(updateDoc(d, { photosDeleted: true }));
@@ -332,7 +346,7 @@ test('நிராகரிப்பு: காரணம் கட்டாய�
   for (const entry of [{ note: 'x'.repeat(301) }, { by: 'other' }, { nic: 'x' }, { phone: 'x' }, { extra: 1 }, { fullName: 'x' }]) await assert(assertFails(reject(db, A, { entry })), JSON.stringify(entry).slice(0, 40));
   await assertSucceeds(reject(db, A));
   await assertFails(reject(db, A, { id: 'h2' }));                                           // இரண்டாவது முறை
-  await assertFails(approve(db, A.uid, 1));
+  await assertFails(approve(db, A.uid, 1001));
 });
 
 test('நிராகரிப்பு: காரணத்தை அந்த ஓட்டுநர் மட்டும் படிக்கலாம்; குறிப்பும் வரலாறும் நிர்வாகிக்கு மட்டும்', async () => {
@@ -408,26 +422,27 @@ test('தெரியாத ஆவணங்கள்: உள்நுழைந�
 // ---------- பயணிகள் காத்திருப்புப் பட்டியல் ----------
 const P1 = '+94771234567';
 const guestDb = () => env.unauthenticatedContext().firestore();
-const waiting = (over = {}) => ({ name: 'குமார்', consentVersion: 2, createdAt: serverTimestamp(), ...over });
+const waiting = (over = {}) => ({ name: 'குமார்', consentVersion: 3, createdAt: serverTimestamp(), ...over });
 const join = (over, phone = P1, db = guestDb()) => setDoc(doc(db, 'waitlist', phone), waiting(over));
 
-test('காத்திருப்பு: உள்நுழையாமலே சேரலாம், TG எண்ணுடனும் இல்லாமலும்', async () => {
+test('காத்திருப்பு: உள்நுழையாமலே சேரலாம், ஓட்டுநர் எண்ணுடனும் இல்லாமலும்', async () => {
   await assertSucceeds(join());
-  await assertSucceeds(join({ driverNo: 'TG0001', name: 'සුනිල් පෙරේරා' }, '+94701234567'));
-  await assertSucceeds(join({ driverNo: 'TG10000', name: "M.K. O'Neil S/O Siva-Raj" }, '+94781234567'));
+  await assertSucceeds(join({ driverNo: '1001', name: 'සුනිල් පෙරේරා' }, '+94701234567'));
+  await assertSucceeds(join({ driverNo: '10000', name: "M.K. O'Neil S/O Siva-Raj" }, '+94781234567'));
   await assertSucceeds(join({ name: 'அ'.repeat(60) }, '+94751234567'));
-  await assertSucceeds(join({ consentVersion: 1 }, '+94721234567'));      // பழைய பக்கத்தைத் திறந்து வைத்திருந்தவர்
+  for (const [i, driverNo] of ['9999', '10001', '99999', '100000', '1234567'].entries()) await assert(assertSucceeds(join({ driverNo }, '+9477000001' + i)), driverNo);
+  await assertSucceeds(join({ consentVersion: 2 }, '+94721234567'));      // பழைய பக்கத்தைத் திறந்து வைத்திருந்தவர்
   await assertSucceeds(join({}, '+94761234567', dbOf(A)));      // அதே கைபேசியில் ஓட்டுநராக உள்நுழைந்திருந்தாலும்
 });
 
-test('காத்திருப்பு: ஒரே எண் இரண்டாவது முறை மறுப்பு; முதல் பதிவும் முதல் TG எண்ணும் மாறாது', async () => {
+test('காத்திருப்பு: ஒரே எண் இரண்டாவது முறை மறுப்பு; முதல் பதிவும் முதல் ஓட்டுநர் எண்ணும் மாறாது', async () => {
   await makeAdmin();
-  await assertSucceeds(join({ driverNo: 'TG0001' }));
-  await assertFails(join({ driverNo: 'TG0002', name: 'வேறொருவர்' }));
+  await assertSucceeds(join({ driverNo: '1001' }));
+  await assertFails(join({ driverNo: '1002', name: 'வேறொருவர்' }));
   await assertFails(join());
-  await assertFails(updateDoc(doc(guestDb(), 'waitlist', P1), { driverNo: 'TG0002' }));
+  await assertFails(updateDoc(doc(guestDb(), 'waitlist', P1), { driverNo: '1002' }));
   const d = (await getDoc(doc(adminDb(), 'waitlist', P1))).data();
-  if (d.driverNo !== 'TG0001' || d.name !== 'குமார்') throw new Error('changed');
+  if (d.driverNo !== '1001' || d.name !== 'குமார்') throw new Error('changed');
   if ((await getDocs(collection(adminDb(), 'waitlist'))).size !== 1) throw new Error('count');
 });
 
@@ -441,8 +456,8 @@ test('காத்திருப்பு: தவறான பெயர்க�
     await assertFails(join({ name }));
 });
 
-test('காத்திருப்பு: தவறான TG எண், சம்மதம், நேரம், கூடுதல் / குறைந்த புலங்கள் மறுப்பு', async () => {
-  for (const driverNo of ['', 'TG0000', 'TG1', 'tg0001', 'TG00001', 'TG100000', 'XX0001', 1, null]) await assertFails(join({ driverNo }));
+test('காத்திருப்பு: தவறான ஓட்டுநர் எண், சம்மதம், நேரம், கூடுதல் / குறைந்த புலங்கள் மறுப்பு', async () => {
+  for (const driverNo of ['', '0', '1', '999', '1000', '0001', '01001', 'TG1001', 'TG0001', '1001 ', '10 01', '1001.5', '-1001', '+1001', '1e5', '0771234567', '1'.repeat(16), '1'.repeat(500), 1001, null]) await assertFails(join({ driverNo }));
   for (const consentVersion of [0, 1.5, '1', null, true, 1001]) await assertFails(join({ consentVersion }));
   await assertFails(join({ createdAt: days(-1) }));
   await assertFails(join({ phone: P1 }));
@@ -452,7 +467,7 @@ test('காத்திருப்பு: தவறான TG எண், சம
 });
 
 test('காத்திருப்பு: படிக்க, மாற்ற, நீக்க நிர்வாகி மட்டும்', async () => {
-  await assertSucceeds(join({ driverNo: 'TG0001' }));
+  await assertSucceeds(join({ driverNo: '1001' }));
   for (const db of [guestDb(), dbOf(A), adminDb()]) {            // adminDb: இன்னும் admins-இல் இல்லை
     await assertFails(getDoc(doc(db, 'waitlist', P1)));
     await assertFails(getDoc(doc(db, 'waitlist', '+94770000009')));   // இல்லாத எண்ணுக்கும் பதில் இல்லை
@@ -463,19 +478,32 @@ test('காத்திருப்பு: படிக்க, மாற்ற,
   await makeAdmin();
   const mine = doc(adminDb(), 'waitlist', P1);
   await assertSucceeds(getDocs(collection(adminDb(), 'waitlist')));
-  await assertSucceeds(updateDoc(mine, { name: 'திருத்தம்', driverNo: 'TG0002' }));
+  await assertSucceeds(updateDoc(mine, { name: 'திருத்தம்', driverNo: '1002' }));
   await assertFails(updateDoc(mine, { name: '' }));
-  await assertFails(updateDoc(mine, { consentVersion: 3 }));
+  await assertFails(updateDoc(mine, { consentVersion: 4 }));
   await assertFails(updateDoc(mine, { createdAt: serverTimestamp() }));
   await assertFails(updateDoc(mine, { note: 'x' }));
   await assertSucceeds(deleteDoc(mine));
   await assertSucceeds(join());                                  // நீக்கிய பிறகு மீண்டும் சேரலாம்
 });
 
-test('open/waitlist: யாரும் கேட்கலாம், யாரும் எழுத முடியாது', async () => {
+test('பழைய open/waitlist கதவு இல்லை: யாரும் படிக்கவோ எழுதவோ முடியாது', async () => {
   await makeAdmin();
-  await assertSucceeds(getDoc(doc(guestDb(), 'open/waitlist')));
-  for (const db of [guestDb(), dbOf(A), adminDb()]) await assertFails(setDoc(doc(db, 'open/waitlist'), { a: 1 }));
-  await assertFails(getDoc(doc(guestDb(), 'open/other')));
+  for (const db of [guestDb(), dbOf(A), adminDb()]) for (const id of ['waitlist', 'waitlist-2', 'other']) {
+    await assertFails(getDoc(doc(db, 'open', id))); await assertFails(setDoc(doc(db, 'open', id), { a: 1 }));
+  }
   await assertFails(getDocs(collection(guestDb(), 'open')));
+});
+
+test('காத்திருப்பு: waitlist.html ஏற்கும் பெயர்களையும் ஓட்டுநர் எண்களையும் விதிகளும் ஏற்கின்றன', async () => {
+  const page = readFileSync('waitlist.html', 'utf8'), fn = (n) => page.match(new RegExp('function ' + n + '\\(s\\) \\{[\\s\\S]*?\\n\\}'))[0];
+  const { name, no } = new Function('DRIVER_ID_START', fn('normName') + fn('normDriverNo') + 'return { name: normName, no: normDriverNo };')(1001);
+  let i = 0; const put = (o, label) => assert(assertSucceeds(join(o, '+9477100' + String(i++).padStart(4, '0'))), label);
+  for (const s of ['அஆ', '  குமார்   ராஜ் ', 'கு\nமார்', "M.K. O'Neil S/O Siva-Raj", 'සුනිල් පෙරේරා', 'ක්‍රිෂ්ණ', 'José Ñandú', 'A/B (C) & D, E', 'அ'.repeat(60), '😀😀', '😀'.repeat(30), 'a\u2028b', 'a\u00a0b', '"x"', '%24 x'.replace(/[0-9]/g, '')]) {
+    const n = name(s); if (n === null) throw new Error('பக்கம் மறுத்தது: ' + s);
+    await put({ name: n }, JSON.stringify(n));
+  }
+  for (const s of ['1001', '1 002', '9999', '10000', '10-001', '9'.repeat(15)]) { const n = no(s); if (!n) throw new Error('பக்கம் மறுத்தது: ' + s); await put({ driverNo: n }, n); }
+  for (const s of ['அ'.repeat(61), '😀'.repeat(31), 'அ', 'A1', 'a@b']) if (name(s) !== null) throw new Error('பக்கம் மறுக்க வேண்டும்: ' + s);
+  for (const s of ['1000', '0771234567', 'TG1001', '1'.repeat(16)]) if (no(s) !== null) throw new Error('பக்கம் மறுக்க வேண்டும்: ' + s);
 });

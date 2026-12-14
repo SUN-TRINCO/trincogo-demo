@@ -1,7 +1,7 @@
 rules_version = '2';
 
 // =====================================================================
-//  TRINCOGO Firestore பாதுகாப்பு விதிகள்
+//  EASTERNGO Firestore பாதுகாப்பு விதிகள்
 //
 //  இந்த விதிகள் Google-இன் வழங்கியில் ஓடுகின்றன. ஒருவர் எங்கள் பக்கத்தைப்
 //  பயன்படுத்தாமல் நேரடியாகத் தரவை அனுப்பினாலும் இவற்றைத் தாண்ட முடியாது.
@@ -14,7 +14,7 @@ rules_version = '2';
 //
 //  நிர்வாகியின் முடிவால் உருவாகுபவை (ஓட்டுநரால் எழுத முடியாது):
 //    counters/drivers          கடைசியாகக் கொடுத்த ஓட்டுநர் எண் { last: 12 }
-//    numbers/{TG0012}          அந்த எண் யாருக்குக் கொடுக்கப்பட்டது. எப்போதும் நீக்க முடியாது.
+//    numbers/{1012}            அந்த எண் யாருக்குக் கொடுக்கப்பட்டது. எப்போதும் நீக்க முடியாது.
 //    rejections/{uid}          கடைசி நிராகரிப்பின் காரணம் (அந்த ஓட்டுநர் படிக்கலாம்)
 //    rejections/{uid}/history  எல்லா நிராகரிப்புகளின் வரலாறு (நிர்வாகிக்கு மட்டும்)
 //
@@ -159,23 +159,24 @@ service cloud.firestore {
         && (resource == null || !existsAfter(/databases/$(database)/documents/drivers/$(resource.data.uid)));
     }
 
-    // ---------- ஓட்டுநர் எண்: TG0001, TG0002, ... ----------
+    // ---------- ஓட்டுநர் எண்: 1001, 1002, ... 9999, 10000, ... ----------
 
-    // எண்ணை நான்கு இலக்கமாக எழுது: 7 -> TG0007. 9999-க்குப் பிறகு TG10000 என்று தொடரும்.
-    function numberText(n) {
-      return (n < 10 ? 'TG000' : n < 100 ? 'TG00' : n < 1000 ? 'TG0' : 'TG') + string(n);
+    // முதல் ஓட்டுநரின் எண்: trincogo-config.js-இல் உள்ள DRIVER_ID_START-உம் இதுவும் ஒன்றாக இருக்க வேண்டும் (npm test சோதிக்கும்)
+    function firstNumber() {
+      return 1001;
     }
 
-    // இதுவரை கொடுத்த கடைசி எண் (இன்னும் யாருக்கும் கொடுக்கவில்லை என்றால் 0)
+    // இதுவரை கொடுத்த கடைசி எண் (இன்னும் யாருக்கும் கொடுக்கவில்லை என்றால் 1000)
     function lastNumber() {
-      return exists(/databases/$(database)/documents/counters/drivers)
+      let last = exists(/databases/$(database)/documents/counters/drivers)
         ? get(/databases/$(database)/documents/counters/drivers).data.last : 0;
+      return last < firstNumber() ? firstNumber() - 1 : last;
     }
 
     // இந்தத் தொகுப்பில் எண்ணி சரியாக ஒன்று மட்டும் கூடுகிறதா, இதுதான் அந்தப் புதிய எண்ணா?
     function isNextNumber(no) {
       let after = getAfter(/databases/$(database)/documents/counters/drivers).data.last;
-      return after == lastNumber() + 1 && no == numberText(after);
+      return after == lastNumber() + 1 && no == string(after);
     }
 
     // ---------- நிர்வாகியின் முடிவுகள் ----------
@@ -251,7 +252,7 @@ service cloud.firestore {
       allow create, update: if isAdmin()
         && request.resource.data.keys().hasOnly(['last'])
         && request.resource.data.last == lastNumber() + 1
-        && existsAfter(/databases/$(database)/documents/numbers/$(numberText(request.resource.data.last)));
+        && existsAfter(/databases/$(database)/documents/numbers/$(string(request.resource.data.last)));
     }
 
     // கொடுத்த எண்: ஒருமுறை மட்டுமே உருவாகும். மாற்றவும் நீக்கவும் அனுமதி எழுதப்படவில்லை.
@@ -341,7 +342,7 @@ service cloud.firestore {
 
     // ---------- பயணிகள் காத்திருப்புப் பட்டியல் (waitlist.html) ----------
     // தொலைபேசி எண்ணே ஆவணத்தின் பெயர். அதனால் ஒரே எண்ணுக்கு எப்போதும் ஒரே பதிவு.
-    // இரண்டாவது முறை எழுத முயன்றால் அது "update" ஆகிவிடும், மறுக்கப்படும்: முதல் பதிவும் முதல் TG எண்ணும் அப்படியே இருக்கும்.
+    // இரண்டாவது முறை எழுத முயன்றால் அது "update" ஆகிவிடும், மறுக்கப்படும்: முதல் பதிவும் முதல் ஓட்டுநர் எண்ணும் அப்படியே இருக்கும்.
 
     // ஒரு பதிவு சரியான வடிவத்தில் உள்ளதா?
     function validWaiting(phone, d) {
@@ -352,9 +353,10 @@ service cloud.firestore {
         // பெயர்: 2 முதல் 60 எழுத்துகள், முன்னும் பின்னும் வெற்றிடம் இல்லை; இலக்கம், @, : போன்றவை இல்லை (விளம்பர இணைப்புகளைத் தடுக்க)
         && d.name is string && d.name.size() >= 2 && d.name.size() <= 60
         && d.name.matches('^[^ ].*[^ ]$') && !d.name.matches('.*[0-9<>@:=+*#_].*')
-        // சொன்ன ஓட்டுநரின் எண்: விருப்பம். இருந்தால் TG0001 வடிவம்.
+        // சொன்ன ஓட்டுநரின் எண்: விருப்பம். இருந்தால் 1001 அல்லது அதற்கு மேற்பட்ட எண், இலக்கங்கள் மட்டும்.
+        // வரம்பு 15 இலக்கம் (trincogo-config.js, waitlist.html-இலும் அதே): யாரும் எழுதக்கூடிய இந்த இடத்தில் மிக நீண்ட குப்பையைத் தடுக்க.
         // அந்த எண் உண்மையில் உள்ளதா என்று இங்கே சோதிப்பதில்லை; நிர்வாகப் பக்கம் காட்டும்.
-        && (!('driverNo' in d) || (d.driverNo is string && d.driverNo.matches('^TG([0-9]{4}|[1-9][0-9]{4})$') && d.driverNo != 'TG0000'))
+        && (!('driverNo' in d) || (d.driverNo is string && d.driverNo.matches('^[1-9][0-9]{0,14}$') && int(d.driverNo) >= firstNumber()))
         // சம்மதித்த வாசகத்தின் பதிப்பு எண்: சம்மதம் இல்லாத பதிவு இல்லை
         && d.consentVersion is int && d.consentVersion >= 1 && d.consentVersion <= 1000;
     }
@@ -367,17 +369,10 @@ service cloud.firestore {
       // படித்தல், நீக்குதல்: நிர்வாகி மட்டும்
       allow read, delete: if isAdmin();
 
-      // மாற்றுதல்: நிர்வாகி மட்டும் (பெயர், TG எண் திருத்தம்). சம்மதமும் பதிவு நேரமும் மாறக் கூடாது.
+      // மாற்றுதல்: நிர்வாகி மட்டும் (பெயர், ஓட்டுநர் எண் திருத்தம்). சம்மதமும் பதிவு நேரமும் மாறக் கூடாது.
       allow update: if isAdmin()
         && validWaiting(phone, request.resource.data)
         && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['name', 'driverNo']);
-    }
-
-    // "வழி திறந்திருக்கிறதா?" இங்கே எந்த ஆவணமும் தரவும் இல்லை, எழுதவும் முடியாது.
-    // ஒரு பதிவு மறுக்கப்பட்டால் waitlist.html இதைக் கேட்கும்: பதில் வந்தால் காரணம் "அந்த எண் ஏற்கனவே உள்ளது";
-    // இதுவும் மறுக்கப்பட்டால் வேறு கோளாறு (எ.கா. App Check), அப்போது பயணிக்குத் தவறாக "நன்றி" சொல்லாது.
-    match /open/waitlist {
-      allow get: if true;
     }
 
     // ---------- நிர்வாகிகள் ----------

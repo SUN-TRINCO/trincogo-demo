@@ -37,13 +37,13 @@ test('புதிய விண்ணப்பம்: ஒரே செய்த�
   assert.equal(await until(1), 1);
   const [m] = got;
   assert.equal(m.method, 'POST'); assert.equal(m.url, `/bot${TOKEN}/sendMessage`);
-  assert.deepEqual(m.body, { chat_id: '987654', text: 'TRINCOGO: புதிய ஓட்டுநர் விண்ணப்பம்\nhttps://sun-trinco.github.io/trincogo-demo/admin.html', link_preview_options: { is_disabled: true } });
+  assert.deepEqual(m.body, { chat_id: '987654', text: 'EASTERNGO: புதிய ஓட்டுநர் விண்ணப்பம்\nhttps://sun-trinco.github.io/trincogo-demo/admin.html', link_preview_options: { is_disabled: true } });
   for (const x of [driver.fullName, driver.phone, driver.nic, driver.plate, 'u1"']) assert.ok(!JSON.stringify(m.body).includes(x));
 });
 
 test('ஏற்றல், நிராகரித்தல், நீக்கல், காத்திருப்புப் பதிவு, வேறு ஆவணங்கள்: செய்தி வராது', async () => {
   await admin(async (db) => {
-    await updateDoc(doc(db, 'drivers/u1'), { status: 'approved', driverNo: 'TG0001' });
+    await updateDoc(doc(db, 'drivers/u1'), { status: 'approved', driverNo: '1001' });
     await updateDoc(doc(db, 'drivers/u1'), { status: 'rejected' });
     await deleteDoc(doc(db, 'drivers/u1'));
     await setDoc(doc(db, 'waitlist/+94771234567'), { name: 'அ' });

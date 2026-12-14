@@ -3,10 +3,10 @@
   "version": "1.0.0",
   "private": true,
   "type": "module",
-  "description": "TRINCOGO: local emulators and rules tests only. The website itself needs no build step.",
+  "description": "EASTERNGO: local emulators and rules tests only. The website itself needs no build step.",
   "scripts": {
     "emulators": "firebase emulators:start --only auth,firestore,storage --project demo-trincogo --import=./emulator-data --export-on-exit=./emulator-data",
-    "test": "firebase emulators:exec --only firestore,storage --project demo-trincogo \"node --test --test-concurrency=1 tests/firestore.test.js tests/storage.test.js\"",
+    "test": "firebase emulators:exec --only firestore,storage --project demo-trincogo \"node --test --test-concurrency=1 tests/config.test.js tests/waitlist.test.js tests/firestore.test.js tests/storage.test.js\"",
     "test:functions": "firebase emulators:exec --only firestore,functions --project demo-trincogo \"node --test tests/functions.test.js\""
   },
   "devDependencies": {

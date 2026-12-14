@@ -5,7 +5,7 @@
 // =====================================================================
 
 // பெயர், NIC, தொலைபேசி எதுவும் இதில் சேர்க்க வேண்டாம்: Telegram வெளி நிறுவனம்.
-export const MESSAGE = 'TRINCOGO: புதிய ஓட்டுநர் விண்ணப்பம்\nhttps://sun-trinco.github.io/trincogo-demo/admin.html';
+export const MESSAGE = 'EASTERNGO: புதிய ஓட்டுநர் விண்ணப்பம்\nhttps://sun-trinco.github.io/trincogo-demo/admin.html';
 
 // திரும்பத் தருவது: 'sent', அல்லது 'rejected 401' போன்றது (மீண்டும் முயன்றும் பயனில்லை: தவறான token, தவறான chat ID, bot தடுக்கப்பட்டது).
 // தற்காலிகக் கோளாறு என்றால் பிழை எறியும்; Google சிறிது நேரம் கழித்துத் தானாக மீண்டும் அழைக்கும்.

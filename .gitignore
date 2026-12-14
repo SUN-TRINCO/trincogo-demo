@@ -10,3 +10,6 @@ emulator-data/
 firebase-export-*/
 .secret.local
 *.local
+*.pem
+*.key
+*.p12

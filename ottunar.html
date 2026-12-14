@@ -4,7 +4,7 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1">
 <meta name="theme-color" content="#00a651">
-<title>TRINCOGO</title>
+<title>EASTERNGO</title>
 <style>
   /* எழுத்துருக்கள்: payani.html-இல் உள்ளதைப் போலவே (சிங்கள எழுத்தளவு தமிழுக்குச் சமமாக) */
   @font-face { font-family: "TG Sinhala"; font-weight: 400; size-adjust: 91%;
@@ -188,7 +188,7 @@
 <div class="app">
   <header>
     <div class="header-top">
-      <h1>TRINCOGO</h1>
+      <h1>EASTERNGO</h1>
       <div class="lang" role="group" aria-label="Language">
         <button type="button" data-lang="ta" aria-label="தமிழ்" aria-pressed="true">த</button>
         <button type="button" data-lang="si" aria-label="සිංහල" aria-pressed="false">සි</button>
@@ -285,7 +285,7 @@
 </div>
 
 <!-- கட்டண விலைகள் (FARE), தரகு (COMMISSION), calcFare, splitFare: payani.html-உடன் பகிரப்படும் கோப்பு -->
-<script src="trincogo-config.js"></script>
+<script src="trincogo-config.js?v=2"></script>
 <script>
   // =====================================================================
   //  மொழிபெயர்ப்புகள் — எல்லாச் சொற்களும் இங்கே மட்டும்.
@@ -293,7 +293,7 @@
   // =====================================================================
   var STRINGS = {
     ta: {
-      subtitle: 'ஓட்டுநர் · திருகோணமலை மாவட்டம்',
+      subtitle: 'ஓட்டுநர் · {city} மாவட்டம்',
       money: 'ரூ. {n}',
       dutyOn: 'பணியில்',
       dutyOff: 'ஓய்வில்',
@@ -305,7 +305,7 @@
       declined: 'முந்தைய பயணத்தை மறுத்தீர்கள்.',
       newRide: 'புதிய பயணம்',
       youGet: 'உங்களுக்கு:',
-      fareBreak: 'பயணக் கட்டணம் {fare} · TRINCOGO பங்கு {cut} ({pct}% மட்டும்)',
+      fareBreak: 'பயணக் கட்டணம் {fare} · {brand} பங்கு {cut} ({pct}% மட்டும்)',
       pickupLabel: 'ஏறும் இடம்',
       dropLabel: 'இறங்கும் இடம்',
       tripDist: 'பயணத் தூரம்',
@@ -333,7 +333,7 @@
       todayEarn: 'இன்று உங்கள் வருமானம்:',
       tripsCount: 'பயணங்கள்',
       totalFare: 'மொத்தப் பயணக் கட்டணம்',
-      totalCut: 'TRINCOGO பங்கு மொத்தம்',
+      totalCut: '{brand} பங்கு மொத்தம்',
       todayTrips: 'இன்றைய பயணங்கள்',
       noTrips: 'இன்று இன்னும் பயணங்கள் இல்லை.',
       listMeta: 'கட்டணம் {fare} · {km} கி.மீ',
@@ -342,7 +342,7 @@
       credits: 'வரைபடத் தரவு © OpenStreetMap contributors · வழி: OSRM'
     },
     si: {
-      subtitle: 'රියදුරු · ත්‍රිකුණාමලය දිස්ත්‍රික්කය',
+      subtitle: 'රියදුරු · {city} දිස්ත්‍රික්කය',
       money: 'රු. {n}',
       dutyOn: 'සේවයේ',
       dutyOff: 'විවේකයේ',
@@ -354,7 +354,7 @@
       declined: 'ඔබ පෙර ගමන ප්‍රතික්ෂේප කළා.',
       newRide: 'නව ගමනක්',
       youGet: 'ඔබට:',
-      fareBreak: 'ගමන් ගාස්තුව {fare} · TRINCOGO කොටස {cut} ({pct}% පමණයි)',
+      fareBreak: 'ගමන් ගාස්තුව {fare} · {brand} කොටස {cut} ({pct}% පමණයි)',
       pickupLabel: 'නගින ස්ථානය',
       dropLabel: 'බසින ස්ථානය',
       tripDist: 'ගමන් දුර',
@@ -382,7 +382,7 @@
       todayEarn: 'අද ඔබේ ආදායම:',
       tripsCount: 'ගමන්',
       totalFare: 'මුළු ගමන් ගාස්තු',
-      totalCut: 'මුළු TRINCOGO කොටස',
+      totalCut: 'මුළු {brand} කොටස',
       todayTrips: 'අද ගමන්',
       noTrips: 'අද තවම ගමන් නැත.',
       listMeta: 'ගාස්තුව {fare} · කි.මී. {km}',
@@ -391,7 +391,7 @@
       credits: 'සිතියම් දත්ත © OpenStreetMap contributors · මාර්ගය: OSRM'
     },
     en: {
-      subtitle: 'Driver · Trincomalee District',
+      subtitle: 'Driver · {city} District',
       money: 'Rs. {n}',
       dutyOn: 'On duty',
       dutyOff: 'Off duty',
@@ -403,7 +403,7 @@
       declined: 'You declined the last ride.',
       newRide: 'New ride',
       youGet: 'You get:',
-      fareBreak: 'Trip fare {fare} · TRINCOGO share {cut} (only {pct}%)',
+      fareBreak: 'Trip fare {fare} · {brand} share {cut} (only {pct}%)',
       pickupLabel: 'Pickup',
       dropLabel: 'Drop-off',
       tripDist: 'Trip distance',
@@ -431,7 +431,7 @@
       todayEarn: 'Your earnings today:',
       tripsCount: 'Trips',
       totalFare: 'Total fares',
-      totalCut: 'TRINCOGO share total',
+      totalCut: '{brand} share total',
       todayTrips: "Today's trips",
       noTrips: 'No trips yet today.',
       listMeta: 'Fare {fare} · {km} km',
@@ -440,6 +440,7 @@
       credits: 'Map data © OpenStreetMap contributors · Routing: OSRM'
     }
   };
+  fillNames(STRINGS);      // {brand}, {city}, {firstNo}: trincogo-config.js
 
   // போலிப் பயணிகள் — பெயர் ஒவ்வொரு மொழியிலும்
   var PASSENGERS = [
@@ -482,7 +483,7 @@
 
   // ---------- நிலை ----------
   var duty = false;
-  var driverPos = [8.57749, 81.23474];          // போலி ஓட்டுநர் இருப்பிடம் (மணிக்கூட்டுக் கோபுரம்); பயணம் முடிந்ததும் இறங்கும் இடம்
+  var driverPos = START_CITY.demoDriver;        // போலி ஓட்டுநர் இருப்பிடம் (trincogo-config.js); பயணம் முடிந்ததும் இறங்கும் இடம்
   var offer = null;                             // { from, to, km, pickKm, pickMin, split, pax, deadline }
   var trip = null;                              // offer + { phase: 'toPickup' | 'arrived' | 'onTrip' | 'done', start }
   var notice = null;                            // 'missed' | 'declined'
@@ -1058,7 +1059,7 @@
     window.goatcounter = {
       no_events: true,                                   // சொடுக்குகள் கணக்கிடப்படாது
       path: function () { return location.pathname; },   // பாதை மட்டும்
-      title: function () { return 'TRINCOGO'; }          // நிலையான தலைப்பு
+      title: function () { return BRAND_NAME; }          // நிலையான தலைப்பு
     };
     var s = document.createElement('script');
     s.async = true;

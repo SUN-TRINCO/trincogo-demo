@@ -4,7 +4,7 @@
   "private": true,
   "type": "module",
   "main": "index.js",
-  "description": "TRINCOGO: Telegram notice to the administrator when a driver applies.",
+  "description": "EASTERNGO: Telegram notice to the administrator when a driver applies.",
   "engines": { "node": "24" },
   "dependencies": {
     "firebase-admin": "14.6.0",

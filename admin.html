@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="theme-color" content="#00a651">
 <meta name="robots" content="noindex, nofollow">
-<title>TRINCOGO</title>
+<title>EASTERNGO</title>
 <style>
   /* எழுத்துருக்கள்: index.html, ottunar.html போலவே */
   @font-face { font-family: "TG Sinhala"; font-weight: 400; size-adjust: 91%;
@@ -106,6 +106,7 @@
   .tile { min-width: 0; padding: 4px; border: 2px solid #c3d9cc; border-radius: 12px; background: #fff; color: #111a15; font-size: .75rem; font-weight: 700; line-height: 1.2; display: flex; flex-direction: column; align-items: center; gap: 4px; }
   .tile img, .tile .none { width: 100%; height: 84px; object-fit: cover; border-radius: 8px; background: #e3ece7; }
   .tile .none { display: flex; align-items: center; justify-content: center; font-size: .85rem; color: #55615b; }
+  @media (max-width: 345px) { .tabs button { font-size: .62rem; padding: 5px 2px; } .tile { font-size: .66rem; padding: 4px 2px; } }
   .past { border: 2px solid #f0c4bc; border-radius: 12px; padding: 8px 12px; font-size: .9rem; line-height: 1.4; display: flex; flex-direction: column; gap: 4px; overflow-wrap: anywhere; }
   .past ul { padding-left: 18px; font-weight: 700; }
 
@@ -144,7 +145,7 @@
 <body>
 <div class="app">
   <header>
-    <div><h1>TRINCOGO</h1><p data-i18n="title"></p></div>
+    <div><h1>EASTERNGO</h1><p data-i18n="title"></p></div>
     <div class="lang" role="group" aria-label="Language">
       <button type="button" data-lang="ta" aria-label="தமிழ்" aria-pressed="true">த</button>
       <button type="button" data-lang="si" aria-label="සිංහල" aria-pressed="false">සි</button>
@@ -230,7 +231,7 @@
 </dialog>
 
 <!-- இந்தப் பக்கத்தில் தனிப்பட்ட விவரங்கள் இருப்பதால் GoatCounter போன்ற வெளி ஸ்கிரிப்ட் எதையும் சேர்க்க வேண்டாம். -->
-<script src="trincogo-config.js"></script>
+<script src="trincogo-config.js?v=2"></script>
 <script type="module">
 /* ===== மொழிபெயர்ப்புகள் (நிராகரிப்புக் காரணங்கள் trincogo-config.js-இல்) ===== */
 const STRINGS = {
@@ -240,8 +241,8 @@ const STRINGS = {
     pending: 'பரிசீலனையில்', approved: 'ஏற்கப்பட்டவை', rejected: 'நிராகரிக்கப்பட்டவை', abandoned: 'பாதியில் விட்டவர்கள்', reload: 'பட்டியலைப் புதுப்பி', empty: 'எதுவும் இல்லை.',
     abandonedHint: 'படங்கள் மட்டும் அனுப்பி, விண்ணப்பிக்காதவர்கள். கடைசிப் படம் அனுப்பி 7 நாளுக்குப் பிறகு நீக்கலாம்.',
     nPhotos: '{n} படங்கள்', lastPhoto: 'கடைசிப் படம்: {d}', waitDays: 'இன்னும் {n} நாளில் நீக்கலாம்', deletePhotos: 'படங்களை நீக்கு', deletePhotosAsk: 'இவருடைய {n} படங்களும் நிரந்தரமாக நீக்கப்படும்.',
-    waitlist: 'காத்திருப்புப் பட்டியல்', search: 'தேடல்', searchHint: 'பெயர், வாகனம், TG, NIC, போன்', clear: 'தேடலை நீக்கு', searching: 'தேடுகிறது...', found: 'கிடைத்தவை: {n}', typeMore: 'இன்னும் ஓர் எழுத்தாவது எழுதுங்கள்.',
-    people: 'பயணிகள்', byDriver: 'ஓட்டுநர் வாரியாக', total: 'மொத்தம்: {n}', withoutNo: 'TG எண் சொல்லாதவர்கள்: {n}', nPeople: '{n} பேர்', unknownNo: 'இந்த எண்ணில் ஓட்டுநர் இல்லை', toldBy: 'சொன்னவர்: {no}', more: 'மேலும் காட்டு ({n})',
+    waitlist: 'காத்திருப்புப் பட்டியல்', search: 'தேடல்', searchHint: 'பெயர், வாகனம், ஓட்டுநர் எண், NIC, போன்', clear: 'தேடலை நீக்கு', searching: 'தேடுகிறது...', found: 'கிடைத்தவை: {n}', typeMore: 'இன்னும் ஓர் எழுத்தாவது எழுதுங்கள்.',
+    people: 'பயணிகள்', byDriver: 'ஓட்டுநர் வாரியாக', total: 'மொத்தம்: {n}', withoutNo: 'ஓட்டுநர் எண் சொல்லாதவர்கள்: {n}', nPeople: '{n} பேர்', unknownNo: 'இந்த எண்ணில் ஓட்டுநர் இல்லை', toldBy: 'சொன்னவர்: {no}', more: 'மேலும் காட்டு ({n})',
     csv: 'CSV பதிவிறக்கு', csvHint: 'CSV கோப்பில் (Excel-இல் திறக்கும்) பயணிகளின் தொலைபேசி எண்கள் உள்ளன. யாருக்கும் பகிர வேண்டாம்.', cName: 'பெயர்', cDriver: 'ஓட்டுநர் எண்', cDriverName: 'ஓட்டுநர் பெயர்', cDate: 'பதிவு செய்த நாள்',
     removePerson: 'நீக்கு', removePersonTitle: 'பட்டியலிலிருந்து நீக்கலாமா?', removePersonText: '{name}, {phone}. இந்தப் பதிவு நிரந்தரமாக நீங்கும்.',
     sPending: 'பரிசீலனையில் உள்ளது', sApproved: 'ஏற்கப்பட்டது', sRejected: 'நிராகரிக்கப்பட்டது', again: 'மீண்டும் விண்ணப்பித்தவர்',
@@ -263,8 +264,8 @@ const STRINGS = {
     pending: 'සමාලෝචනයේ', approved: 'අනුමත කළ', rejected: 'ප්‍රතික්ෂේප කළ', abandoned: 'අතරමඟ නැවැත්වූ', reload: 'ලැයිස්තුව අලුත් කරන්න', empty: 'කිසිවක් නැත.',
     abandonedHint: 'ඡායාරූප පමණක් යවා අයදුම් නොකළ අය. අවසන් ඡායාරූපයෙන් දින 7කට පසු මකා දැමිය හැක.',
     nPhotos: 'ඡායාරූප {n}', lastPhoto: 'අවසන් ඡායාරූපය: {d}', waitDays: 'තව දින {n}කින් මැකිය හැක', deletePhotos: 'ඡායාරූප මකන්න', deletePhotosAsk: 'මොහුගේ ඡායාරූප {n} ස්ථිරවම මකා දමනු ලැබේ.',
-    waitlist: 'පොරොත්තු ලැයිස්තුව', search: 'සෙවීම', searchHint: 'නම, වාහනය, TG, NIC, දුරකථනය', clear: 'සෙවීම ඉවත් කරන්න', searching: 'සොයමින්...', found: 'හමු වූ ගණන: {n}', typeMore: 'තව අකුරක්වත් ලියන්න.',
-    people: 'මගීන්', byDriver: 'රියදුරු අනුව', total: 'මුළු ගණන: {n}', withoutNo: 'TG අංකයක් නොදුන් අය: {n}', nPeople: 'දෙනා {n}', unknownNo: 'මෙම අංකයට රියදුරෙක් නැත', toldBy: 'පැවසූ අය: {no}', more: 'තව පෙන්වන්න ({n})',
+    waitlist: 'පොරොත්තු ලැයිස්තුව', search: 'සෙවීම', searchHint: 'නම, වාහනය, රියදුරු අංකය, NIC, දුරකථනය', clear: 'සෙවීම ඉවත් කරන්න', searching: 'සොයමින්...', found: 'හමු වූ ගණන: {n}', typeMore: 'තව අකුරක්වත් ලියන්න.',
+    people: 'මගීන්', byDriver: 'රියදුරු අනුව', total: 'මුළු ගණන: {n}', withoutNo: 'රියදුරු අංකයක් නොදුන් අය: {n}', nPeople: 'දෙනා {n}', unknownNo: 'මෙම අංකයට රියදුරෙක් නැත', toldBy: 'පැවසූ අය: {no}', more: 'තව පෙන්වන්න ({n})',
     csv: 'CSV බාගන්න', csvHint: 'CSV ගොනුවේ (Excel) මගීන්ගේ දුරකථන අංක ඇත. කිසිවෙකුට බෙදා නොගන්න.', cName: 'නම', cDriver: 'රියදුරු අංකය', cDriverName: 'රියදුරුගේ නම', cDate: 'ලියාපදිංචි වූ දිනය',
     removePerson: 'මකන්න', removePersonTitle: 'ලැයිස්තුවෙන් මකන්නද?', removePersonText: '{name}, {phone}. මෙම සටහන ස්ථිරවම මැකේ.',
     sPending: 'සමාලෝචනය වෙමින් පවතී', sApproved: 'අනුමත කර ඇත', sRejected: 'ප්‍රතික්ෂේප කර ඇත', again: 'නැවත අයදුම් කළ අයෙකි',
@@ -286,8 +287,8 @@ const STRINGS = {
     pending: 'Pending', approved: 'Approved', rejected: 'Rejected', abandoned: 'Not finished', reload: 'Refresh the list', empty: 'Nothing here.',
     abandonedHint: 'They sent photos but never applied. Photos can be deleted 7 days after the last one was sent.',
     nPhotos: '{n} photos', lastPhoto: 'Last photo: {d}', waitDays: 'Can be deleted in {n} days', deletePhotos: 'Delete photos', deletePhotosAsk: 'All {n} photos of this person will be deleted permanently.',
-    waitlist: 'Waiting list', search: 'Search', searchHint: 'Name, vehicle, TG, NIC, phone', clear: 'Clear the search', searching: 'Searching...', found: 'Found: {n}', typeMore: 'Type at least one more letter.',
-    people: 'Passengers', byDriver: 'By driver', total: 'Total: {n}', withoutNo: 'Without a TG number: {n}', nPeople: '{n} people', unknownNo: 'No driver has this number', toldBy: 'Told by: {no}', more: 'Show more ({n})',
+    waitlist: 'Waiting list', search: 'Search', searchHint: 'Name, vehicle, driver number, NIC, phone', clear: 'Clear the search', searching: 'Searching...', found: 'Found: {n}', typeMore: 'Type at least one more letter.',
+    people: 'Passengers', byDriver: 'By driver', total: 'Total: {n}', withoutNo: 'Without a driver number: {n}', nPeople: '{n} people', unknownNo: 'No driver has this number', toldBy: 'Told by: {no}', more: 'Show more ({n})',
     csv: 'Download CSV', csvHint: 'The CSV file (opens in Excel) contains the phone numbers of passengers. Do not share it.', cName: 'Name', cDriver: 'Driver number', cDriverName: 'Driver name', cDate: 'Registered on',
     removePerson: 'Delete', removePersonTitle: 'Delete from the list?', removePersonText: '{name}, {phone}. This entry will be deleted permanently.',
     sPending: 'Waiting for a decision', sApproved: 'Approved', sRejected: 'Rejected', again: 'Applied again',
@@ -304,6 +305,7 @@ const STRINGS = {
     eReason: 'Choose at least one reason.', ePlate: 'The vehicle number does not match.', eChanged: 'This has changed in the meantime. Look at the current state.'
   }
 };
+fillNames(STRINGS);      // {brand}, {city}, {firstNo}: trincogo-config.js
 const ITEMS = ['selfie', 'nic_front', 'nic_back', 'licence_front', 'licence_back', 'cr', 'revenue_licence', 'insurance', 'vehicle_front'];
 const KEEP = ['selfie', 'vehicle_front'];        // ஏற்ற பிறகும் வைக்கப்படும் படங்கள்
 const DATES = ['licenceExpiry', 'revenueExpiry', 'insuranceExpiry'];
@@ -425,12 +427,12 @@ function renderWaiting() {
   waiting.forEach((p) => { if (p.driverNo) n.set(p.driverNo, (n.get(p.driverNo) || 0) + 1); });
   const none = waiting.filter((p) => !p.driverNo).length;
   if (none) setHint(t('withoutNo', { n: none }));
-  setCards([...n].sort((a, b) => b[1] - a[1] || a[0].localeCompare(b[0])).map(([no, count]) => () => {
+  setCards([...n].sort((a, b) => b[1] - a[1] || a[0] - b[0]).map(([no, count]) => () => {
     const b = el('button', 'card'), line = el('span', 'line'), d = known.get(no);
     b.type = 'button'; b.dataset.no = no;
     line.append(el('strong', '', no + (d ? ' · ' + d.fullName : '')), el('span', '', t('nPeople', { n: count })));
     b.append(line); if (!d) b.append(el('span', 'tag yellow', t('unknownNo')));
-    b.addEventListener('click', () => { if (!busy) { $('q').value = no; find(); $('content').scrollTop = 0; } });      // தொட்டால்: அவரும் அவர் கொண்டுவந்தவர்களும்
+    b.addEventListener('click', () => { if (!busy) { $('q').value = '#' + no; find(); $('content').scrollTop = 0; } });      // தொட்டால்: அவரும் அவர் கொண்டுவந்தவர்களும்
     return b;
   }));
 }
@@ -462,25 +464,26 @@ function csvText() {
 $('csv').addEventListener('click', () => {
   if (busy || !waiting) return;
   const a = el('a'), url = URL.createObjectURL(new Blob([csvText()], { type: 'text/csv;charset=utf-8' }));
-  a.href = url; a.download = 'trincogo-waitlist-' + day(Date.now()) + '.csv'; document.body.append(a); a.click(); a.remove();
+  a.href = url; a.download = BRAND_NAME.toLowerCase() + '-waitlist-' + day(Date.now()) + '.csv'; document.body.append(a); a.click(); a.remove();
   setTimeout(() => URL.revokeObjectURL(url), 60000);
 });
 all('#split button').forEach((b) => b.addEventListener('click', () => { byDriver = b.dataset.by === 'driver'; shown = PAGE; renderList(); }));
 $('more').addEventListener('click', () => { shown += PAGE; renderList(); });
 
-/* ===== தேடல்: பெயர், வாகன எண், TG எண், NIC, தொலைபேசி =====
+/* ===== தேடல்: பெயர், வாகன எண், ஓட்டுநர் எண், NIC, தொலைபேசி =====
    எல்லாத் தாவல்களிலும் ஒரே நேரத்தில் ("பாதியில் விட்டவர்கள்" தவிர: அவர்களிடம் படங்கள் மட்டுமே உள்ளன). எப்படி எழுதினாலும் பொருந்தும்:
-   "abc 1234" = ABC-1234, "tg1" = TG0001, 901234567V = 199012304567, 0771234567 = +94 77 123 4567. */
+   "abc 1234" = ABC-1234, "1001" = ஓட்டுநர் எண் 1001 (வாகன எண், தொலைபேசியிலும் தேடும்), "#1001" = ஓட்டுநர் எண் மட்டும், 901234567V = 199012304567, 0771234567 = +94 77 123 4567. */
 const nameText = (s) => String(s || '').normalize('NFC').toLowerCase().replace(/\s+/g, ' ').trim();
 const longNic = (n) => /^\d{9}[VX]$/.test(n) ? '19' + n.slice(0, 5) + '0' + n.slice(5, 9) : n;      // பழைய NIC -> 12 இலக்கம் (register.html-இன் nicKey போலவே)
 function matcher(q) {
+  const only = q.match(/^#\s*(\d+)$/);
+  if (only) return (x) => x.driverNo === only[1];
   const name = nameText(q), c = plain(q), digits = q.replace(/\D/g, '');
   const plate = c.replace(/^(WP|CP|SP|NP|EP|NW|NC|UP|SG)(?=([A-Z]{2,3}\d{4}|\d{6,7})$)/, '');
   const phones = /^[+\d\s\-().]+$/.test(q) ? [digits, digits.replace(/^(0094|94|0)/, '')].filter((x) => x.length >= 3) : [];
-  const no = c.match(/^(?:TG)?0*([1-9]\d{0,4})$/), tg = no && numberText(no[1]);
   return (x) => nameText(x.fullName || x.name).includes(name)
     || (c.length >= 2 && [x.plate, plain(x.plateDisplay || '')].some((p) => p && p.includes(plate)))
-    || !!(x.driverNo && (x.driverNo === tg || (/^TG\d/.test(c) && x.driverNo.startsWith(c))))
+    || !!(x.driverNo && x.driverNo === c)
     || (/\d{3}/.test(c) && [x.nic, longNic(x.nic || '')].some((n) => n && (n.includes(c) || n === longNic(c))))
     || phones.some((p) => (x.phone || '').includes(p));
 }
@@ -724,7 +727,6 @@ async function deletePhotos(uid, keep = []) {
   const items = (await limit(fb.listAll(folder(uid)))).items.filter((i) => !keep.includes(i.name.replace('.jpg', '')));
   await Promise.all(items.map((i) => limit(fb.deleteObject(i)).catch((e) => { if (e.code !== 'storage/object-not-found') throw e; })));
 }
-const numberText = (n) => 'TG' + String(n).padStart(4, '0');       // firestore.rules-இல் உள்ள numberText போலவே
 
 // ஏற்றல் 1: status, ஓட்டுநர் எண், எண்ணி மூன்றும் ஒரே பரிமாற்றத்தில் (transaction).
 // இரண்டு நிர்வாகிகள் ஒரே நேரத்தில் ஏற்றால், ஒருவருடையது தானாக அடுத்த எண்ணுடன் மீண்டும் முயலும்.
@@ -734,7 +736,7 @@ async function approve(uid) {
       await limit(fb.runTransaction(fb.db, async (tx) => {
         const d = await tx.get(at('drivers', uid)), c = await tx.get(at('counters', 'drivers'));
         if (!d.exists() || d.data().status !== 'pending') throw changed();
-        const last = (c.exists() ? c.data().last : 0) + 1, no = numberText(last);
+        const last = Math.max(c.exists() ? c.data().last : 0, DRIVER_ID_START - 1) + 1, no = String(last);      // firestore.rules-இல் உள்ள lastNumber போலவே
         tx.set(at('counters', 'drivers'), { last });
         tx.set(at('numbers', no), { uid, by: user.uid, at: fb.serverTimestamp() });
         tx.update(at('drivers', uid), { status: 'approved', driverNo: no, decidedAt: fb.serverTimestamp() });

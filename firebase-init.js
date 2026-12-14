@@ -1,5 +1,5 @@
 // =====================================================================
-//  TRINCOGO Firebase இணைப்பு. register.html, admin.html, waitlist.html மூன்றும் இதைப் பயன்படுத்துகின்றன.
+//  EASTERNGO Firebase இணைப்பு. register.html, admin.html, waitlist.html மூன்றும் இதைப் பயன்படுத்துகின்றன.
 //  admin.html இதை './firebase-init.js?admin' என்று திறக்கிறது: அப்போது நிர்வாகியின்
 //  உள்நுழைவு தனியாக இருக்கும் (ஓட்டுநர் உள்நுழைவைப் பாதிக்காது), பக்கத்தை மூடினால் வெளியேறும்.
 //  கீழே உள்ள web config ரகசியம் அல்ல. ஆனால் வேறு எந்த ரகசியத்தையும்
@@ -12,6 +12,8 @@ import { initializeApp } from 'https://www.gstatic.com/firebasejs/13.5.0/firebas
 import {
   initializeAuth, connectAuthEmulator, indexedDBLocalPersistence, browserLocalPersistence, browserSessionPersistence
 } from 'https://www.gstatic.com/firebasejs/13.5.0/firebase-auth.js';
+// Firestore Lite: சிறியது, வேகமாக ஏறும். இணையம் இல்லாதபோது எழுதியதை வைத்திருந்து பிறகு தானாக அனுப்பும் வசதி (offline queue) இதில் இல்லை.
+// பக்கம் காத்திருப்பதை நிறுத்தினாலும் (timeout) அனுப்பிய கோரிக்கை ரத்து ஆகாது; அது வழங்கியில் நிறைவேறியிருக்கலாம்.
 import { getFirestore, connectFirestoreEmulator } from 'https://www.gstatic.com/firebasejs/13.5.0/firebase-firestore-lite.js';
 import { getStorage, connectStorageEmulator } from 'https://www.gstatic.com/firebasejs/13.5.0/firebase-storage.js';
 

@@ -1,7 +1,34 @@
 // =====================================================================
-//  TrincoGo பொது அமைப்பு — index.html (முகப்பு), payani.html (பயணி), ottunar.html (ஓட்டுநர்) மூன்றும் இதையே பயன்படுத்துகின்றன.
+//  EASTERNGO பொது அமைப்பு — index.html (முகப்பு), payani.html (பயணி), ottunar.html (ஓட்டுநர்) மூன்றும் இதையே பயன்படுத்துகின்றன.
 //  விலை, தரகு, பிரபல இடங்கள் எதை மாற்றினாலும் இங்கே மட்டும் மாற்றினால் போதும்; இரண்டு பக்கங்களிலும் தானாக மாறும்.
 // =====================================================================
+
+// ---------- பெயர், ஓட்டுநர் எண், தொடங்கும் நகரம் ----------
+//  இவற்றை மாற்றினால் `npm test` ஓட்டவும்: வேறு எங்கெல்லாம் கையால் மாற்ற வேண்டும் என்று அது சொல்லும்
+//  (6 பக்கங்களின் <title>, <h1>; firestore.rules-இல் firstNumber; functions/telegram.js).
+var BRAND_NAME = 'EASTERNGO';
+
+//  முதல் ஓட்டுநரின் எண். பிறகு 1002, 1003 ... 9999, 10000, 10001 ... என்று தொடரும்.
+//  வரம்பு 15 இலக்கம்: waitlist.html-இன் ஓட்டுநர் எண் பெட்டியும் firestore.rules-உம் அதற்கு மேல் ஏற்காது.
+var DRIVER_ID_START = 1001;
+
+var START_CITY = {
+  name: { ta: 'திருகோணமலை', si: 'ත්‍රිකුණාමලය', en: 'Trincomalee' },
+  center: [8.5874, 81.2152],                                          // payani.html வரைபடம் திறக்கும் இடம்
+  demoDriver: [8.57749, 81.23474],                                    // ottunar.html மாதிரி ஓட்டுநர் நிற்கும் இடம் (மணிக்கூட்டுக் கோபுரம்)
+  box: { west: 80.70, north: 9.10, east: 81.45, south: 7.95 },        // மாவட்டத்தைச் சுற்றிய பெட்டி
+  match: ['trincomalee', 'திருகோணமலை', 'ත්‍රිකුණාමල']                 // வரைபடச் சேவை தரும் மாவட்டப் பெயர் (ஆங்கிலம் சிறிய எழுத்தில்)
+};
+
+//  வாசகங்களில் (STRINGS) உள்ள {brand}, {city}, {firstNo} ஆகியவற்றை மேலே உள்ள மதிப்புகளால் நிரப்பும். ஒவ்வொரு பக்கமும் ஒருமுறை அழைக்கும்.
+function fillNames(strings) {
+  Object.keys(strings).forEach(function (lang) {
+    var s = strings[lang], v = { brand: BRAND_NAME, city: START_CITY.name[lang], firstNo: DRIVER_ID_START };
+    Object.keys(s).forEach(function (k) {
+      if (typeof s[k] === 'string') s[k] = s[k].replace(/\{(brand|city|firstNo)\}/g, function (_, n) { return v[n]; });
+    });
+  });
+}
 
 // ---------- கட்டண விலைகள் (ரூபாய்) ----------
 //  படிநிலை: base = முதல் baseKm கி.மீக்கான குறைந்தபட்சக் கட்டணம்.
@@ -19,7 +46,7 @@ var FARE = {
   roundTo: 10                           // இறுதிக் கட்டணம் அருகிலுள்ள 10 ரூபாய்க்கு
 };
 
-// ---------- TrincoGo தரகு ----------
+// ---------- EASTERNGO தரகு ----------
 //  பயணக் கட்டணத்தின் சதவீதம். மீதி முழுவதும் ஓட்டுநருக்கு.
 var COMMISSION = 10;
 
@@ -90,7 +117,7 @@ function calcFare(km) {
   return Math.round(fare / FARE.roundTo) * FARE.roundTo;     // அருகிலுள்ள roundTo ரூபாய்க்கு
 }
 
-// பயணக் கட்டணத்தை TrincoGo பங்காகவும் ஓட்டுநர் வருமானமாகவும் பிரிக்கும்
+// பயணக் கட்டணத்தை EASTERNGO பங்காகவும் ஓட்டுநர் வருமானமாகவும் பிரிக்கும்
 function splitFare(fare) {
   var cut = Math.round(fare * COMMISSION / 100);
   return { fare: fare, cut: cut, driver: fare - cut };

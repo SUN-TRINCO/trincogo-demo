@@ -4,7 +4,7 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="theme-color" content="#00a651">
-<title>TRINCOGO</title>
+<title>EASTERNGO</title>
 <style>
   /* எழுத்துருக்கள்: index.html, register.html போலவே */
   @font-face { font-family: "TG Sinhala"; font-weight: 400; size-adjust: 91%;
@@ -45,6 +45,7 @@
   .field > label:not(.choice) { font-weight: 700; font-size: .95rem; line-height: 1.3; }
   input[type=text], input[type=tel] { font-size: 1.15rem; width: 100%; min-height: 54px; padding: 6px 14px; color: #111a15;
     background: #fff; border: 2px solid #8fb59f; border-radius: 14px; }
+  input:disabled { opacity: 1; background: #f0f4f2; color: #4b5a52; -webkit-text-fill-color: #4b5a52; }
   input:focus-visible, button:focus-visible, a:focus-visible { outline: 3px solid #ffb400; outline-offset: 2px; }
   .bad > input, .bad .choice { border-color: #d93a26; }
   .choice { display: block; padding: 6px 8px; cursor: pointer; border: 2px solid #8fb59f; border-radius: 14px; font-size: .8rem; font-weight: 500; line-height: 1.3; }
@@ -73,7 +74,7 @@
   html.short .field { gap: 2px; }
   html.short input[type=text], html.short input[type=tel] { min-height: 48px; }
   html.short .choice { padding: 6px 8px; line-height: 1.3; }
-  html.short h2 { font-size: 1.1rem; }
+  html.short h2 { font-size: 1rem; }
   html.short form .intro { font-size: .85rem; line-height: 1.3; margin: 0; }
   html.short .field > label:not(.choice) { font-size: .88rem; }
   html.short .err { margin-bottom: 5px; font-size: .8rem; line-height: 1.25; }
@@ -87,6 +88,10 @@
   html.tiny form .intro { line-height: 1.2; }
   html.tiny nav { padding: 4px 16px 6px; }
   html.short .primary { min-height: 54px; }
+  /* நீண்ட பிழைச் செய்தி (eSave) வரும்போது எல்லாம் ஒரே திரையில் */
+  html.short form:has(.err:not(:empty)) .content { padding-top: 3px; padding-bottom: 2px; gap: 3px; }
+  html.tiny form:has(.err:not(:empty)) .choice { line-height: 1.18; padding: 2px 8px; }
+  html.tiny form .err { line-height: 1.2; margin-bottom: 3px; }
   /* விசைப்பலகை திறந்திருக்கும்போது: தட்டச்சுப் பெட்டிக்கு இடம் விட, தலைப்பு மறையும் */
   html.kb header { display: none; }
   html.kb nav { padding: 5px 16px; }
@@ -96,7 +101,7 @@
 <body>
 <div class="app" id="app">
   <header>
-    <div><h1>TRINCOGO</h1><p data-i18n="title"></p></div>
+    <div><h1>EASTERNGO</h1><p data-i18n="title"></p></div>
     <div class="lang" role="group" aria-label="Language">
       <button type="button" data-lang="ta" aria-label="தமிழ்" aria-pressed="true">த</button>
       <button type="button" data-lang="si" aria-label="සිංහල" aria-pressed="false">සි</button>
@@ -112,7 +117,7 @@
       <div class="field"><label for="phone" data-i18n="phone"></label>
         <input id="phone" type="tel" inputmode="tel" autocomplete="tel" maxlength="20" placeholder="077 123 4567" aria-describedby="err"></div>
       <div class="field"><label for="driverNo" data-i18n="driverNo"></label>
-        <input id="driverNo" type="text" autocomplete="off" autocapitalize="characters" spellcheck="false" maxlength="10" placeholder="TG0001" aria-describedby="err"></div>
+        <input id="driverNo" type="text" inputmode="numeric" autocomplete="off" spellcheck="false" maxlength="20" aria-describedby="err"></div>
       <div class="field"><label class="choice"><input type="checkbox" id="consent" aria-describedby="err"><span id="consent-text"></span></label></div>
       <div class="trap" aria-hidden="true"><input id="more" name="more" type="text" tabindex="-1" autocomplete="off"></div>
     </div>
@@ -130,42 +135,43 @@
 </div>
 
 <!-- இந்தப் பக்கத்தில் தனிப்பட்ட விவரங்கள் இருப்பதால் GoatCounter போன்ற வெளி ஸ்கிரிப்ட் எதையும் சேர்க்க வேண்டாம். -->
-<script src="trincogo-config.js"></script>
+<script src="trincogo-config.js?v=2"></script>
 <script type="module">
 /* ===== மொழிபெயர்ப்புகள் (எல்லாம் இங்கே ஒரே இடத்தில்) ===== */
 const STRINGS = {
   ta: {
-    title: 'பயணிகள் பதிவு', heading: 'TRINCOGO விரைவில் வருகிறது', intro: 'முதலில் அறிவிப்பைப் பெற பதிவு செய்யுங்கள்',
-    name: 'உங்கள் பெயர்', phone: 'கைபேசி எண்', driverNo: 'சொன்ன ஓட்டுநரின் TG எண் (இருந்தால்)',
-    consent: 'நான் சம்மதிக்கின்றேன்: என் பெயரும் தொலைபேசி எண்ணும் TRINCOGO தொடங்கும்போது எனக்கு அறிவிக்க மட்டுமே பயன்படுத்தப்படும். வேறு யாருக்கும் கொடுக்கப்படாது. நான் கேட்டால் நீக்கப்படும்.',
-    consentContact: 'என் தகவல் பற்றிக் கேட்கவோ அதை நீக்கச் சொல்லவோ, நான் TRINCOGO-வை WhatsApp {phone}-இல் தொடர்புகொள்ளலாம்.',
-    send: 'பதிவு செய்', wait: 'காத்திருங்கள்...', done: 'நன்றி, பதிவாகிவிட்டது', doneSub: 'TRINCOGO தொடங்கும்போது உங்களுக்கு அறிவிப்போம்.', home: 'முகப்புப் பக்கம்',
+    title: 'பயணிகள் பதிவு', heading: '{brand} விரைவில் வருகிறது', intro: 'முதலில் அறிவிப்பைப் பெற பதிவு செய்யுங்கள்',
+    name: 'உங்கள் பெயர்', phone: 'கைபேசி எண்', driverNo: 'சொன்னவரின் ஓட்டுநர் எண் (இருந்தால்)',
+    consent: 'நான் சம்மதிக்கின்றேன்: என் பெயரும் தொலைபேசி எண்ணும் {brand} தொடங்கும்போது எனக்கு அறிவிக்க மட்டுமே பயன்படுத்தப்படும். வேறு யாருக்கும் கொடுக்கப்படாது. நான் கேட்டால் நீக்கப்படும்.',
+    consentContact: 'என் தகவல் பற்றிக் கேட்கவோ அதை நீக்கச் சொல்லவோ, நான் {brand}-வை WhatsApp {phone}-இல் தொடர்புகொள்ளலாம்.',
+    send: 'பதிவு செய்', wait: 'காத்திருங்கள்...', done: 'நன்றி, பதிவாகிவிட்டது', doneSub: '{brand} தொடங்கும்போது உங்களுக்கு அறிவிப்போம்.', home: 'முகப்புப் பக்கம்',
     eName: 'பெயரை எழுத்துகளில் எழுதுங்கள்.', ePhone: 'சரியான இலங்கைக் கைபேசி எண்ணை எழுதுங்கள். உதாரணம்: 077 123 4567',
-    eDriverNo: 'TG எண் தவறு. உதாரணம்: TG0001. தெரியாவிட்டால் வெற்றாக விடுங்கள்.', eConsent: 'சம்மதப் பெட்டியைத் தொடுங்கள்.',
-    eNet: 'இணைய இணைப்பு இல்லை. மீண்டும் முயலுங்கள்.', eOther: 'ஏதோ தவறு நடந்தது. மீண்டும் முயலுங்கள்.'
+    eDriverNo: 'ஓட்டுநர் எண் தவறு. உதாரணம்: {firstNo}. தெரியாவிட்டால் வெற்றாக விடுங்கள்.', eConsent: 'சம்மதப் பெட்டியைத் தொடுங்கள்.',
+    eNet: 'இணைய இணைப்பு இல்லை. மீண்டும் முயலுங்கள்.', eSave: 'பதிவு முடியவில்லை. ஏற்கெனவே பதிவு செய்திருந்தால் மீண்டும் தேவையில்லை; இல்லையெனில் மீண்டும் முயலுங்கள்.'
   },
   si: {
-    title: 'මගී ලියාපදිංචිය', heading: 'TRINCOGO ළඟදීම එයි', intro: 'පළමුව දැනුම්දීම ලබා ගැනීමට ලියාපදිංචි වන්න.',
-    name: 'ඔබේ නම', phone: 'ජංගම දුරකථන අංකය', driverNo: 'පැවසූ රියදුරුගේ TG අංකය (ඇත්නම්)',
-    consent: 'මම එකඟ වෙමි: මගේ නම සහ දුරකථන අංකය භාවිත කරන්නේ TRINCOGO ආරම්භ වන විට මට දැනුම් දීමට පමණි. වෙන කිසිවෙකුට ලබා නොදේ. මා ඉල්ලුවහොත් මකා දමනු ලැබේ.',
-    consentContact: 'මගේ තොරතුරු ගැන විමසීමට හෝ ඒවා මකා දමන ලෙස ඉල්ලීමට, මට WhatsApp {phone} හරහා TRINCOGO ඇමතිය හැක.',
-    send: 'ලියාපදිංචි වන්න', wait: 'රැඳී සිටින්න...', done: 'ස්තූතියි, ලියාපදිංචිය අවසන්', doneSub: 'TRINCOGO ආරම්භ වන විට අපි ඔබට දැනුම් දෙන්නෙමු.', home: 'මුල් පිටුව',
+    title: 'මගී ලියාපදිංචිය', heading: '{brand} ළඟදීම එයි', intro: 'පළමුව දැනුම්දීම ලබා ගැනීමට ලියාපදිංචි වන්න.',
+    name: 'ඔබේ නම', phone: 'ජංගම දුරකථන අංකය', driverNo: 'පැවසූ අයගේ රියදුරු අංකය (ඇත්නම්)',
+    consent: 'මම එකඟ වෙමි: මගේ නම සහ දුරකථන අංකය භාවිත කරන්නේ {brand} ආරම්භ වන විට මට දැනුම් දීමට පමණි. වෙන කිසිවෙකුට ලබා නොදේ. මා ඉල්ලුවහොත් මකා දමනු ලැබේ.',
+    consentContact: 'මගේ තොරතුරු ගැන විමසීමට හෝ ඒවා මකා දමන ලෙස ඉල්ලීමට, මට WhatsApp {phone} හරහා {brand} ඇමතිය හැක.',
+    send: 'ලියාපදිංචි වන්න', wait: 'රැඳී සිටින්න...', done: 'ස්තූතියි, ලියාපදිංචිය අවසන්', doneSub: '{brand} ආරම්භ වන විට අපි ඔබට දැනුම් දෙන්නෙමු.', home: 'මුල් පිටුව',
     eName: 'ඔබේ නම අකුරින් ඇතුළත් කරන්න.', ePhone: 'නිවැරදි ශ්‍රී ලංකා ජංගම අංකයක් ඇතුළත් කරන්න. උදා: 077 123 4567',
-    eDriverNo: 'TG අංකය වැරදියි. උදා: TG0001. නොදන්නේ නම් හිස්ව තබන්න.', eConsent: 'එකඟතා කොටුව තෝරන්න.',
-    eNet: 'අන්තර්ජාල සම්බන්ධතාවක් නැත. නැවත උත්සාහ කරන්න.', eOther: 'යම් දෝෂයක් සිදු විය. නැවත උත්සාහ කරන්න.'
+    eDriverNo: 'රියදුරු අංකය වැරදියි. උදා: {firstNo}. නොදන්නේ නම් හිස්ව තබන්න.', eConsent: 'එකඟතා කොටුව තෝරන්න.',
+    eNet: 'අන්තර්ජාල සම්බන්ධතාවක් නැත. නැවත උත්සාහ කරන්න.', eSave: 'ලියාපදිංචිය සම්පූර්ණ කළ නොහැකි විය. දැනටමත් ලියාපදිංචි වී ඇත්නම් නැවත අවශ්‍ය නැත; එසේ නොමැති නම් නැවත උත්සාහ කරන්න.'
   },
   en: {
-    title: 'Passenger list', heading: 'TRINCOGO is coming soon', intro: 'Register to be the first to know.',
-    name: 'Your name', phone: 'Mobile number', driverNo: 'TG number of the driver who told you (if any)',
-    consent: 'I agree: my name and phone number will be used only to tell me when TRINCOGO starts. They will not be given to anyone else. They will be deleted if I ask.',
-    consentContact: 'I can contact TRINCOGO on WhatsApp {phone} to ask about my information or to have it deleted.',
-    send: 'Register', wait: 'Please wait...', done: 'Thank you, you are registered', doneSub: 'We will tell you when TRINCOGO starts.', home: 'Home page',
+    title: 'Passenger list', heading: '{brand} is coming soon', intro: 'Register to be the first to know.',
+    name: 'Your name', phone: 'Mobile number', driverNo: 'Driver number of the person who told you (if any)',
+    consent: 'I agree: my name and phone number will be used only to tell me when {brand} starts. They will not be given to anyone else. They will be deleted if I ask.',
+    consentContact: 'I can contact {brand} on WhatsApp {phone} to ask about my information or to have it deleted.',
+    send: 'Register', wait: 'Please wait...', done: 'Thank you, you are registered', doneSub: 'We will tell you when {brand} starts.', home: 'Home page',
     eName: 'Enter your name using letters.', ePhone: 'Enter a valid Sri Lankan mobile number. Example: 077 123 4567',
-    eDriverNo: 'Wrong TG number. Example: TG0001. Leave it empty if you do not know it.', eConsent: 'Tick the consent box to continue.',
-    eNet: 'No internet connection. Please try again.', eOther: 'Something went wrong. Please try again.'
+    eDriverNo: 'Wrong driver number. Example: {firstNo}. Leave it empty if you do not know it.', eConsent: 'Tick the consent box to continue.',
+    eNet: 'No internet connection. Please try again.', eSave: 'Registration could not be completed. If you have already registered, you do not need to do it again; if not, please try again.'
   }
 };
-const CONSENT_VERSION = 2;      // சம்மத வாசகத்தின் பொருளை மாற்றினால் இதைக் கூட்டவும்
+fillNames(STRINGS);      // {brand}, {city}, {firstNo}: trincogo-config.js
+const CONSENT_VERSION = 3;      // சம்மத வாசகத்தின் பொருளை மாற்றினால் இதைக் கூட்டவும்
 
 const $ = (id) => document.getElementById(id);
 const all = (s) => [...document.querySelectorAll(s)];
@@ -183,14 +189,14 @@ function normPhone(s) {
 // 2–60 எழுத்துகள். இலக்கம், இணைப்பு (://), @ போன்றவை பெயரில் வராது: விளம்பரப் பதிவுகளைக் குறைக்க
 function normName(s) {
   const n = s.replace(/\s+/g, ' ').trim(), len = [...n].length;
-  return len >= 2 && len <= 60 && !/[0-9<>@:=+*#_]/.test(n) ? n : null;
+  return len >= 2 && n.length <= 60 && !/[0-9<>@:=+*#_]/.test(n) ? n : null;
 }
-// "tg 1", "TG-0001", "1" எல்லாம் TG0001. வெற்று என்றால் ''. தவறு என்றால் null
+// "1001", "1 001" எல்லாம் 1001. வெற்று என்றால் ''. தவறு என்றால் null. 0-இல் தொடங்கினால் தவறு: பெரும்பாலும் அது தொலைபேசி எண்.
+// 15 இலக்கம்: firestore.rules-இல் உள்ள அதே பாதுகாப்பு அளவு
 function normDriverNo(s) {
-  const n = s.toUpperCase().replace(/[\s-]/g, '');
+  const n = s.replace(/[\s-]/g, '');
   if (!n) return '';
-  const m = n.match(/^(?:TG)?0*([1-9]\d{0,4})$/);
-  return m ? 'TG' + m[1].padStart(4, '0') : null;
+  return /^[1-9]\d{0,14}$/.test(n) && Number(n) >= DRIVER_ID_START ? n : null;
 }
 
 /* ===== வரைதல் ===== */
@@ -201,6 +207,7 @@ function render() {
   $('consent-text').textContent = t('consent') + (contactPhone ? ' ' + t('consentContact').replace('{phone}', contactPhone) : '');
   all('.lang button').forEach((b) => b.setAttribute('aria-pressed', String(b.dataset.lang === lang)));
   $('send').textContent = t(busy ? 'wait' : 'send'); $('send').disabled = busy;
+  all('#form input').forEach((i) => { i.disabled = busy; });       // அனுப்பும்போது விபரங்களை மாற்ற முடியாது
   $('err').textContent = errKey ? t(errKey) : '';
 }
 // errs: [[புலத்தின் id, செய்தி], ...] — எல்லாத் தவறுகளும் சிவப்பாக, செய்தி முதல் தவறுக்கு மட்டும்
@@ -232,22 +239,36 @@ const within = (p, ms) => {                        // மெதுவான இ�
   let timer;
   return Promise.race([p, new Promise((_, no) => { timer = setTimeout(() => no({ code: 'unavailable' }), ms); })]).finally(() => clearTimeout(timer));
 };
-async function save(name, phone, driverNo) {
+// "நன்றி" வர ஒரே வழி: Firebase "சேமித்துவிட்டேன்" என்று சொல்வது (setDoc வெற்றி).
+// மறுப்பு, இணையக் கோளாறு, நேரம் கடத்தல் எதற்கும் காரணத்தை ஊகிக்க மாட்டோம்: எல்லாவற்றுக்கும் ஒரே செய்தி (eSave).
+// "இந்த எண் ஏற்கனவே உள்ளது" என்றும் சொல்ல மாட்டோம்: வேறொருவரின் எண் பதிவில் உள்ளதா என்று யாரும் அறியாமலிருக்க.
+//
+// முயற்சி (attempt): { id, name, phone, driverNo }. ஒவ்வொரு அழுத்தத்துக்கும் புதிய id.
+// activeId: இப்போது திரை எந்த முயற்சிக்காகக் காத்திருக்கிறது (0: எதற்கும் இல்லை). பழைய முயற்சியின் தோல்வி திரையைத் தொடாது.
+// நாங்கள் Firestore Lite பயன்படுத்துகிறோம்: இணையம் இல்லாதபோது சேமித்து வைத்துப் பிறகு அனுப்பும் வரிசை அதில் இல்லை.
+// 20 வினாடிக்குப் பிறகு நாம் காத்திருப்பதை மட்டும் நிறுத்துகிறோம்; கோரிக்கை ரத்து ஆகாது. ஏற்கனவே வழங்கியை அடைந்திருந்தால் பிறகும் சேமிக்கப்படலாம்,
+// அடையாவிட்டால் சேமிக்கப்படாது. இணையம் திரும்பியதும் தானாகப் போகாது: பயணி மீண்டும் அழுத்த வேண்டும்.
+let lastId = 0, activeId = 0;
+const details = () => ({ name: normName($('name').value), phone: normPhone($('phone').value), driverNo: normDriverNo($('driverNo').value) });
+async function save(attempt) {
   const fb = await within(import('./firebase-init.js'), 20000);
-  const data = { name, consentVersion: CONSENT_VERSION, createdAt: fb.serverTimestamp() };
-  if (driverNo) data.driverNo = driverNo;
-  try { await within(fb.setDoc(fb.doc(fb.db, 'waitlist', phone), data), 20000); }
-  catch (e) {
-    if (e.code !== 'permission-denied') throw e;
-    // மறுப்பு என்றால் அந்த எண் ஏற்கனவே பதிவில் உள்ளது: அதே "நன்றி". ஆனால் விதிகள் deploy ஆகாமலோ App Check தவறாகவோ
-    // இருந்தாலும் மறுப்புதான் வரும். அப்போது பதிவை இழந்துவிட்டு "நன்றி" சொல்லாமலிருக்க, வழி திறந்திருக்கிறதா என்று பார்க்கிறோம்.
-    await within(fb.getDoc(fb.doc(fb.db, 'open', 'waitlist')), 20000);
-  }
+  const data = { name: attempt.name, consentVersion: CONSENT_VERSION, createdAt: fb.serverTimestamp() };
+  if (attempt.driverNo) data.driverNo = attempt.driverNo;
+  const write = fb.setDoc(fb.doc(fb.db, 'waitlist', attempt.phone), data);
+  write.then(() => saved(attempt), () => {});      // உடனடி வெற்றிக்கும் தாமதமான வெற்றிக்கும் இதுவே ஒரே வழி
+  await within(write, 20000);
+}
+// Firebase சேமித்தது. திரையில் உள்ள மூன்று விபரங்களும் அந்த முயற்சியில் அனுப்பியவையாக இருந்தால் மட்டும் "நன்றி".
+function saved(attempt) {
+  const now = details();
+  if (!$('done').hidden || ['name', 'phone', 'driverNo'].some((k) => now[k] !== attempt[k])) return;
+  activeId = 0; busy = false; errKey = null; render();
+  $('form').reset(); $('form').hidden = true; $('done').hidden = false; $('done-title').focus();
 }
 $('form').addEventListener('submit', async (ev) => {
   ev.preventDefault();
   if (busy) return;
-  const name = normName($('name').value), phone = normPhone($('phone').value), driverNo = normDriverNo($('driverNo').value);
+  const { name, phone, driverNo } = details();
   const errs = [];
   if (!name) errs.push(['name', 'eName']);
   if (!phone) errs.push(['phone', 'ePhone']);
@@ -256,17 +277,14 @@ $('form').addEventListener('submit', async (ev) => {
   mark(errs);
   if (errs.length) return;                         // சம்மதம் இல்லாமல் எதுவும் அனுப்பப்படாது
   // மறைபெட்டி நிரம்பியிருந்தால் நிரலாக இருக்கலாம்: அனுப்பாதே. உலாவியே தவறாக நிரப்பியிருந்தால், இரண்டாம் முறை அழுத்தும்போது போகும்.
-  if ($('more').value) { $('more').value = ''; errKey = 'eOther'; render(); return; }
+  if ($('more').value) { $('more').value = ''; errKey = 'eSave'; render(); return; }
+  // இணையமே இல்லை: எதுவும் அனுப்பப்படவில்லை என்பது உறுதி
   if (!navigator.onLine) { errKey = 'eNet'; render(); return; }
-  busy = true; render();
-  try {
-    await save(name, phone, driverNo);
-    $('form').reset(); $('form').hidden = true; $('done').hidden = false; $('done-title').focus();
-  } catch (e) {
-    console.warn('waitlist', e.code || e.message);
-    errKey = !navigator.onLine || !e.code || /unavailable|unknown/.test(e.code) ? 'eNet' : 'eOther';      // e.code இல்லை: Firebase கோப்பே ஏறவில்லை
-  }
-  busy = false; render(); fitView();
+  const attempt = { id: ++lastId, name, phone, driverNo };
+  activeId = attempt.id; busy = true; render();
+  try { await save(attempt); } catch (e) { console.warn('waitlist', e.code || e.message); }
+  if (activeId !== attempt.id) return;             // "நன்றி" ஏற்கனவே காட்டியாயிற்று
+  activeId = 0; busy = false; errKey = 'eSave'; render(); fitView();
 });
 
 /* ===== தொடக்கம் ===== */
@@ -275,8 +293,9 @@ all('.lang button').forEach((b) => b.addEventListener('click', () => {
   try { localStorage.setItem(LANG_KEY, lang); } catch (e) {}
   render();
 }));
-// ஓட்டுநர் பகிரும் இணைப்பு: waitlist.html?tg=TG0001 என்றால் அவர் எண் தானாக நிரம்பும்
-$('driverNo').value = normDriverNo(new URLSearchParams(location.search).get('tg') || '') || '';
+// ஓட்டுநர் பகிரும் இணைப்பு: waitlist.html?d=1001 என்றால் அவர் எண் தானாக நிரம்பும்
+$('driverNo').placeholder = DRIVER_ID_START;
+$('driverNo').value = normDriverNo(new URLSearchParams(location.search).get('d') || '') || '';
 render(); fitView();
 import('./firebase-init.js').catch(() => {});      // முன்கூட்டியே ஏற்று: "பதிவு செய்" வேகமாக இருக்க
 </script>

@@ -5,7 +5,7 @@
 <!-- interactive-widget: Android-ல் விசைப்பலகை திறக்கும்போது பக்கத்தின் உயரம் குறையும் (பட்டியல் மறையாது) -->
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, interactive-widget=resizes-content">
 <meta name="theme-color" content="#00a651">
-<title>TRINCOGO</title>
+<title>EASTERNGO</title>
 <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css"
       integrity="sha256-p4NxAoJBhIIN+hmNHrzRCf9tD/miZyoHS5obTRR9BMY=" crossorigin="">
 <style>
@@ -221,7 +221,7 @@
   <!-- மேலே மிதப்பவை -->
   <div class="top" id="top">
     <header class="bar">
-      <h1>TRINCOGO</h1>
+      <h1>EASTERNGO</h1>
       <div class="lang" role="group" aria-label="Language">
         <button type="button" data-lang="ta" aria-label="தமிழ்" aria-pressed="true">த</button>
         <button type="button" data-lang="si" aria-label="සිංහල" aria-pressed="false">සි</button>
@@ -276,7 +276,7 @@
 <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"
         integrity="sha256-20nQCchB9co0qIjJZRGuk2/Z9VM+kNiyxNV1lvTlZBo=" crossorigin=""></script>
 <!-- கட்டண விலைகள் (FARE), தரகு (COMMISSION), calcFare, பிரபல இடங்கள்: ottunar.html-உடன் பகிரப்படும் கோப்பு -->
-<script src="trincogo-config.js"></script>
+<script src="trincogo-config.js?v=2"></script>
 <script>if (typeof PASSENGER_MODE !== 'undefined' && PASSENGER_MODE === 'waitlist') location.replace('waitlist.html');</script>
 <script>
   // =====================================================================
@@ -308,7 +308,7 @@
       credits: 'வரைபடத் தரவு © OpenStreetMap contributors · இடத் தேடல்: Nominatim · வழி: OSRM',
       searchingPlace: 'இடத்தைத் தேடுகிறோம்...',
       minChars: 'குறைந்தது 3 எழுத்துகள் உள்ளிடவும்.',
-      notFound: '"{q}" திருகோணமலை மாவட்டத்தில் கிடைக்கவில்லை. வேறு பெயரில் அல்லது ஆங்கிலத்தில் முயற்சிக்கவும்.',
+      notFound: '"{q}" {city} மாவட்டத்தில் கிடைக்கவில்லை. வேறு பெயரில் அல்லது ஆங்கிலத்தில் முயற்சிக்கவும்.',
       changed: 'மாற்றப்பட்டது: Enter அழுத்தி மீண்டும் தேடவும்.',
       offline: 'இணைய இணைப்பு இல்லை. இணைப்பைச் சரிபார்த்து மீண்டும் முயற்சிக்கவும்.',
       tooMany: 'அதிகமான கோரிக்கைகள் அனுப்பப்பட்டுள்ளன. சிறிது நேரம் கழித்து முயற்சிக்கவும்.',
@@ -332,8 +332,8 @@
       locUnavailable: 'உங்கள் இருப்பிடத்தைக் கண்டுபிடிக்க முடியவில்லை. ஏறும் இடத்தைக் கையால் தட்டச்சு செய்யவும்.',
       locTimeout: 'இருப்பிடம் கிடைக்க அதிக நேரம் எடுத்தது. மீண்டும் முயற்சிக்கவும் அல்லது கையால் தட்டச்சு செய்யவும்.',
       locUnsupported: 'இந்த உலாவியில் இருப்பிடச் சேவை இல்லை. ஏறும் இடத்தைக் கையால் தட்டச்சு செய்யவும்.',
-      outsideDistrict: 'உங்கள் இருப்பிடம் திருகோணமலை மாவட்டத்துக்கு வெளியே உள்ளது. TRINCOGO மாவட்டத்துக்குள் மட்டுமே இயங்கும். ஏறும் இடத்தைக் கையால் தட்டச்சு செய்யவும்.',
-      dragOutside: 'திருகோணமலை மாவட்டத்துக்குள் மட்டுமே புள்ளியை வைக்க முடியும்.',
+      outsideDistrict: 'உங்கள் இருப்பிடம் {city} மாவட்டத்துக்கு வெளியே உள்ளது. {brand} மாவட்டத்துக்குள் மட்டுமே இயங்கும். ஏறும் இடத்தைக் கையால் தட்டச்சு செய்யவும்.',
+      dragOutside: '{city} மாவட்டத்துக்குள் மட்டுமே புள்ளியை வைக்க முடியும்.',
       lowAccuracy: 'இருப்பிடம் துல்லியமாக இல்லாமல் இருக்கலாம். தேவையானால் பச்சைப் புள்ளியை இழுத்துச் சரிசெய்யவும்.',
       noAddress: 'இடத்தின் பெயரைப் பெற முடியவில்லை, ஆனால் வரைபடப் புள்ளி பயன்படுத்தப்படும்.',
       suggestSearching: 'மேலும் இடங்களைத் தேடுகிறோம்...',
@@ -360,7 +360,7 @@
       credits: 'සිතියම් දත්ත © OpenStreetMap contributors · ස්ථාන සෙවීම: Nominatim · මාර්ගය: OSRM',
       searchingPlace: 'ස්ථානය සොයමින්...',
       minChars: 'අවම වශයෙන් අකුරු 3ක් ඇතුළත් කරන්න.',
-      notFound: '"{q}" ත්‍රිකුණාමලය දිස්ත්‍රික්කයේ හමු නොවීය. වෙනත් නමකින් හෝ ඉංග්‍රීසියෙන් උත්සාහ කරන්න.',
+      notFound: '"{q}" {city} දිස්ත්‍රික්කයේ හමු නොවීය. වෙනත් නමකින් හෝ ඉංග්‍රීසියෙන් උත්සාහ කරන්න.',
       changed: 'වෙනස් විය: නැවත සෙවීමට Enter ඔබන්න.',
       offline: 'අන්තර්ජාල සම්බන්ධතාවයක් නැත. සම්බන්ධතාව පරීක්ෂා කර නැවත උත්සාහ කරන්න.',
       tooMany: 'ඉල්ලීම් වැඩිය. මඳ වේලාවකට පසු නැවත උත්සාහ කරන්න.',
@@ -384,8 +384,8 @@
       locUnavailable: 'ඔබගේ ස්ථානය සොයාගත නොහැකි විය. නගින ස්ථානය අතින් ටයිප් කරන්න.',
       locTimeout: 'ස්ථානය ලබා ගැනීමට වැඩි කාලයක් ගත විය. නැවත උත්සාහ කරන්න, නැතහොත් අතින් ටයිප් කරන්න.',
       locUnsupported: 'මෙම බ්‍රව්සරයේ ස්ථාන සේවාව නැත. නගින ස්ථානය අතින් ටයිප් කරන්න.',
-      outsideDistrict: 'ඔබගේ ස්ථානය ත්‍රිකුණාමලය දිස්ත්‍රික්කයෙන් පිටත ය. TRINCOGO ක්‍රියා කරන්නේ දිස්ත්‍රික්කය තුළ පමණි. නගින ස්ථානය අතින් ටයිප් කරන්න.',
-      dragOutside: 'ලක්ෂ්‍යය තැබිය හැක්කේ ත්‍රිකුණාමලය දිස්ත්‍රික්කය තුළ පමණි.',
+      outsideDistrict: 'ඔබගේ ස්ථානය {city} දිස්ත්‍රික්කයෙන් පිටත ය. {brand} ක්‍රියා කරන්නේ දිස්ත්‍රික්කය තුළ පමණි. නගින ස්ථානය අතින් ටයිප් කරන්න.',
+      dragOutside: 'ලක්ෂ්‍යය තැබිය හැක්කේ {city} දිස්ත්‍රික්කය තුළ පමණි.',
       lowAccuracy: 'ස්ථානය නිවැරදි නොවිය හැක. අවශ්‍ය නම් කොළ ලක්ෂ්‍යය ඇදගෙන ගොස් නිවැරදි කරන්න.',
       noAddress: 'ස්ථානයේ නම ලබා ගත නොහැකි විය, නමුත් සිතියම් ලක්ෂ්‍යය භාවිත කෙරේ.',
       suggestSearching: 'තවත් ස්ථාන සොයමින්...',
@@ -412,7 +412,7 @@
       credits: 'Map data © OpenStreetMap contributors · Search: Nominatim · Routing: OSRM',
       searchingPlace: 'Searching for the place...',
       minChars: 'Enter at least 3 characters.',
-      notFound: '"{q}" was not found in Trincomalee District. Try another name or spelling.',
+      notFound: '"{q}" was not found in {city} District. Try another name or spelling.',
       changed: 'Changed: press Enter to search again.',
       offline: 'No internet connection. Check your connection and try again.',
       tooMany: 'Too many requests. Please try again in a little while.',
@@ -436,8 +436,8 @@
       locUnavailable: 'Could not find your location. Please type your pickup location.',
       locTimeout: 'Finding your location took too long. Try again, or type your pickup location.',
       locUnsupported: 'Location is not available in this browser. Please type your pickup location.',
-      outsideDistrict: 'Your location is outside Trincomalee District. TRINCOGO only operates within the district. Please type your pickup location.',
-      dragOutside: 'The pin can only be placed inside Trincomalee District.',
+      outsideDistrict: 'Your location is outside {city} District. {brand} only operates within the district. Please type your pickup location.',
+      dragOutside: 'The pin can only be placed inside {city} District.',
       lowAccuracy: 'Your location may not be exact. Drag the green pin to correct it if needed.',
       noAddress: 'Could not get the place name, but the map pin will be used.',
       suggestSearching: 'Searching more places...',
@@ -445,6 +445,7 @@
       suggestNone: 'No suggestions. Try another name.'
     }
   };
+  fillNames(STRINGS);      // {brand}, {city}, {firstNo}: trincogo-config.js
 
   // போலி ஓட்டுநர்கள் — பெயர் ஒவ்வொரு மொழியிலும்
   var DRIVERS = [
@@ -474,8 +475,8 @@
   var REVERSE_URL = 'https://nominatim.openstreetmap.org/reverse';
   var LOW_ACCURACY_M = 300;                                       // இதைவிட அதிகப் பிழை இருந்தால் எச்சரிக்கை
   var OSRM_URL = 'https://router.project-osrm.org/route/v1/driving/';
-  var WEST = 80.70, NORTH = 9.10, EAST = 81.45, SOUTH = 7.95;   // திருகோணமலை மாவட்டப் பெட்டி
-  var TOWN = [8.5874, 81.2152];
+  var WEST = START_CITY.box.west, NORTH = START_CITY.box.north, EAST = START_CITY.box.east, SOUTH = START_CITY.box.south;   // மாவட்டப் பெட்டி (trincogo-config.js)
+  var TOWN = START_CITY.center;
   var MIN_GAP_MS = 1100;                                          // வினாடிக்கு ஒரு கோரிக்கைக்கும் குறைவு
 
   // ---------- உறுப்புகள் ----------
@@ -645,13 +646,14 @@
   }
 
   // ---------- இடத் தேடல் (Nominatim) ----------
-  function inTrincomalee(r) {
+  function inCity(r) {
     var lat = parseFloat(r.lat), lon = parseFloat(r.lon);
     if (!(lat >= SOUTH && lat <= NORTH && lon >= WEST && lon <= EAST)) return false;
     var a = r.address || {};
     var district = a.state_district || a.county || '';
     if (!district) return true;
-    return /trincomalee|திருகோணமலை|ත්‍රිකුණාමල/i.test(district);
+    district = district.toLowerCase();
+    return START_CITY.match.some(function (w) { return district.indexOf(w) !== -1; });
   }
 
   function geocode(query) {
@@ -667,7 +669,7 @@
       });
       return getJson(NOMINATIM_URL + '?' + params.toString());
     }).then(function (list) {
-      var hit = (list || []).filter(inTrincomalee)[0];
+      var hit = (list || []).filter(inCity)[0];
       var result = null;
       if (hit) {
         var lat = parseFloat(hit.lat), lon = parseFloat(hit.lon);
@@ -843,7 +845,7 @@
         // (வீட்டு இலக்கம் housenumber ஒருபோதும் பயன்படுத்தப்படுவதில்லை)
         var r = { lat: lat, lon: lon, category: pr.osm_key, type: pr.osm_value, name: pr.name,
                   address: { road: pr.street, suburb: pr.district || pr.locality, city: pr.city, state_district: pr.county } };
-        if (!inTrincomalee(r)) return;
+        if (!inCity(r)) return;
         // பெயர் உள்ள, ஆனால் பொது இடம் அல்லாதவை (வீடு, தனியார் அலுவலகம்...) பரிந்துரையில் வராது:
         // பெயரை மறைத்து தெருவை மட்டும் காட்டினால் பயணிக்குக் குழப்பமாக இருக்கும்
         if (pr.name && !isPublicPlace(r)) return;
@@ -1086,7 +1088,7 @@
     }).then(function (r) {
       var res;
       if (!r || r.error) res = { name: coordText(lat, lon), label: coordText(lat, lon) };
-      else if (!inTrincomalee({ lat: lat, lon: lon, address: r.address })) res = { outside: true };
+      else if (!inCity({ lat: lat, lon: lon, address: r.address })) res = { outside: true };
       else res = safeName(r, lat, lon);
       reverseCache[key] = res;
       return res;
@@ -1403,7 +1405,7 @@
     window.goatcounter = {
       no_events: true,                                   // சொடுக்குகள் கணக்கிடப்படாது
       path: function () { return location.pathname; },   // பாதை மட்டும்
-      title: function () { return 'TRINCOGO'; }          // நிலையான தலைப்பு
+      title: function () { return BRAND_NAME; }          // நிலையான தலைப்பு
     };
     var s = document.createElement('script');
     s.async = true;
