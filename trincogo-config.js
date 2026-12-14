@@ -40,12 +40,19 @@ var PASSENGER_MODE = 'demo';
 //  கவனம்: இந்த எண் எல்லோருக்கும் தெரியும்.
 var WHATSAPP_NUMBER = '94707635924';
 
+//  மேலே உள்ள எண்ணைத் திரையில் காட்ட: "070 763 5924". சம்மத வாசகத்தின் தொடர்பு வரி (register.html, waitlist.html) இதைப் பயன்படுத்துகிறது.
+//  எண் வெற்றாக இருந்தால் '' திரும்பும்; அப்போது அந்த வரி தெரியாது. \u00a0: எண் இரண்டு வரிகளாக உடையாமலிருக்க.
+function whatsappLocal() {
+  var m = String(WHATSAPP_NUMBER).replace(/\D/g, '').match(/^(?:94|0)?(7\d)(\d{3})(\d{4})$/);
+  return m ? '0' + m[1] + '\u00a0' + m[2] + '\u00a0' + m[3] : '';
+}
+
 // ---------- விண்ணப்பத்தை நிராகரிக்கும் காரணங்கள் ----------
 //  admin.html-இல் நிர்வாகி தெரிவு செய்வார்; register.html-இல் ஓட்டுநர் தன் மொழியில் படிப்பார்.
 //  வாசகங்களை மாற்றலாம். இடப்பக்கச் சொற்களை (photo, mismatch...) மாற்றக் கூடாது: firestore.rules-உம் அவற்றைச் சோதிக்கிறது.
 var REJECT_REASONS = {
   photo:    { ta: 'படம் தெளிவாக இல்லை', si: 'ඡායාරූපය පැහැදිලි නැත', en: 'A photo is not clear' },
-  mismatch: { ta: 'விவரங்களும் ஆவணங்களும் பொருந்தவில்லை', si: 'විස්තර සහ ලේඛන නොගැළපේ', en: 'The details do not match the documents' },
+  mismatch: { ta: 'விபரங்களும் ஆவணங்களும் பொருந்தவில்லை', si: 'විස්තර සහ ලේඛන නොගැළපේ', en: 'The details do not match the documents' },
   expired:  { ta: 'ஓர் ஆவணம் காலாவதியாகிவிட்டது', si: 'ලේඛනයක් කල් ඉකුත් වී ඇත', en: 'A document has expired' },
   plate:    { ta: 'வாகன எண் தெரியவில்லை அல்லது தவறு', si: 'වාහන අංකය නොපෙනේ හෝ වැරදියි', en: 'The vehicle number is not visible or is wrong' },
   document: { ta: 'தவறான ஆவணத்தின் படம்', si: 'වැරදි ලේඛනයක ඡායාරූපයකි', en: 'A photo shows the wrong document' },

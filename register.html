@@ -73,9 +73,9 @@
   }
   input:focus-visible, button:focus-visible, a:focus-visible { outline: 3px solid #ffb400; outline-offset: 2px; }
   .bad > input, .bad .choice { border-color: #d93a26; }
-  .choice { display: flex; align-items: flex-start; gap: 10px; padding: 5px 8px; cursor: pointer; border: 2px solid #8fb59f; border-radius: 14px; font-size: .8rem; font-weight: 500; line-height: 1.3; }
+  .choice { display: block; padding: 5px 8px; cursor: pointer; border: 2px solid #8fb59f; border-radius: 14px; font-size: .8rem; font-weight: 500; line-height: 1.3; }
   @media (min-height: 620px) { .choice { line-height: 1.45; } }
-  .choice input { width: 24px; height: 24px; flex: none; accent-color: #00a651; }
+  .choice input { float: left; width: 24px; height: 24px; margin: 1px 8px 0 0; accent-color: #00a651; }      /* நீண்ட சம்மத வாசகம் பெட்டிக்குக் கீழேயும் ஓடும்: சிறிய திரையில் இடம் */
   .choice:has(input:checked) { border-color: #00a651; background: #eaf8f0; }
   .warn { background: #fff4d6; border: 2px solid #e0a800; color: #5c3d00; border-radius: 12px; padding: 12px; font-size: 1rem; font-weight: 600; line-height: 1.45; }
 
@@ -109,6 +109,11 @@
   .row .k { font-size: .75rem; font-weight: 600; color: #4b5a52; }
   .row .v { font-size: .95rem; font-weight: 700; overflow-wrap: anywhere; }
   [data-s=review] { gap: 6px; margin: -4px 0; }
+  html.short [data-s=review] { gap: 3px; margin: -8px -5px; }
+  html.short [data-s=review] .row { min-height: 33px; line-height: 1.12; }
+  html.short .content:has(+ .err:not(:empty)) [data-s=review] .row { min-height: 30px; line-height: 1.05; padding: 0; }
+  html.short .err { margin-bottom: 4px; }
+  @media (max-width: 345px) { .content { padding: 10px 12px; } .rows { gap: 0 8px; } html.short [data-s=review] .row { min-height: 30px; line-height: 1.05; padding: 0; } .row .k { font-size: .7rem; } .err { margin: 0 12px 6px; font-size: .78rem; } }
   .content:has(+ .err:not(:empty)) [data-s=review] h2 { display: none; }     /* பிழைச் செய்திக்கு இடம் */
 
   .status { text-align: center; padding: 24px 14px; border-radius: 18px; border: 3px solid #e0a800; background: #fff9e8; display: flex; flex-direction: column; align-items: center; gap: 12px; }
@@ -225,7 +230,7 @@
       <section class="screen" data-s="review" hidden>
         <h2 data-i18n="reviewTitle"></h2>
         <div class="rows" id="rows"></div>
-        <div class="field" id="consent-box"><label class="choice"><input type="checkbox" id="consent" aria-describedby="err"><span data-i18n="consent"></span></label></div>
+        <div class="field" id="consent-box"><label class="choice"><input type="checkbox" id="consent" aria-describedby="err"><span id="consent-text"></span></label></div>
       </section>
 
       <section class="screen" data-s="status" hidden>
@@ -273,10 +278,11 @@ const STRINGS = {
     codeSent: '{phone} எண்ணுக்கு SMS அனுப்பினோம்', codeLabel: '6 இலக்கக் குறியீடு', verify: 'உறுதி செய்',
     resend: 'குறியீட்டை மீண்டும் அனுப்பு', resendIn: 'மீண்டும் அனுப்ப: {s} வினாடி', resendLater: 'சிறிது நேரம் கழித்து முயலுங்கள்',
     smsHint: 'SMS வர 1–2 நிமிடம் ஆகலாம். அது "CloudOTP" என்ற பெயரில் வரும். Messages-இல் OTP / Spam பகுதியையும், Truecaller-ஐயும் பாருங்கள்.',
-    whoTitle: 'உங்கள் விவரங்கள்', fullName: 'முழுப் பெயர் (அடையாள அட்டையில் உள்ளபடி)', nic: 'அடையாள அட்டை எண் (NIC)', signedIn: 'உள்நுழைந்த எண்: {phone}', logout: 'வேறு தொலைபேசி எண்ணைப் பயன்படுத்து',
+    whoTitle: 'உங்கள் விபரங்கள்', fullName: 'முழுப் பெயர் (அடையாள அட்டையில் உள்ளபடி)', nic: 'அடையாள அட்டை எண் (NIC)', signedIn: 'உள்நுழைந்த எண்: {phone}', logout: 'வேறு தொலைபேசி எண்ணைப் பயன்படுத்து',
     vehicleTitle: 'உங்கள் முச்சக்கர வண்டி', vehicle: 'வாகன எண்', vehicleHint: 'உதாரணம்: ABC-1234, 203-4567, 20-1234',
     datesTitle: 'இவை முடியும் திகதி', licenceExpiry: 'சாரதி அனுமதிப் பத்திரம்', revenueExpiry: 'வருமான அனுமதிப் பத்திரம்', insuranceExpiry: 'காப்புறுதி',
-    consent: 'நான் சம்மதிக்கிறேன்: என் விவரங்களும் படங்களும் ஓட்டுநரைச் சரிபார்க்க மட்டுமே பயன்படுத்தப்படும். படங்களை TRINCOGO நிர்வாகி மட்டுமே பார்ப்பார். முடிவு எடுத்த பின் அவை நீக்கப்படும். என் முகப் படமும் வாகனப் படமும் மட்டும் வைக்கப்படும். நான் அங்கீகரிக்கப்பட்டால், அவை பயணிகளுக்குக் காட்டப்படும்.',
+    consent: 'நான் சம்மதிக்கின்றேன்: என் விபரங்களும் படங்களும் ஓட்டுநரைச் சரிபார்க்க மட்டுமே பயன்படுத்தப்படும். படங்களை TRINCOGO நிர்வாகி மட்டுமே பார்ப்பார். முடிவு எடுத்த பின் அவை நீக்கப்படும். என் முகப் படமும் வாகனப் படமும் மட்டும் வைக்கப்படும். நான் அங்கீகரிக்கப்பட்டால், அவை பயணிகளுக்குக் காட்டப்படும்.',
+    consentContact: 'என் தகவல் பற்றிக் கேட்கவோ அதை நீக்கச் சொல்லவோ, நான் TRINCOGO-வை WhatsApp {phone}-இல் தொடர்புகொள்ளலாம்.',
     photosTitle: 'பெட்டியைத் தொட்டுப் படம் எடுங்கள்: {n}/9',
     selfie: 'உங்கள் முகம்', nic_front: 'அடையாள அட்டை: முன்', nic_back: 'அடையாள அட்டை: பின்', licence_front: 'சாரதி அனுமதி: முன்', licence_back: 'சாரதி அனுமதி: பின்',
     cr: 'வாகனப் பதிவு (CR)', revenue_licence: 'வருமான அனுமதி', insurance: 'காப்புறுதி', vehicle_front: 'வாகனம்: முன்',
@@ -285,7 +291,7 @@ const STRINGS = {
     photoBad: 'படம் சரியில்லை. சிவப்புப் பெட்டியைத் தொட்டு வேறு படம் எடுங்கள்.', uploadFail: 'படம் போகவில்லை. சிவப்புப் பெட்டியைத் தொடுங்கள்.',
     reviewTitle: 'மாற்ற, அதைத் தொடுங்கள்', submit: 'அனுப்பு',
     rPhone: 'தொலைபேசி', rName: 'பெயர்', rNic: 'NIC', rVehicle: 'வாகன எண்', rLicence: 'சாரதி அனுமதி', rRevenue: 'வருமான அனுமதி', rInsurance: 'காப்புறுதி',
-    pending: 'உங்கள் விண்ணப்பம் பரிசீலனையில் உள்ளது', pendingSub: 'TRINCOGO உங்கள் விவரங்களைச் சரிபார்க்கிறது. முடிவை அறிய இந்தப் பக்கத்தை மீண்டும் திறந்து பாருங்கள்.',
+    pending: 'உங்கள் விண்ணப்பம் பரிசீலனையில் உள்ளது', pendingSub: 'TRINCOGO உங்கள் விபரங்களைச் சரிபார்க்கிறது. முடிவை அறிய இந்தப் பக்கத்தை மீண்டும் திறந்து பாருங்கள்.',
     approved: 'உங்கள் விண்ணப்பம் ஏற்கப்பட்டது', approvedSub: 'TRINCOGO-க்கு வரவேற்கிறோம்!', rejected: 'உங்கள் விண்ணப்பம் ஏற்கப்படவில்லை', rejectedSub: 'இவற்றைச் சரிசெய்து மீண்டும் விண்ணப்பிக்கலாம்.', rejectedWait: 'சிறிது நேரத்தில் மீண்டும் விண்ணப்பிக்கலாம்.',
     driverNo: 'உங்கள் ஓட்டுநர் எண்', applyAgain: 'மீண்டும் விண்ணப்பி', whatsapp: 'WhatsApp-இல் கேளுங்கள்', refresh: 'நிலையை மீண்டும் பார்',
     ePhone: 'சரியான இலங்கைக் கைபேசி எண்ணை எழுதுங்கள். உதாரணம்: 077 123 4567', eCode6: '6 இலக்கக் குறியீட்டை எழுதுங்கள்.', eCodeWrong: 'குறியீடு தவறு. SMS-ஐப் பார்த்து மீண்டும் எழுதுங்கள்.', eCodeOld: 'குறியீட்டின் நேரம் முடிந்தது. புதிய குறியீடு பெறுங்கள்.',
@@ -294,7 +300,7 @@ const STRINGS = {
     eName: 'உங்கள் முழுப் பெயரை எழுதுங்கள்.', eNic: 'NIC எண் தவறு. 9 இலக்கம் + V அல்லது X, அல்லது 12 இலக்கம்.', eVehicle: 'வாகன எண் தவறு. உதாரணத்தைப் பாருங்கள்.', eDate: 'திகதியைத் தெரிவு செய்யுங்கள்.', eExpired: 'காலாவதியாகிவிட்டது. புதுப்பித்த பிறகு பதிவு செய்யுங்கள்.',
     eConsent: 'சம்மதப் பெட்டியைத் தொடுங்கள்.',
     eNicUsed: 'இந்த NIC ஏற்கனவே பதிவில் உள்ளது. WhatsApp-இல் கேளுங்கள்.', eVehicleUsed: 'இந்த வாகன எண் ஏற்கனவே பதிவில் உள்ளது. WhatsApp-இல் கேளுங்கள்.',
-    eRefused: 'NIC / வாகன எண் ஏற்கனவே பதிவில் உள்ளது. WhatsApp-இல் கேளுங்கள்.'
+    eRefused: 'ஏற்கப்படவில்லை. இந்தத் தொலைபேசி, NIC அல்லது வாகன எண் ஏற்கனவே பதிவில் இருக்கலாம். WhatsApp-இல் கேளுங்கள்.'
   },
   si: {
     title: 'රියදුරු ලියාපදිංචිය', loading: 'පූරණය වෙමින්...', tryAgain: 'නැවත උත්සාහ කරන්න', home: 'මුල් පිටුව',
@@ -308,6 +314,7 @@ const STRINGS = {
     vehicleTitle: 'ඔබේ ත්‍රීවීලරය', vehicle: 'වාහන අංකය', vehicleHint: 'උදා: ABC-1234, 203-4567, 20-1234',
     datesTitle: 'මේවා කල් ඉකුත් වන දිනය', licenceExpiry: 'රියදුරු බලපත්‍රය', revenueExpiry: 'ආදායම් බලපත්‍රය', insuranceExpiry: 'රක්ෂණය',
     consent: 'මම එකඟ වෙමි: මගේ විස්තර සහ ඡායාරූප භාවිත කරන්නේ රියදුරු තහවුරු කිරීමට පමණි. ඡායාරූප බලන්නේ TRINCOGO පරිපාලක පමණි. තීරණය ගත් පසු ඒවා මකා දමනු ලැබේ. මගේ මුහුණේ ඡායාරූපය සහ වාහනයේ ඡායාරූපය පමණක් තබා ගනු ලැබේ. මා අනුමත වුවහොත්, ඒවා මගීන්ට පෙන්වනු ලැබේ.',
+    consentContact: 'මගේ තොරතුරු ගැන විමසීමට හෝ ඒවා මකා දමන ලෙස ඉල්ලීමට, මට WhatsApp {phone} හරහා TRINCOGO ඇමතිය හැක.',
     photosTitle: 'කොටුව ස්පර්ශ කර ඡායාරූප ගන්න: {n}/9',
     selfie: 'ඔබේ මුහුණ', nic_front: 'හැඳුනුම්පත: ඉදිරිපස', nic_back: 'හැඳුනුම්පත: පසුපස', licence_front: 'රියදුරු බලපත්‍රය: ඉදිරිපස', licence_back: 'රියදුරු බලපත්‍රය: පසුපස',
     cr: 'වාහන ලියාපදිංචිය (CR)', revenue_licence: 'ආදායම් බලපත්‍රය', insurance: 'රක්ෂණ සහතිකය', vehicle_front: 'වාහනය: ඉදිරිපස',
@@ -339,6 +346,7 @@ const STRINGS = {
     vehicleTitle: 'Your three-wheeler', vehicle: 'Vehicle number', vehicleHint: 'Examples: ABC-1234, 203-4567, 20-1234',
     datesTitle: 'When do these expire?', licenceExpiry: 'Driving licence', revenueExpiry: 'Revenue licence', insuranceExpiry: 'Insurance',
     consent: 'I agree: my details and photos will be used only to verify me as a driver. Only the TRINCOGO administrator will see the photos. They will be deleted after the decision. Only my face photo and vehicle photo will be kept. If I am approved, they will be shown to passengers.',
+    consentContact: 'I can contact TRINCOGO on WhatsApp {phone} to ask about my information or to have it deleted.',
     photosTitle: 'Tap a box to add a photo: {n}/9',
     selfie: 'Your face', nic_front: 'NIC: front', nic_back: 'NIC: back', licence_front: 'Driving licence: front', licence_back: 'Driving licence: back',
     cr: 'Vehicle CR book', revenue_licence: 'Revenue licence', insurance: 'Insurance certificate', vehicle_front: 'Vehicle: front',
@@ -362,7 +370,7 @@ const STRINGS = {
 const ITEMS = ['selfie', 'nic_front', 'nic_back', 'licence_front', 'licence_back', 'cr', 'revenue_licence', 'insurance', 'vehicle_front'];
 const DATES = ['licenceExpiry', 'revenueExpiry', 'insuranceExpiry'];
 const ORDER = ['who', 'vehicle', 'dates', 'photos', 'review'];      // உள்நுழைந்த பிறகு: படி 2 முதல் 6 வரை
-const CONSENT_VERSION = 2;      // சம்மத வாசகத்தின் பொருளை மாற்றினால் இதைக் கூட்டவும்
+const CONSENT_VERSION = 3;      // சம்மத வாசகத்தின் பொருளை மாற்றினால் இதைக் கூட்டவும்
 
 const $ = (id) => document.getElementById(id);
 const all = (s) => [...document.querySelectorAll(s)];
@@ -413,6 +421,7 @@ function loadPhotos() {
 // trincogo-config.js-இல் உள்ள எண்: 0771234567, +94 77 123 4567 இரண்டும் சரி
 const waNumber = String(typeof WHATSAPP_NUMBER === 'undefined' ? '' : WHATSAPP_NUMBER).replace(/\D/g, '').replace(/^0+/, '').replace(/^(?=7\d{8}$)/, '94');
 all('.wa').forEach((a) => { a.href = waNumber ? 'https://wa.me/' + waNumber : '#'; });
+const contactPhone = typeof whatsappLocal === 'function' ? whatsappLocal() : '';      // வெற்றாக இருந்தால் சம்மதத்தில் தொடர்பு வரி வராது
 const photosDone = () => ITEMS.filter((k) => photos[k].state === 'ok').length;
 
 const draftKey = () => 'trincogo.reg.' + user.uid;
@@ -466,6 +475,7 @@ function render() {
   all('[data-i18n]').forEach((el) => { el.textContent = t(el.dataset.i18n); });
   all('.lang button').forEach((b) => b.setAttribute('aria-pressed', String(b.dataset.lang === lang)));
   $('problem-text').textContent = t(problemKey);
+  $('consent-text').textContent = t('consent') + (contactPhone ? ' ' + t('consentContact', { phone: contactPhone }) : '');
   $('code-sent').textContent = t('codeSent', { phone: sentPhone });
   all('.signed').forEach((p) => { p.textContent = user && user.phoneNumber ? t('signedIn', { phone: maskPhone(user.phoneNumber) }) : ''; });
 

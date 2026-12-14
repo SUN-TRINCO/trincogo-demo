@@ -30,7 +30,7 @@ function application(p, over = {}) {
   return {
     phone: p.phone, fullName: 'Test Driver', nic: p.nic, nicKey: p.nicKey, plate: p.plate, plateDisplay: p.plate,
     licenceExpiry: days(100), revenueExpiry: days(200), insuranceExpiry: days(300),
-    consentVersion: 2, docs: ITEMS, status: 'pending', createdAt: serverTimestamp(), ...over
+    consentVersion: 3, docs: ITEMS, status: 'pending', createdAt: serverTimestamp(), ...over
   };
 }
 // register.html செய்வது போலவே: 4 ஆவணங்கள் ஒரே தொகுப்பில். skip: விட வேண்டிய ஆவணங்கள்
@@ -46,6 +46,10 @@ function apply(p, { over = {}, skip = [], lockUid = p.uid, lockExtra = {}, db = 
 test('விண்ணப்பம்: 4 ஆவணங்களும் சரியாக இருந்தால் அனுமதி', async () => {
   await assertSucceeds(apply(A));
   await assertSucceeds(apply(B));
+});
+
+test('விண்ணப்பம்: பழைய பக்கத்தைத் திறந்து வைத்திருந்தவரின் சம்மதம் 2-உம் ஏற்கப்படும்', async () => {
+  await assertSucceeds(apply(A, { over: { consentVersion: 2 } }));
 });
 
 test('விண்ணப்பம்: பழைய எண் வாகனங்களும் மாகாணக் குறியும் அனுமதி', async () => {
@@ -404,7 +408,7 @@ test('தெரியாத ஆவணங்கள்: உள்நுழைந�
 // ---------- பயணிகள் காத்திருப்புப் பட்டியல் ----------
 const P1 = '+94771234567';
 const guestDb = () => env.unauthenticatedContext().firestore();
-const waiting = (over = {}) => ({ name: 'குமார்', consentVersion: 1, createdAt: serverTimestamp(), ...over });
+const waiting = (over = {}) => ({ name: 'குமார்', consentVersion: 2, createdAt: serverTimestamp(), ...over });
 const join = (over, phone = P1, db = guestDb()) => setDoc(doc(db, 'waitlist', phone), waiting(over));
 
 test('காத்திருப்பு: உள்நுழையாமலே சேரலாம், TG எண்ணுடனும் இல்லாமலும்', async () => {
@@ -412,6 +416,7 @@ test('காத்திருப்பு: உள்நுழையாமலே
   await assertSucceeds(join({ driverNo: 'TG0001', name: 'සුනිල් පෙරේරා' }, '+94701234567'));
   await assertSucceeds(join({ driverNo: 'TG10000', name: "M.K. O'Neil S/O Siva-Raj" }, '+94781234567'));
   await assertSucceeds(join({ name: 'அ'.repeat(60) }, '+94751234567'));
+  await assertSucceeds(join({ consentVersion: 1 }, '+94721234567'));      // பழைய பக்கத்தைத் திறந்து வைத்திருந்தவர்
   await assertSucceeds(join({}, '+94761234567', dbOf(A)));      // அதே கைபேசியில் ஓட்டுநராக உள்நுழைந்திருந்தாலும்
 });
 
@@ -460,7 +465,7 @@ test('காத்திருப்பு: படிக்க, மாற்ற,
   await assertSucceeds(getDocs(collection(adminDb(), 'waitlist')));
   await assertSucceeds(updateDoc(mine, { name: 'திருத்தம்', driverNo: 'TG0002' }));
   await assertFails(updateDoc(mine, { name: '' }));
-  await assertFails(updateDoc(mine, { consentVersion: 2 }));
+  await assertFails(updateDoc(mine, { consentVersion: 3 }));
   await assertFails(updateDoc(mine, { createdAt: serverTimestamp() }));
   await assertFails(updateDoc(mine, { note: 'x' }));
   await assertSucceeds(deleteDoc(mine));
