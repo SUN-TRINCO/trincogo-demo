@@ -247,6 +247,16 @@ test('நிர்வாகி: எல்லா விண்ணப்பங்�
   if (mine.driverNo !== '1001' || mine.status !== 'approved') throw new Error('1001 வர வேண்டும்');
 });
 
+test('ஓட்டுநர் பக்கம் (ottunar.html): அங்கீகரிக்கப்பட்டவர் தன் விபரத்தை மட்டும் படிக்கலாம்; நிலையையும் எண்ணையும் தானே மாற்ற முடியாது', async () => {
+  await assertSucceeds(apply(A)); await assertSucceeds(apply(B)); const db = await admin(), my = dbOf(A), me = doc(my, 'drivers', A.uid);
+  for (const over of [{ status: 'approved' }, { driverNo: '1001' }, { status: 'approved', driverNo: '1001', decidedAt: serverTimestamp() }]) await assertFails(updateDoc(me, over));
+  await assertSucceeds(approve(db, A.uid, 1001));
+  await assertSucceeds(getDoc(me)); await assertSucceeds(getDoc(doc(my, 'rejections', A.uid)));
+  for (const path of ['drivers/' + B.uid, 'rejections/' + B.uid, 'numbers/1001', 'counters/drivers']) await assertFails(getDoc(doc(my, path)));
+  for (const over of [{ status: 'pending' }, { driverNo: '1002' }, { fullName: 'New Name' }, { plateDisplay: 'XYZ-9999' }]) await assertFails(updateDoc(me, over));
+  await assertFails(deleteDoc(me)); await assertFails(getDocs(collection(my, 'drivers')));
+});
+
 test('ஓட்டுநர் எண்: ஒரே எண் இருவருக்கு, தாண்டிய எண், பழைய எண், தவறான வடிவம் எல்லாம் மறுப்பு', async () => {
   await assertSucceeds(apply(A)); await assertSucceeds(apply(B)); const db = await admin();
   for (const n of [0, 1, 2, 999, 1000, 1002, 10000]) await assert(assertFails(approve(db, A.uid, n)), 'முதல் எண் ' + n);

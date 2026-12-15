@@ -174,6 +174,17 @@
     <div class="content" id="content">
       <section class="screen" data-s="loading"><p class="hint" role="status" data-i18n="loading"></p></section>
 
+      <section class="screen" data-s="logoutFailed" hidden>
+        <h2 role="alert" data-i18n="logoutFailed"></h2><p class="hint" id="logout-failed-sub"></p>
+        <button type="button" class="primary" id="logout-retry" data-i18n="tryAgain"></button>
+      </section>
+
+      <section class="screen" data-s="storage" hidden>
+        <h2 role="alert" data-i18n="storage"></h2><p class="hint" data-i18n="storageSub"></p>
+        <button type="button" class="primary" id="storage-retry" data-i18n="tryAgain"></button>
+        <button type="button" class="link logout" id="storage-other" data-i18n="logout"></button>
+      </section>
+
       <section class="screen" data-s="problem" hidden>
         <p class="warn" role="alert" id="problem-text"></p>
         <button type="button" class="primary" id="retry" data-i18n="tryAgain"></button>
@@ -270,13 +281,29 @@
 <input type="file" accept="image/*" id="f-gal" hidden>
 <div id="recaptcha-box"></div>
 
+<!-- trincogo-config.js ஏறாவிட்டால் மட்டும்: மொழி தெரியாது, அதனால் மூன்றிலும். கீழே உள்ள CONFIG_OK பார்க்கவும். -->
+<div id="config-error" role="alert" hidden style="position:fixed;inset:0;z-index:9999;overflow:auto;background:#fff;color:#111a15;padding:28px 20px;text-align:center;font-size:18px;line-height:1.5">
+  <p style="font-size:24px;font-weight:800;color:#00703a;margin-bottom:16px">EASTERNGO</p>
+  <p lang="ta">பக்கம் முழுமையாக ஏறவில்லை. இணைய இணைப்பைப் பார்த்து மீண்டும் முயலுங்கள்.</p>
+  <p lang="si" style="margin-top:14px">පිටුව සම්පූර්ණයෙන් පූරණය නොවීය. අන්තර්ජාල සම්බන්ධතාව පරීක්ෂා කර නැවත උත්සාහ කරන්න.</p>
+  <p lang="en" style="margin-top:14px">The page did not load fully. Check your internet connection and try again.</p>
+  <button type="button" onclick="location.reload()" style="margin-top:22px;width:100%;max-width:420px;min-height:64px;padding:8px 12px;border:0;border-radius:16px;background:#00a651;color:#fff;font-size:18px;font-weight:800;line-height:1.35">மீண்டும் முயற்சி<br>නැවත උත්සාහ කරන්න · Try again</button>
+</div>
 <!-- இந்தப் பக்கத்தில் தனிப்பட்ட விவரங்கள் இருப்பதால் GoatCounter போன்ற வெளி ஸ்கிரிப்ட் எதையும் சேர்க்க வேண்டாம். -->
 <script src="trincogo-config.js?v=2"></script>
+<script>
+  // config முழுமையாக ஏறியதா? இல்லையென்றால் பிழைத் திரை மட்டும்; Firebase உட்பட எதுவும் தொடங்காது.
+  // DRIVER_MODE மட்டும் இல்லாவிட்டால் பிழை அல்ல: அது பழைய கோப்பு, மாதிரிப் பக்கமாகவே இயங்கும்.
+  var CONFIG_OK = typeof BRAND_NAME === 'string' && typeof DRIVER_ID_START === 'number' && typeof START_CITY === 'object' && typeof fillNames === 'function'
+    && typeof applyCaseSetting === 'function' && typeof whatsappLocal === 'function' && typeof REJECT_REASONS === 'object';
+  if (!CONFIG_OK) document.getElementById('config-error').hidden = false;
+</script>
 <script type="module">
+if (!CONFIG_OK) throw new Error('trincogo-config.js');      // பக்கம் இங்கேயே நிற்கும்
 /* ===== மொழிபெயர்ப்புகள் (எல்லாம் இங்கே ஒரே இடத்தில்) ===== */
 const STRINGS = {
   ta: {
-    title: 'ஓட்டுநர் பதிவு', loading: 'ஏற்றுகிறது...', tryAgain: 'மீண்டும் முயற்சி', home: 'முகப்புப் பக்கம்',
+    title: 'ஓட்டுநர் பதிவு', storage: 'உங்கள் உலாவி சேமிப்பைத் தடுக்கிறது', storageSub: 'சாதாரண உலாவிப் பக்கத்தில் திறக்கவும்.', logoutFailedStorage: 'உலாவியின் சேமிப்புத் தடையை நீக்கிய பிறகு மீண்டும் வெளியேறுங்கள். அதுவரை இந்தப் பக்கத்தை மூட வேண்டாம். உங்கள் விபரங்கள் மறைக்கப்பட்டுள்ளன.', logoutFailed: 'வெளியேற முடியவில்லை', logoutFailedSub: 'மீண்டும் முயலுங்கள். உங்கள் விபரங்கள் மறைக்கப்பட்டுள்ளன.', loading: 'ஏற்றுகிறது...', tryAgain: 'மீண்டும் முயற்சி', home: 'முகப்புப் பக்கம்',
     step: 'படி {n}/6', next: 'அடுத்து', back: 'பின்', wait: 'காத்திருங்கள்...',
     phoneTitle: 'உங்கள் தொலைபேசி எண்', phoneLabel: 'கைபேசி எண்', sendCode: 'குறியீடு அனுப்பு',
     phoneHint: 'SMS மூலம் 6 இலக்கக் குறியீடு வரும். இந்தக் கைபேசியில் ஒருமுறை மட்டும் போதும்.',
@@ -308,7 +335,7 @@ const STRINGS = {
     eRefused: 'ஏற்கப்படவில்லை. இந்தத் தொலைபேசி, NIC அல்லது வாகன எண் ஏற்கனவே பதிவில் இருக்கலாம். WhatsApp-இல் கேளுங்கள்.'
   },
   si: {
-    title: 'රියදුරු ලියාපදිංචිය', loading: 'පූරණය වෙමින්...', tryAgain: 'නැවත උත්සාහ කරන්න', home: 'මුල් පිටුව',
+    title: 'රියදුරු ලියාපදිංචිය', storage: 'ඔබේ බ්‍රව්සරය දත්ත සුරැකීම අවහිර කරයි', storageSub: 'සාමාන්‍ය බ්‍රව්සර පිටුවක විවෘත කරන්න.', logoutFailedStorage: 'බ්‍රව්සරයේ දත්ත සුරැකීමේ අවහිරය ඉවත් කළ පසු නැවත ඉවත් වන්න. එතෙක් මෙම පිටුව වසන්න එපා. ඔබේ විස්තර සඟවා ඇත.', logoutFailed: 'ඉවත් වීමට නොහැකි විය', logoutFailedSub: 'නැවත උත්සාහ කරන්න. ඔබේ විස්තර සඟවා ඇත.', loading: 'පූරණය වෙමින්...', tryAgain: 'නැවත උත්සාහ කරන්න', home: 'මුල් පිටුව',
     step: 'පියවර {n}/6', next: 'ඊළඟ', back: 'ආපසු', wait: 'රැඳී සිටින්න...',
     phoneTitle: 'ඔබේ දුරකථන අංකය', phoneLabel: 'ජංගම දුරකථන අංකය', sendCode: 'කේතය යවන්න',
     phoneHint: 'SMS මගින් ඉලක්කම් 6ක කේතයක් ලැබේ. මෙම දුරකථනයෙන් එක් වරක් පමණක් ප්‍රමාණවත්.',
@@ -340,7 +367,7 @@ const STRINGS = {
     eRefused: 'භාර ගත්තේ නැත. මෙම දුරකථන, NIC හෝ වාහන අංකය දැනටමත් ලියාපදිංචි වී තිබිය හැක. WhatsApp හරහා අසන්න.'
   },
   en: {
-    title: 'Driver registration', loading: 'Loading...', tryAgain: 'Try again', home: 'Home page',
+    title: 'Driver registration', storage: 'Your browser is blocking storage', storageSub: 'Open this page in a normal browser window.', logoutFailedStorage: 'Unblock storage in your browser, then log out again. Do not close this page until then. Your details are hidden.', logoutFailed: 'Could not log out', logoutFailedSub: 'Please try again. Your details are hidden.', loading: 'Loading...', tryAgain: 'Try again', home: 'Home page',
     step: 'Step {n}/6', next: 'Next', back: 'Back', wait: 'Please wait...',
     phoneTitle: 'Your phone number', phoneLabel: 'Mobile number', sendCode: 'Send code',
     phoneHint: 'We will send a 6-digit code by SMS. You need it only once on this phone.',
@@ -381,6 +408,7 @@ const CONSENT_VERSION = 4;      // சம்மத வாசகத்தின�
 const $ = (id) => document.getElementById(id);
 const all = (s) => [...document.querySelectorAll(s)];
 const LANG_KEY = 'trincogo.lang';
+const fromDriver = new URLSearchParams(location.search).get('from') === 'driver';      // ottunar.html-இன் "உள்நுழை" வழியாக வந்தவர்
 let lang = 'ta';
 try { const l = localStorage.getItem(LANG_KEY); if (STRINGS[l]) lang = l; } catch (e) {}
 const t = (k, v) => STRINGS[lang][k].replace(/\{(\w+)\}/g, (_, n) => v[n]);
@@ -411,6 +439,7 @@ const today = () => new Date(Date.now() + 330 * 60000).toISOString().slice(0, 10
 
 /* ===== நிலை ===== */
 let fb = null, user = null, cur = 'loading', status = null, sentPhone = '', resendTimer = null;
+let guard = null;                                   // logout-guard.js
 let busy = false, errText = null, problemKey = 'eOther', fromReview = false, sheetItem = null;
 let decision = {};              // முடிவு: { driverNo } அல்லது { reasons, again, ... }
 let draft = {};                 // பாதியில் நின்ற விவரங்கள்: கேமரா திறக்கும்போது பக்கம் மூடினாலும் இழக்காது
@@ -481,12 +510,13 @@ function render() {
   all('[data-i18n]').forEach((el) => { el.textContent = t(el.dataset.i18n); });
   all('.lang button').forEach((b) => b.setAttribute('aria-pressed', String(b.dataset.lang === lang)));
   $('problem-text').textContent = t(problemKey);
+  $('logout-failed-sub').textContent = t(!guard || guard.safe() ? 'logoutFailedSub' : 'logoutFailedStorage');
   $('consent-text').textContent = t('consent') + (contactPhone ? ' ' + t('consentContact', { phone: contactPhone }) : '');
   $('code-sent').textContent = t('codeSent', { phone: sentPhone });
   all('.signed').forEach((p) => { p.textContent = user && user.phoneNumber ? t('signedIn', { phone: maskPhone(user.phoneNumber) }) : ''; });
 
   const step = cur === 'phone' || cur === 'code' ? 1 : ORDER.indexOf(cur) + 2, inSteps = step > 1 || cur === 'phone' || cur === 'code';
-  $('progress').hidden = !inSteps; $('nav').hidden = !inSteps;
+  $('progress').hidden = !inSteps || (fromDriver && step === 1); $('nav').hidden = !inSteps;
   $('step-text').textContent = t('step', { n: step }); $('step-bar').style.width = (step / 6 * 100) + '%';
   $('back').hidden = cur === 'who' && !fromReview;        // உள்நுழைந்த பிறகு தொலைபேசிப் படிக்குத் திரும்பத் தேவையில்லை
   $('back').disabled = busy;
@@ -569,7 +599,7 @@ function go(to) {
 function goBack() {
   if (busy) return;
   const to = backTo();
-  if (cur === 'phone') { location.href = 'index.html'; return; }
+  if (cur === 'phone') { location.href = fromDriver ? 'ottunar.html' : 'index.html'; return; }
   if (!to) return;
   if (to === 'phone') show('phone'); else go(to);
 }
@@ -691,20 +721,25 @@ async function verifyCode() {
 
 /* ===== உள்நுழைந்த பிறகு எந்தத் திரை ===== */
 async function route() {
+  if (blocked()) return;
   show('loading');
   const me = user;
-  let snap, old = null;
+  let snap, old = null, ended = false;
   try {
     snap = await fb.getDoc(fb.doc(fb.db, 'drivers', me.uid));
     if (!snap.exists()) old = await fb.getDoc(fb.doc(fb.db, 'rejections', me.uid));      // முன்பு நிராகரிக்கப்பட்டவரா?
+    ended = await guard.ended(me);                  // இந்த உள்நுழைவு ஏற்கனவே வெளியேறச் சொல்லப்பட்டதா?
   }
-  catch (e) { console.warn('status', e.code); if (user === me) problem(errKey(e)); return; }
-  if (user !== me) return;
+  catch (e) { console.warn('status', e.code); if (user === me && !leaving && !guard.pending()) problem(errKey(e)); return; }
+  if (user !== me || leaving || guard.pending()) return;             // வெளியேறும்போது வரும் பழைய பதில்
+  if (blocked()) return;
+  if (ended) { leave(false); return; }
   if (snap.exists()) {
     dropDraft();
     decision = { driverNo: snap.data().driverNo, reasons: snap.data().reasons };
     const s = snap.data().status;
     status = ['pending', 'approved', 'rejected'].includes(s) ? s : 'pending';
+    if (fromDriver && status === 'approved') { location.replace('ottunar.html'); return; }      // உள்நுழையத்தான் வந்தார்
     show('status'); return;
   }
   status = null; loadDraft();
@@ -718,10 +753,11 @@ async function route() {
 }
 function onUser(u) {
   if (leaving) return;                              // வெளியேறிக்கொண்டிருக்கிறது: பக்கம் மீண்டும் ஏறப் போகிறது
-  if (u && outTries() && outTries() < 3) { leave(); return; }        // ஏற்றிய பிறகும் வெளியேறுதல் முடியவில்லை: மீண்டும் முயல்
-  setOut(0);
+  if (u && guard.pending()) { leave(false); return; }                // வெளியேற்றம் இன்னும் உறுதியாகவில்லை: விபரங்களைக் காட்டாமல் மீண்டும் முயல்
+  if (!u) guard.clear();                                             // Firebase உறுதிப்படுத்தியது: யாரும் உள்நுழைந்திருக்கவில்லை
   if (u && user && u.uid === user.uid) return;
   user = u; status = null; fromReview = false;
+  if (blocked()) return;                                             // SMS அனுப்பும் முன்பே: இந்த உலாவியில் உள்நுழைவு பாதுகாப்பாக இயங்காது
   if (u) { route(); return; }
   ITEMS.forEach((k) => {
     const old = photos[k]; photos[k] = { state: 'empty', pct: 0, run: old.run + 1 };
@@ -732,22 +768,51 @@ function onUser(u) {
 }
 /* ===== வெளியேறுதல் ("வேறு தொலைபேசி எண்ணைப் பயன்படுத்து") =====
    Firebase-இன் onAuthStateChanged-ஐ நம்பியிருப்பதில்லை: Samsung Internet-இல் வெளியேறிய பிறகும் திரை மாறவில்லை.
-   அதனால் எல்லா உலாவிகளிலும் பக்கத்தையே மீண்டும் ஏற்றுகிறோம்; அது படி 1-இல் தொடங்கும். */
+   அதனால் எல்லா உலாவிகளிலும் பக்கத்தையே மீண்டும் ஏற்றுகிறோம்; அது படி 1-இல் தொடங்கும்.
+   உறுதியாகும் வரை விபரங்களை மறைப்பது, 3 முயற்சிகள், எல்லா Tab-களுக்கும் பொதுவான அடையாளம்: logout-guard.js (ottunar.html-உம் அதையே பயன்படுத்துகிறது). */
 let leaving = false;
-const OUT_KEY = 'trincogo.out';                     // எத்தனை முறை முயன்றோம் (இந்தத் தாவலில் மட்டும்)
-function outTries() { try { return +sessionStorage.getItem(OUT_KEY) || 0; } catch (e) { return 0; } }
-function setOut(n) { try { if (n) sessionStorage.setItem(OUT_KEY, n); else sessionStorage.removeItem(OUT_KEY); } catch (e) {} }
-async function leave() {
-  leaving = true; setOut(outTries() + 1); show('loading');
-  // பதில் வராவிட்டாலும் 2 வினாடிக்கு மேல் காத்திருக்காது
-  await Promise.race([fb.signOut(fb.auth).catch((e) => console.warn('logout', e.code)), new Promise((r) => setTimeout(r, 2000))]);
-  $('form').reset(); $('rows').replaceChildren();   // மீண்டும் ஏற்றும்போது உலாவி பழைய விவரங்களைப் பெட்டிகளில் நிரப்பாமலிருக்க
-  if (navigator.onLine) { location.reload(); return; }
-  leaving = false; onUser(null);                    // இணையம் இல்லை: ஏற்ற முடியாது, திரையை மட்டும் மாற்று
+// பொதுவான சேமிப்பிடம் (localStorage) வேலை செய்யவில்லை: வெளியேற்றத்தை மற்ற Tab-களுக்குச் சொல்ல முடியாது, அதனால் எதையும் காட்டாதே
+function hideAll(to) { held = null; status = null; fromReview = false; draft = {}; $('form').reset(); $('rows').replaceChildren(); $('driver-no').textContent = ''; $('storage-other').hidden = !user; show(to); }
+function blocked() { if (guard.safe()) return false; hideAll('storage'); return true; }
+// விண்ணப்பம் நிரப்பும்போது சேமிப்பு ஒரு கணம் தடைபட்டால்: திரையை மறை, ஆனால் எழுதியதை அழிக்காதே. திரும்பியதும், கணக்கைச் சரிபார்த்த பிறகே அதே திரை.
+let held = null, resuming = false;
+function hold() {
+  if (!['phone', 'code', ...ORDER].includes(cur)) { hideAll('storage'); return; }
+  const d = document.querySelector('dialog[open]'); if (d) d.close();
+  held = { cur, fromReview }; fromReview = false; $('storage-other').hidden = !user; show('storage');
 }
+async function resume() {
+  if (!held || resuming || !guard.safe()) return;
+  if (user && guard.pending()) { hideAll('logoutFailed'); return; }
+  let ended = false; resuming = true;
+  try { if (user) ended = await guard.ended(user); } catch (e) { return; } finally { resuming = false; }      // இணையம் இல்லை: மறைந்தே இருக்கும்
+  if (leaving || cur !== 'storage' || !held || !guard.safe()) return;
+  if (ended) { leave(false); return; }
+  const h = held; held = null; fromReview = h.fromReview; show(h.cur);
+}
+function watchStore() {
+  if (!fb || !guard || leaving || busy) return;
+  if (cur === 'logoutFailed') { if (guard.due(fb, navigator.onLine)) leave(false); return; }      // சேமிப்பிடம் திரும்பியது: வெளியேற்றத்தை முடி
+  if (document.hidden || cur === 'loading' || cur === 'problem') return;
+  if (cur === 'storage') { resume(); return; }
+  if (user && guard.pending()) hideAll('logoutFailed'); else if (!guard.readable()) hold();
+}
+setInterval(watchStore, 5000);
+['focus', 'visibilitychange'].forEach((e) => window.addEventListener(e, watchStore, true));
+$('storage-retry').addEventListener('click', () => { if (held) resume(); else location.reload(); });
+async function leave(fresh) {                       // fresh: பயனரே அழுத்தியது
+  const uid = (user || fb.auth.currentUser || {}).uid;
+  leaving = true; fromReview = false; draft = {}; show('loading'); if (uid) guard.forget(uid);
+  $('form').reset(); $('rows').replaceChildren();   // மீண்டும் ஏற்றும்போது உலாவி பழைய விவரங்களைப் பெட்டிகளில் நிரப்பாமல் இருக்க
+  const end = await guard.run(fb, { fresh, online: () => navigator.onLine, reload: () => location.reload() });
+  if (end === 'reload') return;
+  leaving = false;
+  if (end === 'out') onUser(null); else { status = null; show('logoutFailed'); }
+}
+$('logout-retry').addEventListener('click', () => { if (!leaving) leave(true); });
 all('.logout').forEach((b) => b.addEventListener('click', () => {
   if (busy || leaving) return;
-  dropDraft(); setOut(0); leave();
+  dropDraft(); leave(true);
 }));
 $('refresh').addEventListener('click', route);
 $('again-apply').addEventListener('click', () => {
@@ -933,7 +998,11 @@ all('.lang button').forEach((b) => b.addEventListener('click', () => {
 }));
 fitView();
 show('loading');
-try { fb = await import('./firebase-init.js'); fb.onAuthStateChanged(fb.auth, onUser); }
+try {
+  const g = await import('./logout-guard.js'); guard = g.createGuard({ local: () => g.storage('localStorage'), jar: g.cookieJar });
+  g.watch(() => { $('app').style.visibility = 'hidden'; });
+  fb = await import('./firebase-init.js'); fb.onAuthStateChanged(fb.auth, onUser);
+}
 catch (e) { console.warn('load', e); problem('eNet'); }
 </script>
 </body>

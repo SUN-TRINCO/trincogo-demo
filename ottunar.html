@@ -190,6 +190,50 @@
   .trips .none { display: block; color: #4b5a52; font-size: .9rem; }
   footer { text-align: center; font-size: .75rem; color: #5d7466; padding: 14px; line-height: 1.5; }
   footer strong { display: block; font-size: .9rem; color: #8a5a00; }
+
+  /* உள்நுழைவு, சுயவிபரம், பயிற்சி (DRIVER_MODE = 'live' என்றால் மட்டும் தெரியும்) */
+  [hidden] { display: none !important; }
+  #gate .card { text-align: center; }
+  #gate h2 { font-size: 1.35rem; line-height: 1.3; }
+  #gate .sub { font-size: .95rem; line-height: 1.45; color: #3d4742; margin-top: 8px; }
+  #gate .big, #ask .big { display: flex; align-items: center; justify-content: center; width: 100%; min-height: 64px; border-radius: 16px; padding: 8px 14px; margin-top: 14px;
+    font-size: 1.2rem; font-weight: 800; line-height: 1.25; text-align: center; text-decoration: none; background: #00a651; color: #fff; }
+  #gate .big.light, #ask .big.light { background: #fff; color: #00703a; border: 2px solid #00a651; }
+  #gate .quiet { display: block; width: 100%; min-height: 48px; margin-top: 8px; background: none; color: #00703a; font-size: .95rem; font-weight: 700; text-decoration: underline; }
+  #gate .phone-line { font-size: .85rem; color: #4b5a52; text-align: center; }
+  #gate ul { list-style: none; margin-top: 10px; }
+  #gate li { background: #fdeeee; border-radius: 10px; padding: 8px 10px; margin-top: 6px; font-weight: 700; color: #8f1d14; }
+  .id-k { font-size: .85rem; font-weight: 600; color: #4b5a52; }
+  .id-no { font-size: 3.4rem; font-weight: 800; line-height: 1.1; color: #00703a; overflow-wrap: anywhere; }
+  .id-name { font-size: 1.3rem; font-weight: 800; line-height: 1.3; margin-top: 6px; overflow-wrap: anywhere; }
+  .id-plate { display: inline-block; margin-top: 4px; padding: 4px 14px; border-radius: 8px; background: #fff4c2; border: 2px solid #e0b100; font-size: 1.3rem; font-weight: 800; }
+  #practice-bar { position: sticky; top: 0; z-index: 1000; display: flex; align-items: center; justify-content: space-between; gap: 10px; background: #fff4c2; border-bottom: 2px solid #e0b100; padding: 8px 14px; }
+  #practice-bar p { font-size: .85rem; font-weight: 700; line-height: 1.3; color: #4a3b00; }
+  #practice-bar button { flex-shrink: 0; max-width: 45%; min-height: 48px; border-radius: 12px; padding: 4px 12px; font-size: .85rem; font-weight: 800; line-height: 1.2; background: #3d4742; color: #fff; }
+  #ask { border: none; border-radius: 18px; padding: 18px; margin: auto; width: calc(100% - 32px); max-width: 420px; text-align: center; }
+  #ask::backdrop { background: rgba(0,0,0,.6); }
+  #ask h2 { font-size: 1.3rem; } #ask p { font-size: .95rem; line-height: 1.45; color: #3d4742; margin-top: 8px; }
+  /* குறுகிய அல்லது உயரம் குறைந்த திரை: முக்கியப் பொத்தான் உருட்டாமல் தெரிய, நீண்ட தமிழ்ச் சொல் பெட்டிக்குள் அடங்க */
+  @media (max-height: 600px) {
+    #gate { gap: 10px; padding: 10px 14px; } #gate .card { padding: 10px 14px; }
+    .id-no { font-size: 2.6rem; } .id-name { font-size: 1.1rem; margin-top: 2px; } .id-plate { font-size: 1.1rem; padding: 2px 12px; }
+    #gate .wait { font-size: 1rem; } #gate .big { margin-top: 10px; min-height: 56px; font-size: 1.1rem; }
+  }
+  @media (max-width: 345px) {
+    #gate h2 { font-size: 1.1rem; } #gate li { font-size: .85rem; padding: 8px 4px; } #gate .wait { font-size: .9rem; } #gate .big { font-size: 1rem; }
+    #practice-bar { padding: 6px 10px; } #practice-bar p, #practice-bar button { font-size: .8rem; } #practice-bar button { padding: 4px 8px; }
+    html.live .step { font-size: 1.2rem; }
+  }
+  /* பயிற்சி அழைப்பு: சிறிய திரையிலும் "பயிற்சி" என்ற தலைப்பும் நேரமும் வருமானமும் மேலே வெட்டுப்படாமல் */
+  @media (max-height: 700px) {
+    html.live .sheet { padding: 10px 14px 12px; } html.live .sheet-top { margin-bottom: 4px; } html.live .bar { margin-bottom: 6px; }
+    html.live #count { min-width: 44px; height: 44px; font-size: 1.15rem; }
+    html.live .sheet .get { font-size: 1.2rem; } html.live .sheet .get .amt { font-size: 2.1rem; } html.live .sheet .small { font-size: .75rem; margin-top: 0; line-height: 1.3; }
+    html.live .sheet .rows { display: flex; flex-wrap: wrap; margin: 6px 0 10px; }
+    html.live .sheet .row { width: 100%; padding: 4px 0; } html.live .sheet .row:nth-child(n+3) { width: 50%; }
+    html.live .sheet .row .k { font-size: .72rem; } html.live .sheet .row .v { font-size: .95rem; line-height: 1.25; }
+    html.live .sheet .accept { min-height: 64px; font-size: 1.4rem; } html.live .sheet .reject { min-height: 48px; font-size: 1.05rem; } html.live .actions { gap: 8px; }
+  }
 </style>
 </head>
 <body>
@@ -206,7 +250,58 @@
     <p data-i18n="subtitle"></p>
   </header>
 
-  <main>
+  <!-- உள்நுழைவு நிலைகள்: driver-session.js முடிவு செய்யும். DRIVER_MODE = 'demo' என்றால் ஒருபோதும் தெரியாது -->
+  <main id="gate" hidden>
+    <section class="card" data-g="loading" hidden><h2 role="status" data-i18n="checking"></h2></section>
+    <section class="card" data-g="login" hidden>
+      <h2 data-i18n="loginTitle"></h2><p class="sub" data-i18n="loginSub"></p>
+      <a class="big" href="register.html?from=driver" data-i18n="loginBtn"></a>
+    </section>
+    <section class="card" data-g="approved" hidden>
+      <p class="id-k" data-i18n="driverNo"></p><p class="id-no" id="me-no"></p>
+      <p class="id-name" id="me-name"></p>
+      <p class="id-k" data-i18n="vehicleNo"></p><p class="id-plate" id="me-plate"></p>
+    </section>
+    <section class="card wait on" data-g="approved" hidden>
+      <p data-i18n="soon"></p>
+      <button type="button" class="big light" id="practice-start" data-i18n="practiceBtn"></button>
+    </section>
+    <section class="card" data-g="pending" hidden>
+      <h2 role="status" data-i18n="pending"></h2><p class="sub" data-i18n="pendingSub"></p>
+      <button type="button" class="big recheck" data-i18n="refresh"></button>
+    </section>
+    <section class="card" data-g="rejected" hidden>
+      <h2 role="status" data-i18n="rejected"></h2><ul id="reasons"></ul><p class="sub" id="rejected-sub"></p>
+      <a class="big" id="apply-again" href="register.html?from=driver" data-i18n="applyAgain"></a>
+      <button type="button" class="big recheck" id="rejected-refresh" data-i18n="refresh"></button>
+      <a class="big light" id="gate-wa" target="_blank" rel="noopener" data-i18n="whatsapp"></a>
+    </section>
+    <section class="card" data-g="none" hidden>
+      <h2 role="status" data-i18n="none"></h2><p class="sub" data-i18n="noneSub"></p>
+      <a class="big" href="register.html?from=driver" data-i18n="registerBtn"></a>
+    </section>
+    <section class="card" data-g="problem" hidden>
+      <h2 role="alert" data-i18n="problem"></h2><p class="sub" id="problem-sub"></p>
+      <button type="button" class="big recheck" data-i18n="tryAgain"></button>
+      <a class="big light" id="problem-wa" target="_blank" rel="noopener" data-i18n="whatsapp" hidden></a>
+    </section>
+    <section class="card" data-g="inactive" hidden>
+      <h2 role="alert" data-i18n="inactive"></h2><p class="sub" data-i18n="inactiveSub"></p>
+      <button type="button" class="big recheck" data-i18n="tryAgain"></button>
+    </section>
+    <section class="card" data-g="storage" hidden>
+      <h2 role="alert" data-i18n="storage"></h2><p class="sub" data-i18n="storageSub"></p>
+      <button type="button" class="big recheck" data-i18n="tryAgain"></button>
+    </section>
+    <section class="card" data-g="logoutFailed" hidden>
+      <h2 role="alert" data-i18n="logoutFailed"></h2><p class="sub" id="logout-failed-sub"></p>
+      <button type="button" class="big" id="logout-retry" data-i18n="tryAgain"></button>
+    </section>
+    <div id="account" hidden><p class="phone-line" id="me-phone"></p><button type="button" class="quiet" id="logout" data-i18n="logout"></button><button type="button" class="quiet" id="other-phone" data-i18n="otherPhone"></button></div>
+  </main>
+  <div id="practice-bar" hidden><p data-i18n="practiceNote"></p><button type="button" id="practice-end" data-i18n="practiceEnd"></button></div>
+
+  <main id="rides">
     <button type="button" id="duty" aria-pressed="false">
       <span class="duty-main"><span class="ico" id="duty-ico" aria-hidden="true"></span><span id="duty-main"></span></span>
       <span class="duty-sub" id="duty-sub"></span>
@@ -292,9 +387,33 @@
   </div>
 </div>
 
+<dialog id="ask" aria-labelledby="ask-h">
+  <h2 id="ask-h" data-i18n="logoutAsk"></h2><p data-i18n="logoutSub"></p><p data-i18n="logoutWipe"></p>
+  <button type="button" class="big" id="ask-no" data-i18n="stay"></button>
+  <button type="button" class="big light" id="ask-yes" data-i18n="logout"></button>
+</dialog>
+
+<!-- trincogo-config.js ஏறாவிட்டால் மட்டும்: மொழி தெரியாது, அதனால் மூன்றிலும். கீழே உள்ள CONFIG_OK பார்க்கவும். -->
+<div id="config-error" role="alert" hidden style="position:fixed;inset:0;z-index:9999;overflow:auto;background:#fff;color:#111a15;padding:28px 20px;text-align:center;font-size:18px;line-height:1.5">
+  <p style="font-size:24px;font-weight:800;color:#00703a;margin-bottom:16px">EASTERNGO</p>
+  <p lang="ta">பக்கம் முழுமையாக ஏறவில்லை. இணைய இணைப்பைப் பார்த்து மீண்டும் முயலுங்கள்.</p>
+  <p lang="si" style="margin-top:14px">පිටුව සම්පූර්ණයෙන් පූරණය නොවීය. අන්තර්ජාල සම්බන්ධතාව පරීක්ෂා කර නැවත උත්සාහ කරන්න.</p>
+  <p lang="en" style="margin-top:14px">The page did not load fully. Check your internet connection and try again.</p>
+  <button type="button" onclick="location.reload()" style="margin-top:22px;width:100%;max-width:420px;min-height:64px;padding:8px 12px;border:0;border-radius:16px;background:#00a651;color:#fff;font-size:18px;font-weight:800;line-height:1.35">மீண்டும் முயற்சி<br>නැවත උත්සාහ කරන්න · Try again</button>
+</div>
 <!-- கட்டண விலைகள் (FARE), தரகு (COMMISSION), calcFare, splitFare: payani.html-உடன் பகிரப்படும் கோப்பு -->
 <script src="trincogo-config.js?v=2"></script>
 <script>
+  // config முழுமையாக ஏறியதா? இல்லையென்றால் பிழைத் திரை மட்டும்; Firebase உட்பட எதுவும் தொடங்காது.
+  // DRIVER_MODE மட்டும் இல்லாவிட்டால் பிழை அல்ல: அது பழைய கோப்பு, மாதிரிப் பக்கமாகவே இயங்கும்.
+  var CONFIG_OK = typeof BRAND_NAME === 'string' && typeof DRIVER_ID_START === 'number' && typeof START_CITY === 'object' && typeof fillNames === 'function'
+    && typeof applyCaseSetting === 'function' && typeof whatsappLocal === 'function' && typeof REJECT_REASONS === 'object'
+    && typeof FARE === 'object' && typeof COMMISSION === 'number' && typeof calcFare === 'function' && typeof splitFare === 'function'
+    && typeof POPULAR_PLACES === 'object' && POPULAR_PLACES.length > 0;
+  if (!CONFIG_OK) document.getElementById('config-error').hidden = false;
+</script>
+<script>
+  if (!CONFIG_OK) throw new Error('trincogo-config.js');      // பக்கம் இங்கேயே நிற்கும்
   // =====================================================================
   //  மொழிபெயர்ப்புகள் — எல்லாச் சொற்களும் இங்கே மட்டும்.
   //  {n}, {km}, {fare} போன்றவை இயங்கும்போது நிரப்பப்படும் இடங்கள்.
@@ -347,7 +466,23 @@
       listMeta: 'கட்டணம் {fare} · {km} கி.மீ',
       demoNotice: 'மாதிரிப் பக்கம் மட்டும் — அழைப்புகளும் பயணிகளும் போலியானவை',
       storedNote: 'இன்றைய வருமானம் இந்த உலாவியில் மட்டும் சேமிக்கப்படுகிறது.',
-      credits: 'வரைபடத் தரவு © OpenStreetMap contributors · வழி: OSRM'
+      credits: 'வரைபடத் தரவு © OpenStreetMap contributors · வழி: OSRM',
+      // உள்நுழைவு (DRIVER_MODE = 'live')
+      checking: 'சரிபார்க்கிறது…',
+      loginTitle: 'ஓட்டுநர் உள்நுழைவு', loginSub: 'பதிவு செய்த கைபேசி எண்ணால் உள்நுழையுங்கள். SMS-இல் ஒரு குறியீடு வரும்.', loginBtn: 'உள்நுழை',
+      driverNo: 'உங்கள் ஓட்டுநர் எண்', vehicleNo: 'வாகன எண்', signedIn: 'உள்நுழைந்த எண்: {phone}',
+      soon: 'பயண அழைப்புகள் விரைவில் தொடங்கும்',
+      practiceBtn: 'பயிற்சி செய்து பாருங்கள்', practiceNote: 'இது பயிற்சி. உண்மையான பணம் அல்ல.', practiceEnd: 'பயிற்சியை முடி', practiceRide: 'பயிற்சி: புதிய பயணம்',
+      pending: 'உங்கள் விண்ணப்பம் பரிசீலனையில் உள்ளது', pendingSub: '{brand} உங்கள் விபரங்களைச் சரிபார்க்கிறது. முடிவை அறிய இந்தப் பக்கத்தை மீண்டும் திறந்து பாருங்கள்.', refresh: 'நிலையை மீண்டும் பார்',
+      rejected: 'உங்கள் விண்ணப்பம் ஏற்கப்படவில்லை', rejectedSub: 'இவற்றைச் சரிசெய்து மீண்டும் விண்ணப்பிக்கலாம்.', rejectedWait: 'சிறிது நேரத்தில் மீண்டும் விண்ணப்பிக்கலாம்.', applyAgain: 'சரிசெய்து விண்ணப்பி',
+      none: 'இந்த எண்ணில் பதிவு இல்லை', noneSub: 'ஓட்டுநராகச் சேர முதலில் பதிவு செய்யுங்கள்.', registerBtn: 'பதிவு செய்',
+      problem: 'சரிபார்க்க முடியவில்லை', problemSub: 'இணைய இணைப்பைப் பார்த்து மீண்டும் முயலுங்கள்.', tryAgain: 'மீண்டும் முயற்சி',
+      whatsapp: 'WhatsApp-இல் கேளுங்கள்', logout: 'வெளியேறு', otherPhone: 'வேறு தொலைபேசி எண்ணைப் பயன்படுத்து',
+      logoutAsk: 'வெளியேற வேண்டுமா?', logoutSub: 'மீண்டும் நுழைய SMS குறியீடு தேவைப்படும்.', stay: 'வேண்டாம்',
+      problemDenied: 'மீண்டும் முயலுங்கள். இதே செய்தி வந்தால் WhatsApp-இல் கேளுங்கள்.', problemProfile: 'உங்கள் விபரங்கள் முழுமையாக இல்லை. WhatsApp-இல் கேளுங்கள்.',
+      storage: 'உங்கள் உலாவி சேமிப்பைத் தடுக்கிறது', storageSub: 'சாதாரண உலாவிப் பக்கத்தில் திறக்கவும்.', inactive: 'உங்கள் கணக்கு செயலில் இல்லை', inactiveSub: 'மீண்டும் முயலுங்கள்.',
+      logoutWipe: 'பாதி நிரப்பிய விண்ணப்பமும் பயிற்சிப் பதிவும் இந்தக் கைபேசியிலிருந்து அழிக்கப்படும். ஏற்கனவே அனுப்பிய விண்ணப்பம் அழியாது.',
+      logoutFailedStorage: 'உலாவியின் சேமிப்புத் தடையை நீக்கிய பிறகு மீண்டும் வெளியேறுங்கள். அதுவரை இந்தப் பக்கத்தை மூட வேண்டாம். உங்கள் விபரங்கள் மறைக்கப்பட்டுள்ளன.', logoutFailed: 'வெளியேற முடியவில்லை', logoutFailedSub: 'மீண்டும் முயலுங்கள். உங்கள் விபரங்கள் மறைக்கப்பட்டுள்ளன.'
     },
     si: {
       subtitle: 'රියදුරු · {city} දිස්ත්‍රික්කය',
@@ -396,7 +531,22 @@
       listMeta: 'ගාස්තුව {fare} · කි.මී. {km}',
       demoNotice: 'ආදර්ශ පිටුවක් පමණි — ඇමතුම් සහ මගීන් සැබෑ නොවේ',
       storedNote: 'අද ආදායම මෙම බ්‍රව්සරයේ පමණක් සුරැකේ.',
-      credits: 'සිතියම් දත්ත © OpenStreetMap contributors · මාර්ගය: OSRM'
+      credits: 'සිතියම් දත්ත © OpenStreetMap contributors · මාර්ගය: OSRM',
+      checking: 'පරීක්ෂා කරමින්…',
+      loginTitle: 'රියදුරු පිවිසුම', loginSub: 'ලියාපදිංචි කළ ජංගම දුරකථන අංකයෙන් පිවිසෙන්න. SMS මගින් කේතයක් ලැබේ.', loginBtn: 'පිවිසෙන්න',
+      driverNo: 'ඔබේ රියදුරු අංකය', vehicleNo: 'වාහන අංකය', signedIn: 'පිවිසී ඇති අංකය: {phone}',
+      soon: 'ගමන් ඇමතුම් ඉක්මනින් ආරම්භ වේ',
+      practiceBtn: 'පුහුණු වී බලන්න', practiceNote: 'මෙය පුහුණුවකි. සැබෑ මුදල් නොවේ.', practiceEnd: 'පුහුණුව අවසන් කරන්න', practiceRide: 'පුහුණුව: නව ගමනක්',
+      pending: 'ඔබේ අයදුම්පත සමාලෝචනය වෙමින් පවතී', pendingSub: '{brand} ඔබේ විස්තර පරීක්ෂා කරයි. තීරණය දැන ගැනීමට මෙම පිටුව නැවත විවෘත කරන්න.', refresh: 'තත්ත්වය නැවත බලන්න',
+      rejected: 'ඔබේ අයදුම්පත අනුමත වූයේ නැත', rejectedSub: 'මේවා නිවැරදි කර නැවත අයදුම් කළ හැක.', rejectedWait: 'ටික වේලාවකින් නැවත අයදුම් කළ හැක.', applyAgain: 'නිවැරදි කර අයදුම් කරන්න',
+      none: 'මෙම අංකයෙන් ලියාපදිංචියක් නැත', noneSub: 'රියදුරෙකු ලෙස එක්වීමට පළමුව ලියාපදිංචි වන්න.', registerBtn: 'ලියාපදිංචි වන්න',
+      problem: 'පරීක්ෂා කළ නොහැකි විය', problemSub: 'අන්තර්ජාල සම්බන්ධතාව පරීක්ෂා කර නැවත උත්සාහ කරන්න.', tryAgain: 'නැවත උත්සාහ කරන්න',
+      whatsapp: 'WhatsApp හරහා අසන්න', logout: 'ඉවත් වන්න', otherPhone: 'වෙනත් දුරකථන අංකයක් භාවිත කරන්න',
+      logoutAsk: 'ඉවත් වීමට අවශ්‍යද?', logoutSub: 'නැවත පිවිසීමට SMS කේතයක් අවශ්‍ය වේ.', stay: 'එපා',
+      problemDenied: 'නැවත උත්සාහ කරන්න. මෙම පණිවිඩයම ලැබුණහොත් WhatsApp හරහා අසන්න.', problemProfile: 'ඔබේ විස්තර සම්පූර්ණ නැත. WhatsApp හරහා අසන්න.',
+      storage: 'ඔබේ බ්‍රව්සරය දත්ත සුරැකීම අවහිර කරයි', storageSub: 'සාමාන්‍ය බ්‍රව්සර පිටුවක විවෘත කරන්න.', inactive: 'ඔබේ ගිණුම ක්‍රියාත්මක නැත', inactiveSub: 'නැවත උත්සාහ කරන්න.',
+      logoutWipe: 'අඩක් පිරවූ අයදුම්පත සහ පුහුණු වාර්තාව මෙම දුරකථනයෙන් මැකෙනු ඇත. දැනටමත් යැවූ අයදුම්පත මැකෙන්නේ නැත.',
+      logoutFailedStorage: 'බ්‍රව්සරයේ දත්ත සුරැකීමේ අවහිරය ඉවත් කළ පසු නැවත ඉවත් වන්න. එතෙක් මෙම පිටුව වසන්න එපා. ඔබේ විස්තර සඟවා ඇත.', logoutFailed: 'ඉවත් වීමට නොහැකි විය', logoutFailedSub: 'නැවත උත්සාහ කරන්න. ඔබේ විස්තර සඟවා ඇත.'
     },
     en: {
       subtitle: 'Driver · {city} District',
@@ -445,7 +595,22 @@
       listMeta: 'Fare {fare} · {km} km',
       demoNotice: 'Demo page only — ride requests and passengers are not real',
       storedNote: "Today's earnings are saved in this browser only.",
-      credits: 'Map data © OpenStreetMap contributors · Routing: OSRM'
+      credits: 'Map data © OpenStreetMap contributors · Routing: OSRM',
+      checking: 'Checking…',
+      loginTitle: 'Driver login', loginSub: 'Log in with your registered mobile number. You will get a code by SMS.', loginBtn: 'Log in',
+      driverNo: 'Your driver number', vehicleNo: 'Vehicle number', signedIn: 'Logged-in number: {phone}',
+      soon: 'Ride requests will start soon',
+      practiceBtn: 'Try a practice run', practiceNote: 'This is practice. The money is not real.', practiceEnd: 'End practice', practiceRide: 'Practice: new ride',
+      pending: 'Your application is being reviewed', pendingSub: '{brand} is checking your details. Open this page again to see the decision.', refresh: 'Check status again',
+      rejected: 'Your application was not approved', rejectedSub: 'Fix these and apply again.', rejectedWait: 'You can apply again in a little while.', applyAgain: 'Fix and apply again',
+      none: 'This number is not registered', noneSub: 'To join as a driver, register first.', registerBtn: 'Register',
+      problem: 'We could not check your account', problemSub: 'Check your internet connection and try again.', tryAgain: 'Try again',
+      whatsapp: 'Ask on WhatsApp', logout: 'Log out', otherPhone: 'Use a different phone number',
+      logoutAsk: 'Log out?', logoutSub: 'You will need an SMS code to log in again.', stay: 'Stay logged in',
+      problemDenied: 'Try again. If you see this message again, ask on WhatsApp.', problemProfile: 'Your details are not complete. Ask on WhatsApp.',
+      storage: 'Your browser is blocking storage', storageSub: 'Open this page in a normal browser window.', inactive: 'Your account is not active', inactiveSub: 'Please try again.',
+      logoutWipe: 'A half-filled application and your practice record will be deleted from this phone. An application you have already sent will not be deleted.',
+      logoutFailedStorage: 'Unblock storage in your browser, then log out again. Do not close this page until then. Your details are hidden.', logoutFailed: 'Could not log out', logoutFailedSub: 'Please try again. Your details are hidden.'
     }
   };
   fillNames(STRINGS);      // {brand}, {city}, {firstNo}: trincogo-config.js
@@ -474,7 +639,14 @@
   var LEAFLET_CSS = { href: 'https://unpkg.com/leaflet@1.9.4/dist/leaflet.css', sri: 'sha256-p4NxAoJBhIIN+hmNHrzRCf9tD/miZyoHS5obTRR9BMY=' };
   var LEAFLET_JS = { src: 'https://unpkg.com/leaflet@1.9.4/dist/leaflet.js', sri: 'sha256-20nQCchB9co0qIjJZRGuk2/Z9VM+kNiyxNV1lvTlZBo=' };
   var LANG_KEY = 'trincogo.lang';               // payani.html-உடன் அதே மொழித் தேர்வு
-  var LOG_KEY = 'trincogo.driver.today';        // இன்றைய பயணங்கள் (மாதிரிக்காக உலாவியில்)
+  var LOG_KEY = 'trincogo.driver.today';        // மாதிரிப் பக்கத்தின் இன்றைய பயணங்கள் (உலாவியில்)
+  var TRAINING_KEY = 'trincogo.training.';      // + ஓட்டுநரின் uid: பயிற்சியின் இன்றைய பயணங்கள். வெளியேறும்போது அழியும் (logout-guard.js)
+  //  உண்மையான வருமானம் இந்த இரண்டிலும் ஒருபோதும் எழுதப்படக் கூடாது: அது வழங்கியிலிருந்து மட்டும் வரும்.
+
+  //  'demo' (அல்லது DRIVER_MODE இல்லை, உதாரணமாக உலாவியில் தங்கிய பழைய config): மாதிரிப் பக்கம் மட்டும், உள்நுழைவு இல்லை.
+  //  'live': driver-session.js நிலையைச் சொல்லும், இந்தப் பக்கம் திரையைக் காட்டும். மாதிரி ஓட்டம் "பயிற்சி" பொத்தானுக்குப் பின்னால்.
+  var LIVE = typeof DRIVER_MODE !== 'undefined' && DRIVER_MODE === 'live';
+  var gate = { state: 'loading', info: {}, practice: false };
 
   // ---------- மொழி ----------
   var lang = 'ta';
@@ -503,14 +675,15 @@
   // ---------- இன்றைய பதிவு (localStorage) ----------
   function pad(n) { return (n < 10 ? '0' : '') + n; }
   function todayStr() { var d = new Date(); return d.getFullYear() + '-' + pad(d.getMonth() + 1) + '-' + pad(d.getDate()); }
+  function logKey() { return !LIVE ? LOG_KEY : gate.practice && gate.info.uid ? TRAINING_KEY + gate.info.uid : null; }      // null: எங்கும் சேமிக்காதே
   function loadLog() {
     try {
-      var o = JSON.parse(localStorage.getItem(LOG_KEY));
+      var o = logKey() && JSON.parse(localStorage.getItem(logKey()));
       if (o && o.date === todayStr() && Array.isArray(o.trips)) return o;
     } catch (e) {}
     return { date: todayStr(), trips: [] };
   }
-  function saveLog() { try { localStorage.setItem(LOG_KEY, JSON.stringify(log)); } catch (e) {} }
+  function saveLog() { try { if (logKey()) localStorage.setItem(logKey(), JSON.stringify(log)); } catch (e) {} }
 
   // ---------- வரைதல் ----------
   function firstLetter(s) {
@@ -636,7 +809,7 @@
     document.querySelectorAll('.lang button').forEach(function (b) {
       b.setAttribute('aria-pressed', String(b.getAttribute('data-lang') === lang));
     });
-    renderDuty(); renderWait(); renderOffer(); renderTrip(); renderEarnings();
+    renderDuty(); renderWait(); renderOffer(); renderTrip(); renderEarnings(); renderGate();
   }
   function setLanguage(l) {
     if (!STRINGS[l]) return;
@@ -722,12 +895,12 @@
     drawTripMap();
   }
 
-  var stepLocked = false;
+  var stepLocked = false, stepTimer = null;
   function nextStep() {
     if (!trip || stepLocked || !PHASE[trip.phase]) return;
     stepLocked = true;
     $('step').disabled = true;
-    setTimeout(function () { stepLocked = false; $('step').disabled = false; }, STEP_LOCK_MS);
+    stepTimer = setTimeout(function () { stepLocked = false; $('step').disabled = false; }, STEP_LOCK_MS);
 
     trip.phase = PHASE[trip.phase].next;
     callMsgOn = false;
@@ -916,13 +1089,15 @@
   }
 
   // பணியில் இருக்கும்போது திரை அணையாமல் (உலாவி ஆதரித்தால் மட்டும்)
-  var wakeLock = null;
+  var wakeLock = null, wantAwake = false;
   function keepAwake(on) {
+    wantAwake = on;
     if (!('wakeLock' in navigator)) return;
     if (on && !wakeLock) {
       navigator.wakeLock.request('screen').then(function (w) {
+        if (!wantAwake || wakeLock) { w.release().catch(function () {}); return; }      // அனுமதி தாமதமாக வந்தது: அதற்குள் நிறுத்தப்பட்டுவிட்டது
         wakeLock = w;
-        w.addEventListener('release', function () { wakeLock = null; });
+        w.addEventListener('release', function () { if (wakeLock === w) wakeLock = null; });
       }).catch(function () {});
     } else if (!on && wakeLock) {
       wakeLock.release().catch(function () {});
@@ -958,12 +1133,15 @@
     return leafletJob;
   }
 
-  function getRoute(a, b) {
+  var routeAbort = null;
+  function getRoute(a, b, token) {
     var key = [a[1].toFixed(5), a[0].toFixed(5), b[1].toFixed(5), b[0].toFixed(5)].join(',');
     if (routeCache[key]) return Promise.resolve(routeCache[key]);
     return osrmSlot().then(function () {
+      if (token !== routeToken) throw new Error('stopped');      // வரிசையில் காத்திருந்தபோது நிறுத்தப்பட்டது: அனுப்பாதே
+      routeAbort = typeof AbortController === 'function' ? new AbortController() : null;
       return fetch(OSRM_URL + a[1] + ',' + a[0] + ';' + b[1] + ',' + b[0] + '?overview=full&geometries=geojson',
-                   { headers: { 'Accept': 'application/json' } });
+                   { headers: { 'Accept': 'application/json' }, signal: routeAbort ? routeAbort.signal : undefined });
     }).then(function (res) {
       if (!res.ok) throw new Error('HTTP ' + res.status);
       return res.json();
@@ -1012,7 +1190,7 @@
       }
       map.invalidateSize();
       paintMap(L, a, b, null, toPickup);
-      return getRoute(a, b).then(function (coords) {
+      return getRoute(a, b, token).then(function (coords) {
         if (token === routeToken) paintMap(L, a, b, coords, toPickup);
       }, function () {
         if (token === routeToken) { mapMsg = 'routeApprox'; renderTrip(); }
@@ -1052,17 +1230,87 @@
     }
   });
 
+  // ---------- உள்நுழைவு (LIVE: மேலே) ----------
+  function renderGate() {
+    if (!LIVE) return;
+    var i = gate.info, approved = gate.state === 'approved', problem = gate.state === 'problem' || gate.state === 'inactive' || gate.state === 'storage', known = approved || (problem && (gate.state !== 'storage' || i.account)) || gate.state === 'pending' || gate.state === 'rejected' || gate.state === 'none';
+    $('gate').hidden = gate.practice;
+    $('rides').hidden = $('practice-bar').hidden = document.querySelector('footer').hidden = !gate.practice;
+    document.querySelectorAll('[data-g]').forEach(function (s) { s.hidden = s.getAttribute('data-g') !== gate.state; });
+    // மற்ற நிலைகளில் வெற்று: முந்தையவரின் விபரம் மறைந்த திரையிலும் தங்காமல்
+    $('me-no').textContent = approved && i.driverNo || ''; $('me-name').textContent = approved && i.fullName || ''; $('me-plate').textContent = approved && i.plate || '';
+    $('account').hidden = !known; $('me-phone').textContent = known && i.phone ? t('signedIn', { phone: i.phone }) : '';
+    $('logout').hidden = !approved && !problem; $('other-phone').hidden = approved;
+    $('problem-sub').textContent = t(i.why === 'profile' ? 'problemProfile' : i.why === 'denied' ? 'problemDenied' : 'problemSub');
+    $('logout-failed-sub').textContent = t(i.storage ? 'logoutFailedStorage' : 'logoutFailedSub');
+    $('problem-wa').hidden = !whatsappLocal() || (i.why !== 'profile' && i.why !== 'denied');
+    var reasons = (gate.state === 'rejected' && i.reasons || []).filter(function (r) { return REJECT_REASONS[r]; }), ul = $('reasons');
+    ul.textContent = '';
+    reasons.forEach(function (r) { var li = document.createElement('li'); li.textContent = REJECT_REASONS[r][lang]; ul.appendChild(li); });
+    $('rejected-sub').textContent = t(i.again ? 'rejectedSub' : 'rejectedWait');
+    $('apply-again').hidden = !i.again; $('rejected-refresh').hidden = !!i.again;
+  }
+  // ஓடும் பயிற்சியின் எல்லாவற்றையும் நிறுத்து: நேரங்காட்டிகள், ஒலி, அதிர்வு, வரைபடம், திரை விழிப்பு.
+  // ஏற்கெனவே அனுப்பிய கோரிக்கைகளின் பதில் பிறகு வந்தாலும் (routeToken, ringSeq, wantAwake) எதையும் மீண்டும் தொடங்காது.
+  function stopPractice() {
+    duty = false; offer = null; trip = null; notice = null; callMsgOn = false; mapMsg = null;
+    clearTimeout(callTimer); clearInterval(tickTimer); clearTimeout(stepTimer);
+    callTimer = tickTimer = stepTimer = null; stepLocked = false; $('step').disabled = false;
+    stopRing(); keepAwake(false);
+    if (audioCtx && audioCtx.state === 'running') { try { audioCtx.suspend(); } catch (e) {} }
+    routeToken++;
+    if (routeAbort) { try { routeAbort.abort(); } catch (e) {} routeAbort = null; }
+    if (map) { try { map.remove(); } catch (e) {} map = mapLayer = null; }
+    $('map').textContent = ''; $('map').className = '';
+    renderDuty(); renderWait(); renderOffer(); renderTrip();
+  }
+  function setPractice(on) {
+    if (!on) stopPractice();
+    gate.practice = on;
+    log = loadLog(); renderEarnings();           // பயிற்சி: இந்த ஓட்டுநரின் பயிற்சிப் பதிவு; முடிந்ததும் நினைவிலிருந்தும் நீங்கும்
+    renderGate(); window.scrollTo(0, 0);
+  }
+  if (LIVE) {
+    document.documentElement.classList.add('live');
+    $('offer-h').setAttribute('data-i18n', 'practiceRide');
+    var wa = whatsappLocal().replace(/\D/g, '').replace(/^0/, '94');
+    if (wa) $('gate-wa').href = $('problem-wa').href = 'https://wa.me/' + wa; else $('gate-wa').hidden = true;
+    window.driverGate = {
+      show: function (state, info) {
+        if (state !== gate.state && $('ask').open) $('ask').close();
+        if (gate.practice && (state !== 'approved' || info.uid !== gate.info.uid)) setPractice(false);
+        gate.state = state; gate.info = info; renderGate();
+      },
+      // driver-session.js ஏறியதும் இவற்றை மாற்றும். அதுவே ஏறாவிட்டால்: வெளியேறும் அடையாளத்தை வைத்து மீண்டும் ஏற்று; ஏறியதும் அது வெளியேற்றும் (logout-guard.js)
+      ready: function () { return false; },
+      check: function () { location.reload(); },
+      leave: function () { try { localStorage.setItem('trincogo.out', '1'); } catch (e) {} location.reload(); }
+    };
+    document.querySelectorAll('.recheck').forEach(function (b) { b.addEventListener('click', function () { window.driverGate.check(); }); });
+    $('practice-start').addEventListener('click', function () { if (gate.state === 'approved' && window.driverGate.ready()) setPractice(true); });
+    $('practice-end').addEventListener('click', function () { setPractice(false); });
+    [$('logout'), $('other-phone')].forEach(function (b) { b.addEventListener('click', function () { $('ask').showModal(); }); });
+    $('logout-retry').addEventListener('click', function () { window.driverGate.leave(); });
+    $('ask-no').addEventListener('click', function () { $('ask').close(); });
+    $('ask-yes').addEventListener('click', function () { $('ask').close(); window.driverGate.leave(); });
+    var js = document.createElement('script');
+    js.type = 'module'; js.src = 'driver-session.js';
+    js.onerror = function () { window.driverGate.show('problem', {}); };
+    document.body.appendChild(js);
+  }
+
   loadRing();
   applyLanguage();
 </script>
 <!-- GoatCounter பார்வையாளர் கணக்கீடு: பக்கம் திறக்கப்பட்டது என்ற எண்ணிக்கை மட்டும்.
      localhost / கோப்பாகத் திறக்கும்போது ஏற்றப்படாது. ஏற்றப்படாவிட்டாலும் செயலி பாதிக்கப்படாது.
-     பக்கப் பாதையும் தலைப்பும் நிலையானவை; இடங்கள், இருப்பிடம், கட்டணம் எதுவும் அனுப்பப்படாது. -->
+     பக்கப் பாதையும் தலைப்பும் நிலையானவை; இடங்கள், இருப்பிடம், கட்டணம் எதுவும் அனுப்பப்படாது.
+     DRIVER_MODE = 'live' என்றால் இந்தப் பக்கத்தில் தனிப்பட்ட விபரங்கள் இருக்கும்; அதனால் அப்போதும் ஏற்றப்படாது. -->
 <script>
 (function () {
   try {
     var h = location.hostname;
-    if (location.protocol === 'file:' || !h || h === 'localhost' || h === '[::1]' ||
+    if (!CONFIG_OK || LIVE || location.protocol === 'file:' || !h || h === 'localhost' || h === '[::1]' ||
         /^(127\.|10\.|192\.168\.|172\.(1[6-9]|2\d|3[01])\.|0\.0\.0\.0$)/.test(h)) return;
     window.goatcounter = {
       no_events: true,                                   // சொடுக்குகள் கணக்கிடப்படாது
