@@ -30,6 +30,13 @@
   .header-top { display: flex; justify-content: space-between; align-items: center; gap: 12px; }
   header h1 { font-size: 1.6rem; letter-spacing: .5px; }
   header p { font-size: .85rem; font-weight: 600; margin-top: 2px; }
+  /* தலைப்பு வரி, சிங்களம் மட்டும்: தமிழ், ஆங்கிலத்துக்குச் சமமாகத் தெரிய (எழுத்து 10% பெரிது; Windows-இன் Nirmala UI-க்கு 84% பதிலாக 95%) */
+  @font-face { font-family: "TG Sinhala Head"; font-weight: 700; size-adjust: 95%;
+    src: local("Nirmala UI Bold"), local("NirmalaUI-Bold"); unicode-range: U+0D80-0DFF; }
+  html:lang(si) header p { font-size: .935rem; font-family: "TG Sinhala Head", "Segoe UI", Roboto, "Noto Sans Sinhala", "TG Sinhala Old", system-ui, sans-serif; }
+  /* குறுகிய திரை: பெயரும் மொழிப் பொத்தான்களும் பட்டைக்குள் அடங்க */
+  @media (max-width: 375px) { .header-top { gap: 8px; } header h1 { font-size: 1.5rem; } }
+  @media (max-width: 345px) { header h1 { font-size: 1.2rem; } }
   .lang { display: flex; background: rgba(0,0,0,.18); border-radius: 999px; padding: 3px; }
   .lang button {
     font-size: .95rem; font-weight: 700; color: #fff; background: transparent;
